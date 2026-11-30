@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision Trees | Interactive 3D ML Laboratory</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+:root{
+ --bg:#07111f;--panel:#101d30;--panel2:#14243a;--line:#263b55;
+ --text:#edf4ff;--muted:#91a6c1;--cyan:#39d5e8;--blue:#568cff;
+ --green:#43d69b;--red:#ff7185;--amber:#ffc45c;--purple:#b69aff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#18365a 0,#07111f 48%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+header{padding:25px 4vw 20px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(26px,3vw,40px);margin:8px 0;letter-spacing:-1px}
+header p{max-width:920px;color:var(--muted);line-height:1.6;margin:0;font-size:14px}
+main{max-width:1650px;margin:auto;padding:22px 3vw 50px}
+.intro{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-bottom:18px}
+.intro-card{background:#101d30;border:1px solid var(--line);border-radius:13px;padding:15px}
+.intro-card strong{font-size:13px;color:var(--cyan)}
+.intro-card p{font-size:12px;line-height:1.6;color:var(--muted);margin:7px 0 0}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:18px}
+.metric{background:linear-gradient(145deg,#14253c,#0d192a);border:1px solid var(--line);border-radius:11px;padding:12px}
+.metric span{display:block;color:var(--muted);font-size:10px;letter-spacing:.6px;margin-bottom:7px}
+.metric b{font-size:21px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(380px,.9fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(155deg,#12233a,#0d192a);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.panel-head{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:16px;margin:0 0 4px}
+.panel-head p{font-size:11px;color:var(--muted);margin:0}
+.pill{font-size:10px;color:var(--cyan);border:1px solid #31526b;padding:6px 9px;border-radius:20px;white-space:nowrap}
+.scene-wrap{height:405px;position:relative;background:radial-gradient(ellipse at center,#172d48,#091524 78%)}
+canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;top:12px;left:13px;font-size:10px;color:#a8bdd8;letter-spacing:.8px;text-transform:uppercase;pointer-events:none}
+.overlay.bottom{top:auto;bottom:10px;left:auto;right:12px;text-transform:none;letter-spacing:0;color:#8098b5}
+.legend{display:flex;flex-wrap:wrap;gap:15px;padding:11px 16px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.controls{padding:15px 16px;border-top:1px solid var(--line)}
+.control-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.control{background:#0a1727;border:1px solid #243a54;border-radius:10px;padding:10px}
+.control label{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#c7d7eb;margin-bottom:8px}
+output{color:var(--cyan);font-weight:800}
+input[type=range]{width:100%;accent-color:var(--cyan)}
+input[type=number]{width:100%;padding:9px;border-radius:7px;border:1px solid #38516e;background:#101f33;color:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:8px;padding:10px 13px;font-weight:800;font-size:11px;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.13)}
+.primary{background:#2878db;color:white}
+.secondary{background:#20334c;color:#d7e5f7;border:1px solid #38516e}
+.success{background:#1b9b72;color:#041c15}
+.tree-area{padding:12px;background:#091625;overflow:auto;min-height:405px}
+#treeSvg{width:100%;min-width:540px;height:390px;display:block}
+.node{cursor:pointer}
+.node rect{stroke-width:1.6}
+.node text{font-family:Arial,sans-serif;pointer-events:none}
+.node.selected rect{stroke:#fff;stroke-width:3}
+.edge{fill:none;stroke:#526c8b;stroke-width:2}
+.edge.active{stroke:#ffc45c;stroke-width:4}
+.tree-legend{padding:10px 15px;display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:10px;border-top:1px solid var(--line)}
+.details{padding:14px 16px;border-top:1px solid var(--line)}
+.details h3{font-size:12px;margin:0 0 9px}
+.detail-box{background:#0a1727;border:1px solid #29415e;border-radius:10px;padding:12px;font-size:12px;color:#d9e6f6;line-height:1.6}
+.detail-box b{color:var(--amber)}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.info{background:#101d30;border:1px solid var(--line);border-radius:14px;padding:16px}
+.info h3{font-size:14px;margin:0 0 9px}
+.info p{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+.formula{font-family:Consolas,monospace;background:#091625;border:1px solid #263b55;padding:10px;border-radius:8px;margin-top:9px;color:#b9d4f5;font-size:12px;overflow:auto}
+.prediction{margin:15px 16px;background:#091625;border:1px solid #2a4663;border-radius:12px;padding:14px}
+.prediction h3{font-size:12px;margin:0 0 8px}
+.pred-result{font-size:24px;font-weight:900}
+.pred-sub{font-size:11px;color:var(--muted);line-height:1.6;margin-top:6px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.path span{background:#1a2c43;border:1px solid #39526f;border-radius:6px;padding:6px 8px;font-size:10px}
+.path i{font-style:normal;color:var(--amber)}
+.table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.table td,.table th{border-bottom:1px solid #263b55;padding:9px;text-align:left}
+.table th{color:#91a6c1;font-size:10px;text-transform:uppercase}
+.note{font-size:10px;color:#7188a4;line-height:1.6;margin-top:14px}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.intro{grid-template-columns:1fr}}
+@media(max-width:650px){main{padding:14px 10px}.metrics{grid-template-columns:repeat(2,1fr)}.metrics .metric:last-child{grid-column:span 2}.scene-wrap{height:320px}.control-grid,.bottom-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">Machine Learning • Interactive 3D Teaching Laboratory</div>
+ <h1>Decision Trees: How Machines Make Decisions</h1>
+ <p>Explore how a decision tree learns from data, selects questions, divides observations into groups and makes predictions. Train the tree, change its depth, inspect its branches and follow the exact decision path for a new crop observation.</p>
+</header>
+
+<main>
+ <section class="intro">
+  <div class="intro-card">
+   <strong>THE LEARNING TASK</strong>
+   <p>Can a machine determine whether a crop is healthy or diseased by asking a sequence of questions about soil moisture and leaf temperature? The tree learns these questions from labelled examples instead of being explicitly programmed with rules.</p>
+  </div>
+  <div class="intro-card">
+   <strong>WHAT MAKES THIS INTERACTIVE?</strong>
+   <p>Students can change tree depth, minimum leaf size, training noise and test observations. They can see the tree structure, 3D decision regions, impurity and prediction path update together.</p>
+  </div>
+ </section>
+
+ <section class="metrics">
+  <div class="metric"><span>TEST ACCURACY</span><b id="accuracy">—</b></div>
+  <div class="metric"><span>TREE DEPTH</span><b id="actualDepth">—</b></div>
+  <div class="metric"><span>DECISION NODES</span><b id="nodeCount">—</b></div>
+  <div class="metric"><span>LEAF NODES</span><b id="leafCount">—</b></div>
+  <div class="metric"><span>TRAINING SAMPLES</span><b id="sampleCount">—</b></div>
+ </section>
+
+ <section class="layout">
+  <article class="panel">
+   <div class="panel-head">
+    <div><h2>01 — 3D Decision Space</h2><p>Observe how the tree divides the feature space into class regions</p></div>
+    <div class="pill" id="modelState">MODEL READY</div>
+   </div>
+   <div class="scene-wrap">
+    <div class="overlay">Soil moisture × leaf temperature × crop class</div>
+    <canvas id="scene"></canvas>
+    <div class="overlay bottom">Drag to rotate • Scroll to zoom</div>
+   </div>
+   <div class="legend">
+    <span><i class="dot" style="background:#43d69b"></i>Healthy crop</span>
+    <span><i class="dot" style="background:#ff7185"></i>Diseased crop</span>
+    <span><i class="dot" style="background:#ffc45c"></i>Test observation</span>
+    <span><i class="dot" style="background:#568cff"></i>Decision regions</span>
+   </div>
+   <div class="controls">
+    <div class="control-grid">
+     <div class="control">
+      <label>Maximum tree depth <output id="depthOut">4</output></label>
+      <input id="maxDepth" type="range" min="1" max="7" value="4">
+     </div>
+     <div class="control">
+      <label>Minimum samples per leaf <output id="leafOut">5</output></label>
+      <input id="minLeaf" type="range" min="1" max="25" value="5">
+     </div>
+     <div class="control">
+      <label>Training noise <output id="noiseOut">12%</output></label>
+      <input id="noise" type="range" min="0" max="40" value="12">
+     </div>
+     <div class="control">
+      <label>Test soil moisture <output id="moistOut">45%</output></label>
+      <input id="moisture" type="range" min="0" max="100" value="45">
+     </div>
+     <div class="control">
+      <label>Test leaf temperature <output id="tempOut">28°C</output></label>
+      <input id="temperature" type="range" min="15" max="40" value="28">
+     </div>
+     <div class="control">
+      <label>Tree display</label>
+      <select id="surfaceMode" style="width:100%;padding:9px;background:#101f33;color:white;border:1px solid #38516e;border-radius:7px">
+       <option value="regions">Class regions</option>
+       <option value="points">Data points only</option>
+       <option value="both">Regions and data points</option>
+      </select>
+     </div>
+    </div>
+    <div class="actions">
+     <button class="primary" id="train">TRAIN DECISION TREE</button>
+     <button class="secondary" id="newData">GENERATE NEW DATA</button>
+     <button class="secondary" id="reset">RESET CAMERA</button>
+    </div>
+   </div>
+   <div class="prediction">
+    <h3>LIVE PREDICTION FOR THE TEST OBSERVATION</h3>
+    <div class="pred-result" id="prediction">Healthy</div>
+    <div class="pred-sub" id="predictionDetail">The model prediction will appear here.</div>
+    <div class="path" id="decisionPath"></div>
+   </div>
+  </article>
+
+  <article class="panel">
+   <div class="panel-head">
+    <div><h2>02 — Decision Tree Structure</h2><p>Each internal node asks a question; each leaf produces a prediction</p></div>
+    <div class="pill">LIVE TREE</div>
+   </div>
+   <div class="tree-area">
+    <svg id="treeSvg" viewBox="0 0 800 390" preserveAspectRatio="xMidYMid meet"></svg>
+   </div>
+   <div class="tree-legend">
+    <span><i class="dot" style="background:#3979e7"></i>Decision node</span>
+    <span><i class="dot" style="background:#16865f"></i>Healthy leaf</span>
+    <span><i class="dot" style="background:#a83f58"></i>Diseased leaf</span>
+    <span><i class="dot" style="background:#ffc45c"></i>Active prediction path</span>
+   </div>
+   <div class="details">
+    <h3>SELECTED NODE INFORMATION</h3>
+    <div class="detail-box" id="nodeInfo">Select a node in the tree to inspect its decision rule, sample count and impurity.</div>
+   </div>
+   <div class="details">
+    <h3>HOW THE TREE MAKES A PREDICTION</h3>
+    <div class="detail-box" id="pathExplanation">Adjust the test observation to follow its path through the tree.</div>
+   </div>
+  </article>
+ </section>
+
+ <section class="bottom-grid">
+  <div class="info">
+   <h3>How does a decision tree choose a question?</h3>
+   <p>At each node, the algorithm considers candidate feature thresholds. It chooses the split that produces the largest reduction in weighted Gini impurity. A pure node contains observations from only one class.</p>
+   <div class="formula">Gini = 1 − Σ (class probability)²</div>
+   <div class="formula">Information gain = Parent impurity − Weighted child impurity</div>
+  </div>
+  <div class="info">
+   <h3>Experiment with model complexity</h3>
+   <p>A shallow tree makes fewer decisions and is easier to interpret, but it may miss patterns. A deeper tree can learn more detailed boundaries, but may memorise noise in the training data. This is the overfitting problem.</p>
+   <table class="table">
+    <tr><th>Parameter</th><th>What happens?</th></tr>
+    <tr><td>Increase maximum depth</td><td>Allows more decision levels</td></tr>
+    <tr><td>Increase minimum leaf size</td><td>Prevents very small leaves</td></tr>
+    <tr><td>Increase noise</td><td>Makes class separation harder</td></tr>
+    <tr><td>Change test values</td><td>Changes the route through the tree</td></tr>
+   </table>
+  </div>
+ </section>
+ <p class="note">Educational simulation. The dataset is generated synthetically in the browser. The model uses a CART-style binary classification tree with Gini impurity and exhaustive candidate thresholds for the two features. The test accuracy is measured on a held-out test set. This is a teaching implementation, not a validated crop-disease diagnosis system.</p>
+</main>
+
+<script>
+/* ======================================================
+   1. UTILITIES
+====================================================== */
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+const shuffle=a=>{
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+};
+const gini=rows=>{
+ if(!rows.length)return 0;
+ const p=rows.filter(r=>r.y===1).length/rows.length;
+ return 1-p*p-(1-p)*(1-p);
+};
+const className=y=>y===1?'Diseased':'Healthy';
+
+/* ======================================================
+   2. SYNTHETIC DATA GENERATION
+====================================================== */
+let data=[],trainSet=[],testSet=[],tree=null,allNodes=[],activePath=[];
+function generateData(){
+ const noise=+$('noise').value/100;
+ data=[];
+ for(let i=0;i<320;i++){
+  const moisture=rand(3,98);
+  const temp=rand(15,40);
+  // A nonlinear pattern with some overlap makes the experiment realistic
+  let score=1.45-(moisture-48)/19-(temp-27)/6;
+  score+=.30*Math.sin(moisture/10)+.18*Math.cos(temp/2.7);
+  let y=score>0?1:0;
+  if(Math.random()<noise)y=1-y;
+  data.push({x:[moisture,temp],y});
+ }
+ trainTree();
+}
+
+/* ======================================================
+   3. CART DECISION TREE TRAINING
+====================================================== */
+function bestSplit(rows){
+ const parent=gini(rows);
+ let best=null;
+ for(let f=0;f<2;f++){
+  const values=[...new Set(rows.map(r=>r.x[f]))].sort((a,b)=>a-b);
+  // Evaluate thresholds between consecutive unique feature values
+  for(let i=0;i<values.length-1;i++){
+   const threshold=(values[i]+values[i+1])/2;
+   const left=[],right=[];
+   for(const r of rows)(r.x[f]<=threshold?left:right).push(r);
+   if(!left.length||!right.length)continue;
+   const weighted=(left.length/rows.length)*gini(left)+(right.length/rows.length)*gini(right);
+   const gain=parent-weighted;
+   if(!best||gain>best.gain)best={feature:f,threshold,left,right,gain,weighted};
+  }
+ }
+ return best;
+}
+function makeLeaf(rows,depth,reason){
+ const ones=rows.filter(r=>r.y===1).length;
+ return {
+  leaf:true,depth,rows:rows.length,ones,zeros:rows.length-ones,
+  prediction:ones>=rows.length/2?1:0,
+  probability:rows.length?ones/rows.length:0,
+  impurity:gini(rows),reason,id:allNodes.length
+ };
+}
+function buildTree(rows,depth,maxDepth,minLeaf){
+ const node={
+  leaf:true,depth,rows:rows.length,
+  ones:rows.filter(r=>r.y===1).length,
+  zeros:rows.filter(r=>r.y===0).length,
+  prediction:0,probability:0,impurity:gini(rows),id:allNodes.length
+ };
+ node.prediction=node.ones>=node.zeros?1:0;
+ node.probability=rows.length?node.ones/rows.length:0;
+ allNodes.push(node);
+ if(depth>=maxDepth){node.reason='Maximum depth reached';return node}
+ if(node.impurity===0){node.reason='Pure node';return node}
+ if(rows.length<2*minLeaf){node.reason='Not enough samples to split';return node}
+ const split=bestSplit(rows);
+ if(!split||split.gain<1e-8){node.reason='No useful split found';return node}
+ if(split.left.length<minLeaf||split.right.length<minLeaf){node.reason='Minimum leaf size restriction';return node}
+ node.leaf=false;
+ node.feature=split.feature;
+ node.threshold=split.threshold;
+ node.gain=split.gain;
+ node.left=buildTree(split.left,depth+1,maxDepth,minLeaf);
+ node.right=buildTree(split.right,depth+1,maxDepth,minLeaf);
+ return node;
+}
+function trainTree(){
+ const shuffled=shuffle([...data]);
+ const cut=Math.floor(shuffled.length*.78);
+ trainSet=shuffled.slice(0,cut);
+ testSet=shuffled.slice(cut);
+ allNodes=[];
+ tree=buildTree(trainSet,0,+$('maxDepth').value,+$('minLeaf').value);
+ updateMetrics();
+ renderTree();
+ drawScene();
+ predictTestPoint();
+ $('modelState').textContent='TREE TRAINED';
+}
+function predict(x){
+ let node=tree,path=[];
+ while(node){
+  path.push(node);
+  if(node.leaf)break;
+  node=x[node.feature]<=node.threshold?node.left:node.right;
+ }
+ return {node,path};
+}
+function depthOf(node){
+ if(!node||node.leaf)return node?node.depth:0;
+ return Math.max(depthOf(node.left),depthOf(node.right));
+}
+function countLeaves(node){
+ if(!node)return 0;
+ return node.leaf?1:countLeaves(node.left)+countLeaves(node.right);
+}
+function updateMetrics(){
+ let correct=0;
+ testSet.forEach(r=>{if(predict(r.x).node.prediction===r.y)correct++});
+ const accuracy=correct/testSet.length*100;
+ $('accuracy').textContent=accuracy.toFixed(1)+'%';
+ $('actualDepth').textContent=depthOf(tree);
+ $('nodeCount').textContent=allNodes.filter(n=>!n.leaf).length;
+ $('leafCount').textContent=countLeaves(tree);
+ $('sampleCount').textContent=trainSet.length;
+}
+
+/* ======================================================
+   4. THREE.JS 3D VISUALISATION
+====================================================== */
+const canvas=$('scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,.1,500);
+camera.position.set(12,11,15);
+const orbit=new THREE.OrbitControls(camera,renderer.domElement);
+orbit.enableDamping=true;orbit.dampingFactor=.07;orbit.target.set(0,2,0);
+scene.add(new THREE.AmbientLight(0xffffff,.8));
+const light=new THREE.DirectionalLight(0xffffff,1.1);
+light.position.set(8,14,10);scene.add(light);
+const world=new THREE.Group();scene.add(world);
+function resize(){
+ const w=canvas.clientWidth||700,h=canvas.clientHeight||400;
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas);resize();
+(function animate(){requestAnimationFrame(animate);orbit.update();renderer.render(scene,camera)})();
+
+function clearWorld(){
+ while(world.children.length){
+  const o=world.children.pop();
+  if(o.geometry)o.geometry.dispose();
+  if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}
+ }
+}
+const mapX=v=>(v-50)/10;
+const mapZ=v=>(v-27.5)/5;
+function addDecisionRegions(){
+ // A grid of translucent square tiles. Each tile is coloured by the tree's
+ // predicted class, making the learned rectangular regions visible in 3D.
+ const nx=24,nz=20;
+ const geo=new THREE.BoxGeometry(10/nx,.035,10/nz);
+ const mats=[
+  new THREE.MeshStandardMaterial({color:0x1d9d70,transparent:true,opacity:.27,roughness:.7}),
+  new THREE.MeshStandardMaterial({color:0xc74860,transparent:true,opacity:.27,roughness:.7})
+ ];
+ for(let i=0;i<nx;i++){
+  for(let j=0;j<nz;j++){
+   const mx=(i+.5)/nx*100;
+   const temp=15+(j+.5)/nz*25;
+   const result=predict([mx,temp]).node.prediction;
+   const tile=new THREE.Mesh(geo,mats[result]);
+   tile.position.set(-5+(i+.5)*10/nx,.02,-5+(j+.5)*10/nz);
+   world.add(tile);
+  }
+ }
+}
+function addPoints(){
+ const healthy=new THREE.MeshStandardMaterial({color:0x43d69b,emissive:0x103d2e});
+ const diseased=new THREE.MeshStandardMaterial({color:0xff7185,emissive:0x451b29});
+ const sphere=new THREE.SphereGeometry(.09,10,8);
+ data.forEach(r=>{
+  const m=new THREE.Mesh(sphere,r.y?diseased:healthy);
+  m.position.set(mapX(r.x[0]),.22, mapZ(r.x[1]));
+  world.add(m);
+ });
+}
+function addTestMarker(){
+ const x=+$('moisture').value,t=+$('temperature').value;
+ const marker=new THREE.Mesh(new THREE.SphereGeometry(.22,20,16),
+  new THREE.MeshStandardMaterial({color:0xffc45c,emissive:0x805016}));
+ marker.position.set(mapX(x),.55,mapZ(t));world.add(marker);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,30),
+  new THREE.MeshBasicMaterial({color:0xffe1a0}));
+ ring.position.copy(marker.position);world.add(ring);
+}
+function addAxes(){
+ const axes=new THREE.AxesHelper(5.6);world.add(axes);
+ const grid=new THREE.GridHelper(10,10,0x4d6b8c,0x263c56);world.add(grid);
+}
+function drawScene(){
+ clearWorld();addAxes();
+ const mode=$('surfaceMode').value;
+ if(mode==='regions'||mode==='both')addDecisionRegions();
+ if(mode==='points'||mode==='both')addPoints();
+ addTestMarker();
+}
+
+/* ======================================================
+   5. SVG DECISION TREE VISUALISATION
+====================================================== */
+const svg=$('treeSvg');
+const NS='http://www.w3.org/2000/svg';
+let nodePositions=new Map(),selectedNode=null;
+function svgEl(tag,attrs={},text=''){
+ const el=document.createElementNS(NS,tag);
+ Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+ if(text)el.textContent=text;
+ return el;
+}
+function getTreeLayout(root){
+ const leaves=countLeaves(root),positions=new Map();
+ let leafIndex=0;
+ function visit(n){
+  if(n.leaf){
+   const x=50+(leafIndex+.5)*(700/leaves);leafIndex++;
+   positions.set(n,{x,y:45+n.depth*88});
+  }else{
+   visit(n.left);visit(n.right);
+   const a=positions.get(n.left),b=positions.get(n.right);
+   positions.set(n,{x:(a.x+b.x)/2,y:45+n.depth*88});
+  }
+ }
+ visit(root);return positions;
+}
+function renderTree(){
+ svg.innerHTML='';
+ nodePositions=getTreeLayout(tree);
+ const maxDepth=depthOf(tree);
+ const viewHeight=Math.max(390,90+(maxDepth+1)*88);
+ svg.setAttribute('viewBox',`0 0 800 ${viewHeight}`);
+ const pred=predict([+$('moisture').value,+$('temperature').value]);
+ const active=new Set(pred.path);
+ // Draw links first, so nodes render on top.
+ function edges(n){
+  if(n.leaf)return;
+  const a=nodePositions.get(n),b=nodePositions.get(n.left),c=nodePositions.get(n.right);
+  svg.appendChild(svgEl('path',{d:`M ${a.x} ${a.y+25} L ${b.x} ${b.y-24}`,class:'edge'+(active.has(n)&&active.has(n.left)?' active':'')}));
+  svg.appendChild(svgEl('path',{d:`M ${a.x} ${a.y+25} L ${c.x} ${c.y-24}`,class:'edge'+(active.has(n)&&active.has(n.right)?' active':'')}));
+  // Branch labels
+  svg.appendChild(svgEl('text',{x:(a.x+b.x)/2-5,y:(a.y+b.y)/2-7,fill:'#9eb5d1','font-size':10,'text-anchor':'middle'},'YES'));
+  svg.appendChild(svgEl('text',{x:(a.x+c.x)/2+5,y:(a.y+c.y)/2-7,fill:'#9eb5d1','font-size':10,'text-anchor':'middle'},'NO'));
+  edges(n.left);edges(n.right);
+ }
+ edges(tree);
+ function drawNodes(n){
+  const p=nodePositions.get(n),w=n.leaf?112:140,h=50;
+  const fill=n.leaf?(n.prediction?'#7b2f48':'#126b50'):'#204f86';
+  const group=svgEl('g',{class:'node'+(active.has(n)?' selected':''),tabindex:0});
+  group.appendChild(svgEl('rect',{x:p.x-w/2,y:p.y-h/2,width:w,height:h,rx:9,fill,stroke:active.has(n)?'#ffc45c':'#6686ad'}));
+  let line1,line2;
+  if(n.leaf){
+   line1='LEAF: '+className(n.prediction);
+   line2=`${n.rows} samples • ${(n.probability*100).toFixed(0)}% diseased`;
+  }else{
+   line1=(n.feature===0?'Moisture':'Leaf temp')+' ≤ '+n.threshold.toFixed(1)+(n.feature===0?'%':'°C');
+   line2=`${n.rows} samples • Gini ${n.impurity.toFixed(2)}`;
+  }
+  group.appendChild(svgEl('text',{x:p.x,y:p.y-4,fill:'#fff','font-size':11,'font-weight':'bold','text-anchor':'middle'},line1));
+  group.appendChild(svgEl('text',{x:p.x,y:p.y+12,fill:'#d2e2f4','font-size':9,'text-anchor':'middle'},line2));
+  group.addEventListener('click',()=>showNodeInfo(n));
+  group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showNodeInfo(n)}});
+  svg.appendChild(group);
+  if(!n.leaf){drawNodes(n.left);drawNodes(n.right)}
+ }
+ drawNodes(tree);
+ if(!selectedNode)showNodeInfo(tree);
+}
+function showNodeInfo(n){
+ selectedNode=n;
+ const cls=className(n.prediction);
+ let html=`<b>${n.leaf?'Leaf node':'Decision node'}</b><br>`;
+ html+=`Samples reaching this node: ${n.rows}<br>`;
+ html+=`Healthy: ${n.zeros} • Diseased: ${n.ones}<br>`;
+ html+=`Gini impurity: ${n.impurity.toFixed(4)}<br>`;
+ html+=`Majority class: ${cls}<br>`;
+ if(n.leaf){
+  html+=`<br><b>Final decision:</b> predict ${cls}.<br>Reason: ${n.reason||'No further split was required'}.`;
+ }else{
+  html+=`<br><b>Question:</b> ${n.feature===0?'Soil moisture':'Leaf temperature'} ≤ ${n.threshold.toFixed(2)}${n.feature===0?'%':'°C'}?<br>`;
+  html+=`Information gain: ${n.gain.toFixed(4)}<br>`;
+  html+=`YES → left branch; NO → right branch.`;
+ }
+ $('nodeInfo').innerHTML=html;
+}
+
+/* ======================================================
+   6. PREDICTION PATH
+====================================================== */
+function predictTestPoint(){
+ const x=+$('moisture').value,t=+$('temperature').value;
+ const result=predict([x,t]),leaf=result.node;
+ activePath=result.path;
+ const cls=className(leaf.prediction);
+ const color=leaf.prediction?'#ff7185':'#43d69b';
+ $('prediction').textContent=cls.toUpperCase();
+ $('prediction').style.color=color;
+ $('predictionDetail').textContent=
+  `The tree followed ${result.path.length-1} decision question(s). At the final leaf, ${leaf.ones} of ${leaf.rows} training observations were diseased. Estimated diseased proportion: ${(leaf.probability*100).toFixed(1)}%.`;
+ const pathEl=$('decisionPath');pathEl.innerHTML='';
+ result.path.forEach((n,i)=>{
+  const span=document.createElement('span');
+  if(n.leaf)span.textContent='PREDICT '+cls.toUpperCase();
+  else span.textContent=(n.feature===0?'Moisture':'Temperature')+' ≤ '+n.threshold.toFixed(1);
+  pathEl.appendChild(span);
+  if(i<result.path.length-1){
+   const arrow=document.createElement('i');
+   const next=result.path[i+1];
+   arrow.textContent=next===n.left?'YES ↓':'NO →';
+   pathEl.appendChild(arrow);
+  }
+ });
+ let explanation=`For this observation, soil moisture is ${x}% and leaf temperature is ${t}°C.<br><br>`;
+ result.path.forEach((n,i)=>{
+  if(!n.leaf){
+   const val=x; // overwritten below for temperature feature
+   const actual=n.feature===0?x:t;
+   const yes=actual<=n.threshold;
+   explanation+=`Step ${i+1}: ${n.feature===0?'Soil moisture':'Leaf temperature'} (${actual}) ${yes?'is':'is not'} less than or equal to ${n.threshold.toFixed(2)}. The tree takes the ${yes?'YES / LEFT':'NO / RIGHT'} branch.<br>`;
+  }else{
+   explanation+=`<br><b>Final leaf:</b> ${cls}. This leaf contains ${n.rows} training samples, of which ${n.ones} are diseased.`;
+  }
+ });
+ $('pathExplanation').innerHTML=explanation;
+ renderTree();
+ drawScene();
+}
+
+/* ======================================================
+   7. CONTROLS
+====================================================== */
+$('train').onclick=trainTree;
+$('newData').onclick=generateData;
+$('reset').onclick=()=>{
+ orbit.reset();camera.position.set(12,11,15);orbit.target.set(0,2,0);orbit.update();
+};
+$('maxDepth').oninput=()=>{
+ $('depthOut').textContent=$('maxDepth').value;trainTree();
+};
+$('minLeaf').oninput=()=>{
+ $('leafOut').textContent=$('minLeaf').value;trainTree();
+};
+$('noise').oninput=()=>{
+ $('noiseOut').textContent=$('noise').value+'%';
+};
+$('noise').onchange=generateData;
+$('moisture').oninput=()=>{
+ $('moistOut').textContent=$('moisture').value+'%';
+ predictTestPoint();
+};
+$('temperature').oninput=()=>{
+ $('tempOut').textContent=$('temperature').value+'°C';
+ predictTestPoint();
+};
+$('surfaceMode').onchange=drawScene;
+
+/* ======================================================
+   8. INITIALISE
+====================================================== */
+$('depthOut').textContent=$('maxDepth').value;
+$('leafOut').textContent=$('minLeaf').value;
+$('noiseOut').textContent=$('noise').value+'%';
+$('moistOut').textContent=$('moisture').value+'%';
+$('tempOut').textContent=$('temperature').value+'°C';
+generateData();
+</script>
+</body>
+</html>
