@@ -1,0 +1,1238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Reinforcement Learning Lab</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+<style>
+:root {
+ --bg:#080d18;
+ --panel:#101a2b;
+ --panel2:#15233a;
+ --border:#263b59;
+ --muted:#91a6c3;
+ --text:#edf4ff;
+ --blue:#38a5ff;
+ --cyan:#00d9ef;
+ --green:#22df9b;
+ --red:#ff526e;
+ --yellow:#ffc857;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:15px;padding:17px 23px;background:#0e192b;
+ border-bottom:1px solid var(--border);
+}
+.brand h1{font-size:19px;margin:0;letter-spacing:1px}
+.brand p{font-size:12px;color:var(--muted);margin:6px 0 0}
+.live{
+ color:var(--green);font-size:12px;font-weight:bold;
+ background:#102e2b;padding:8px 12px;border-radius:20px;
+}
+main{padding:16px;max-width:1800px;margin:auto}
+.section-title{
+ display:flex;align-items:center;justify-content:space-between;
+ margin:8px 0 13px;
+}
+.section-title h2{font-size:15px;margin:0}
+.section-title small{color:var(--muted)}
+.metrics{
+ display:grid;grid-template-columns:repeat(6,1fr);gap:11px;
+ margin-bottom:14px;
+}
+.card,.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:11px;
+}
+.metric{padding:14px}
+.metric .name{font-size:11px;color:var(--muted)}
+.metric .value{font-size:25px;font-weight:700;margin:9px 0 4px}
+.metric .hint{font-size:10px;color:var(--muted)}
+.green{color:var(--green)}
+.blue{color:var(--blue)}
+.yellow{color:var(--yellow)}
+.red{color:var(--red)}
+.main-grid{
+ display:grid;grid-template-columns:minmax(0,1fr) 340px;
+ gap:14px;align-items:start;
+}
+.panel{padding:14px;min-width:0}
+.panel-heading{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin-bottom:12px;
+}
+.panel-heading h3{font-size:14px;margin:0}
+.panel-heading small{color:var(--muted);font-size:11px}
+#world{
+ height:570px;width:100%;overflow:hidden;
+ background:radial-gradient(ellipse at center,#172c45,#080f1c 80%);
+ border:1px solid #263b59;border-radius:9px;
+ position:relative;
+}
+#world canvas{display:block}
+.world-overlay{
+ position:absolute;top:12px;left:12px;
+ background:#071321c9;border:1px solid #34516d;
+ padding:9px 12px;border-radius:7px;
+ pointer-events:none;font-size:11px;line-height:1.8;
+}
+.world-overlay strong{color:var(--cyan)}
+.world-bottom{
+ position:absolute;bottom:12px;left:12px;right:12px;
+ display:flex;justify-content:space-between;pointer-events:none;
+ font-size:10px;color:#b7c9dd;
+}
+.toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+button,select{
+ background:#203550;color:white;border:1px solid #3b5474;
+ border-radius:6px;padding:10px 12px;font-size:11px;
+ font-weight:bold;cursor:pointer;
+}
+button:hover{filter:brightness(1.25)}
+button.primary{background:#087bca;border-color:#168de2}
+button.green-btn{background:#087c59;border-color:#159b73}
+button.red-btn{background:#853346;border-color:#b64c64}
+button:disabled{opacity:.4;cursor:not-allowed}
+select{background:#14243b}
+.legend{
+ display:flex;flex-wrap:wrap;gap:15px;margin:12px 0 0;
+ color:var(--muted);font-size:11px;
+}
+.legend i{
+ display:inline-block;width:9px;height:9px;
+ border-radius:3px;margin-right:5px;
+}
+.side-panel{display:flex;flex-direction:column;gap:12px}
+.parameter{margin:15px 0}
+.parameter label{
+ display:flex;justify-content:space-between;
+ font-size:11px;color:#c2d2e6;
+}
+input[type=range]{width:100%;accent-color:var(--blue);margin-top:12px}
+.parameter small{color:var(--muted);font-size:10px}
+.status-box{
+ background:#102b35;border:1px solid #1b5a57;
+ padding:12px;border-radius:8px;
+ font-size:12px;line-height:1.8;
+}
+.status-box strong{color:var(--green)}
+.action-grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.action{
+ background:var(--panel2);padding:10px;border-radius:7px;
+ border:1px solid var(--border);
+}
+.action span{display:block;color:var(--muted);font-size:10px}
+.action b{display:block;margin-top:5px;font-size:15px}
+.bar-row{
+ display:grid;grid-template-columns:60px 1fr 43px;
+ align-items:center;gap:8px;margin:11px 0;font-size:10px;
+}
+.bar-track{height:9px;background:#23334b;border-radius:10px;overflow:hidden}
+.bar-fill{height:100%;background:var(--cyan);width:0%;transition:width .2s}
+.lower-grid{
+ display:grid;grid-template-columns:1.2fr 1fr 1fr;
+ gap:14px;margin-top:14px;
+}
+.chart{height:190px;width:100%}
+canvas.graph{width:100%;height:190px}
+#qtable{
+ width:100%;border-collapse:collapse;font-size:10px;
+}
+#qtable th,#qtable td{
+ border-bottom:1px solid #253851;padding:8px 5px;text-align:center;
+}
+#qtable th{color:var(--muted)}
+.log{
+ height:175px;overflow:auto;background:#091321;
+ border-radius:7px;padding:10px;font-size:10px;line-height:1.9;
+ color:#a9c2dd;
+}
+.log .success{color:var(--green)}
+.log .warning{color:var(--yellow)}
+.progress{
+ height:7px;background:#24354c;border-radius:10px;overflow:hidden;
+ margin-top:8px;
+}
+.progress div{height:100%;background:var(--green);width:0%}
+.footer{
+ color:var(--muted);font-size:10px;text-align:center;
+ padding:20px;
+}
+@media(max-width:1100px){
+ .metrics{grid-template-columns:repeat(3,1fr)}
+ .main-grid{grid-template-columns:1fr}
+ .lower-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:650px){
+ main{padding:9px}
+ header{padding:13px}
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ .lower-grid{grid-template-columns:1fr}
+ #world{height:430px}
+ .brand h1{font-size:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  <h1>REINFORCEMENT LEARNING LAB</h1>
+  <p>Autonomous Robotics | 3D Artificial Intelligence Training Environment</p>
+ </div>
+ <div class="live">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+
+<div class="section-title">
+ <h2>AI TRAINING PERFORMANCE</h2>
+ <small>Live reinforcement learning analytics</small>
+</div>
+
+<div class="metrics">
+ <div class="card metric">
+  <div class="name">TRAINING EPISODES</div>
+  <div class="value blue" id="mEpisode">0</div>
+  <div class="hint">Completed episodes</div>
+ </div>
+ <div class="card metric">
+  <div class="name">SUCCESS RATE</div>
+  <div class="value green" id="mSuccess">0%</div>
+  <div class="hint">Last 50 episodes</div>
+ </div>
+ <div class="card metric">
+  <div class="name">AVERAGE REWARD</div>
+  <div class="value yellow" id="mReward">0.0</div>
+  <div class="hint">Last 50 episodes</div>
+ </div>
+ <div class="card metric">
+  <div class="name">EXPLORATION (ε)</div>
+  <div class="value blue" id="mEpsilon">100%</div>
+  <div class="hint">Random action probability</div>
+ </div>
+ <div class="card metric">
+  <div class="name">TOTAL SUCCESSES</div>
+  <div class="value green" id="mWins">0</div>
+  <div class="hint">Goal reached</div>
+ </div>
+ <div class="card metric">
+  <div class="name">LEARNED STATES</div>
+  <div class="value blue" id="mStates">0</div>
+  <div class="hint">States in Q-table</div>
+ </div>
+</div>
+
+<div class="main-grid">
+
+<div class="panel">
+ <div class="panel-heading">
+  <h3>01 / 3D AUTONOMOUS ROBOT ENVIRONMENT</h3>
+  <small id="worldMode">TRAINING MODE</small>
+ </div>
+
+ <div id="world">
+  <div class="world-overlay">
+   <strong>AI ROBOT LIVE FEED</strong><br>
+   Position: <span id="position">0, 0</span><br>
+   Current action: <span id="currentAction">Waiting</span><br>
+   Environment: 10 × 10 grid
+  </div>
+  <div class="world-bottom">
+   <span>DRAG TO ROTATE • SCROLL TO ZOOM</span>
+   <span>3D SIMULATION</span>
+  </div>
+ </div>
+
+ <div class="legend">
+  <span><i style="background:#00d9ef"></i>AI Robot</span>
+  <span><i style="background:#ff526e"></i>Obstacles</span>
+  <span><i style="background:#22df9b"></i>Destination</span>
+  <span><i style="background:#ffc857"></i>Agent path</span>
+  <span><i style="background:#b58aff"></i>Exploration</span>
+ </div>
+
+ <div class="toolbar">
+  <button class="primary" id="startBtn" onclick="startTraining()">▶ START TRAINING</button>
+  <button onclick="pauseTraining()">Ⅱ PAUSE</button>
+  <button onclick="singleStep()">STEP</button>
+  <button class="green-btn" onclick="evaluateAgent()">▶ EVALUATE AI</button>
+  <button class="red-btn" onclick="resetAll()">↻ RESET ALL</button>
+ </div>
+
+ <div class="toolbar">
+  <button onclick="setCamera('top')">TOP CAMERA</button>
+  <button onclick="setCamera('front')">FRONT CAMERA</button>
+  <button onclick="setCamera('angle')">3D CAMERA</button>
+  <button onclick="clearPath()">CLEAR PATH</button>
+ </div>
+</div>
+
+<div class="side-panel">
+
+ <div class="panel">
+  <div class="panel-heading">
+   <h3>02 / LEARNING PARAMETERS</h3>
+  </div>
+
+  <div class="parameter">
+   <label>Learning rate (α)<b id="alphaValue">0.20</b></label>
+   <input id="alpha" type="range" min="0.01" max="1" step="0.01" value=".2">
+   <small>How quickly the agent updates its knowledge.</small>
+  </div>
+
+  <div class="parameter">
+   <label>Discount factor (γ)<b id="gammaValue">0.90</b></label>
+   <input id="gamma" type="range" min="0" max="0.99" step="0.01" value=".9">
+   <small>Importance of future rewards.</small>
+  </div>
+
+  <div class="parameter">
+   <label>Exploration rate (ε)<b id="epsilonValue">1.00</b></label>
+   <input id="epsilon" type="range" min=".01" max="1" step=".01" value="1">
+   <small>Probability of choosing a random action.</small>
+  </div>
+
+  <div class="parameter">
+   <label>Exploration decay<b id="decayValue">0.985</b></label>
+   <input id="decay" type="range" min=".90" max="1" step=".001" value=".985">
+   <small>Reduces exploration after each episode.</small>
+  </div>
+
+  <div class="parameter">
+   <label>Simulation speed</label>
+   <select id="speed" style="width:100%;margin-top:10px">
+    <option value="1">Slow – 1 step</option>
+    <option value="4" selected>Normal – 4 steps</option>
+    <option value="12">Fast – 12 steps</option>
+    <option value="35">Very fast – 35 steps</option>
+    <option value="100">Maximum – 100 steps</option>
+   </select>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-heading"><h3>03 / LIVE AGENT STATUS</h3></div>
+  <div class="status-box" id="agentStatus">
+   <strong>● READY</strong><br>
+   Waiting for training to begin.<br>
+   The agent has not learned a navigation policy yet.
+  </div>
+  <div class="action-grid" style="margin-top:10px">
+   <div class="action"><span>Current state</span><b id="stateValue">0, 0</b></div>
+   <div class="action"><span>Episode steps</span><b id="stepValue">0</b></div>
+   <div class="action"><span>Episode reward</span><b id="rewardValue">0</b></div>
+   <div class="action"><span>Q-table entries</span><b id="qValue">0</b></div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-heading"><h3>04 / ACTION VALUES</h3></div>
+  <small style="color:var(--muted)">Learned Q-values for the current state</small>
+  <div id="actionValues"></div>
+  <small style="color:var(--muted)">Higher Q-value indicates a more valuable estimated action.</small>
+ </div>
+
+</div>
+</div>
+
+<div class="lower-grid">
+
+ <div class="panel">
+  <div class="panel-heading">
+   <h3>05 / LEARNING CURVE</h3>
+   <small>Reward per episode</small>
+  </div>
+  <canvas id="rewardChart" class="graph"></canvas>
+ </div>
+
+ <div class="panel">
+  <div class="panel-heading">
+   <h3>06 / Q-TABLE INSPECTOR</h3>
+   <small>Learned policy</small>
+  </div>
+  <div style="overflow:auto;max-height:210px">
+   <table id="qtable">
+    <thead><tr>
+     <th>STATE</th><th>UP</th><th>DOWN</th><th>LEFT</th><th>RIGHT</th>
+    </tr></thead>
+    <tbody id="qbody">
+     <tr><td colspan="5">Waiting for learning data...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-heading">
+   <h3>07 / SYSTEM EVENT LOG</h3>
+   <small>Live activity</small>
+  </div>
+  <div class="log" id="log">
+   [SYSTEM] 3D environment initialized.<br>
+   [SYSTEM] Q-learning engine ready.<br>
+   [SYSTEM] Awaiting agent instructions.
+  </div>
+  <div style="margin-top:12px;font-size:11px;color:var(--muted)">
+   Training session progress
+   <div class="progress"><div id="sessionProgress"></div></div>
+  </div>
+ </div>
+
+</div>
+
+<div class="footer">
+ REINFORCEMENT LEARNING LAB | Q-LEARNING | AUTONOMOUS ROBOTICS
+</div>
+</main>
+
+<script>
+/* =====================================================
+   1. ENVIRONMENT CONFIGURATION
+===================================================== */
+
+const N = 10;
+const GOAL = {x:9,z:9};
+const MAX_STEPS = 180;
+
+const obstacles = [
+ "2,0","2,1","2,2",
+ "4,2","5,2","6,2",
+ "6,3","6,4",
+ "1,4","2,4","3,4",
+ "3,5","3,6",
+ "5,6","6,6","7,6",
+ "7,7","7,8",
+ "1,8","2,8"
+];
+
+const ACTIONS = [
+ {dx:0,dz:-1,name:"UP",label:"Move North"},
+ {dx:0,dz:1,name:"DOWN",label:"Move South"},
+ {dx:-1,dz:0,name:"LEFT",label:"Move West"},
+ {dx:1,dz:0,name:"RIGHT",label:"Move East"}
+];
+
+/* =====================================================
+   2. REINFORCEMENT LEARNING ENGINE
+===================================================== */
+
+let Q = {};
+let state = {x:0,z:0};
+let alpha=.2, gamma=.9, epsilon=1, decay=.985;
+let episode=0, successes=0, steps=0, episodeReward=0;
+let running=false, evaluation=false;
+let episodeHistory=[];
+let successHistory=[];
+let currentPath=[];
+let lastAction=-1;
+let lastReward=0;
+let lastWasRandom=false;
+let animationTimer=null;
+
+function stateKey(s){
+ return s.x+","+s.z;
+}
+
+function getQ(s){
+ const k=stateKey(s);
+ if(!Q[k]) Q[k]=[0,0,0,0];
+ return Q[k];
+}
+
+function isValid(x,z){
+ return x>=0 && z>=0 && x<N && z<N &&
+ !obstacles.includes(x+","+z);
+}
+
+function bestAction(s){
+ const values=getQ(s);
+ const max=Math.max(...values);
+ const options=values
+  .map((v,i)=>v===max?i:-1)
+  .filter(i=>i>=0);
+ return options[Math.floor(Math.random()*options.length)];
+}
+
+function selectAction(s){
+ if(!evaluation && Math.random()<epsilon){
+  lastWasRandom=true;
+  return Math.floor(Math.random()*4);
+ }
+ lastWasRandom=false;
+ return bestAction(s);
+}
+
+function learn(){
+ const oldState={...state};
+ const s=stateKey(oldState);
+ const action=selectAction(oldState);
+ const a=ACTIONS[action];
+
+ const nx=state.x+a.dx;
+ const nz=state.z+a.dz;
+
+ let reward=-0.25;
+ let done=false;
+ let reason="";
+
+ if(!isValid(nx,nz)){
+  reward=-8;
+  reason="Obstacle or boundary collision";
+ }else{
+  state={x:nx,z:nz};
+ }
+
+ if(state.x===GOAL.x && state.z===GOAL.z){
+  reward=100;
+  done=true;
+  reason="Destination reached!";
+ }
+
+ steps++;
+ if(steps>=MAX_STEPS){
+  done=true;
+  if(!reason) reason="Step limit reached";
+ }
+
+ const nextQ=getQ(state);
+ const oldQ=getQ(oldState);
+
+ if(!evaluation){
+  const future=done?0:Math.max(...nextQ);
+  oldQ[action]+=alpha*(
+   reward+gamma*future-oldQ[action]
+  );
+ }
+
+ episodeReward+=reward;
+ lastReward=reward;
+ lastAction=action;
+
+ currentPath.push({...state,random:lastWasRandom});
+
+ moveRobot();
+ updateAll();
+
+ if(reward<0 && !done && !evaluation){
+  if(reason==="Obstacle or boundary collision"){
+   logEvent("Penalty: collision. Reward -8","warning");
+  }
+ }
+
+ if(done){
+  finishEpisode(reason);
+ }
+}
+
+function finishEpisode(reason){
+ const won=state.x===GOAL.x && state.z===GOAL.z;
+
+ if(won) successes++;
+
+ episode++;
+ episodeHistory.push(episodeReward);
+ successHistory.push(won?1:0);
+
+ if(episodeHistory.length>150){
+  episodeHistory.shift();
+  successHistory.shift();
+ }
+
+ logEvent(
+  "Episode "+episode+
+  " | Reward "+episodeReward.toFixed(2)+
+  " | "+(won?"SUCCESS":"FINISHED: "+reason),
+  won?"success":"warning"
+ );
+
+ if(!evaluation){
+  epsilon=Math.max(.02,epsilon*decay);
+  document.getElementById("epsilon").value=epsilon;
+ }
+
+ state={x:0,z:0};
+ steps=0;
+ episodeReward=0;
+ currentPath=[];
+ moveRobot();
+ updateAll();
+
+ if(evaluation){
+  evaluation=false;
+  running=false;
+  clearTimeout(animationTimer);
+  logEvent("Evaluation episode completed. Learning policy unchanged.");
+  document.getElementById("worldMode").textContent="TRAINING MODE";
+ }
+}
+
+/* =====================================================
+   3. THREE.JS ENVIRONMENT
+===================================================== */
+
+let scene,camera,renderer,controls,robot;
+let pathLine,goalBeacon;
+let robotWheels=[];
+let robotBody;
+let trailPoints=[];
+let obstacleMeshes=[];
+let clock=new THREE.Clock();
+
+const world=document.getElementById("world");
+
+function cellPosition(x,z){
+ return {x:x-(N-1)/2,z:z-(N-1)/2};
+}
+
+function createMaterial(color,emissive=0){
+ return new THREE.MeshStandardMaterial({
+  color:color,
+  metalness:.3,
+  roughness:.48,
+  emissive:emissive,
+  emissiveIntensity:.45
+ });
+}
+
+function initializeWorld(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x091424);
+ scene.fog=new THREE.Fog(0x091424,15,35);
+
+ camera=new THREE.PerspectiveCamera(
+  48,world.clientWidth/world.clientHeight,.1,100
+ );
+ camera.position.set(11,13,14);
+
+ renderer=new THREE.WebGLRenderer({
+  antialias:true,
+  powerPreference:"high-performance"
+ });
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+ renderer.setSize(world.clientWidth,world.clientHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ world.appendChild(renderer.domElement);
+
+ controls=new THREE.OrbitControls(camera,renderer.domElement);
+ controls.enableDamping=true;
+ controls.dampingFactor=.07;
+ controls.maxPolarAngle=Math.PI*.48;
+ controls.target.set(0,0,0);
+
+ const hemi=new THREE.HemisphereLight(0x91c9ff,0x182339,1.8);
+ scene.add(hemi);
+
+ const sun=new THREE.DirectionalLight(0xffffff,2.1);
+ sun.position.set(8,15,10);
+ sun.castShadow=true;
+ sun.shadow.mapSize.set(2048,2048);
+ scene.add(sun);
+
+ const floor=new THREE.Mesh(
+  new THREE.PlaneGeometry(14,14),
+  createMaterial(0x172b40)
+ );
+ floor.rotation.x=-Math.PI/2;
+ floor.position.y=-.16;
+ floor.receiveShadow=true;
+ scene.add(floor);
+
+ const grid=new THREE.GridHelper(10,10,0x2586b8,0x34516b);
+ grid.position.y=-.145;
+ scene.add(grid);
+
+ createCityDecorations();
+ createObstacles();
+ createGoal();
+ createRobot();
+ createPathLine();
+
+ window.addEventListener("resize",resizeWorld);
+ renderer.setAnimationLoop(renderWorld);
+}
+
+function createCityDecorations(){
+ // Decorative buildings around the navigation field.
+ const positions=[
+  [-6.4,-5.5,1.3,3.4],
+  [-6.4,-1.7,1.3,2.3],
+  [-6.4,3.2,1.3,3.0],
+  [6.4,-5.5,1.3,2.6],
+  [6.4,-1.5,1.3,3.7],
+  [6.4,4.1,1.3,2.7],
+  [-4.8,-6.4,2.5,1.0],
+  [0,-6.4,2.3,1.0],
+  [4.4,-6.4,2.4,1.0],
+  [-4.8,6.4,2.5,1.0],
+  [0,6.4,2.5,1.0],
+  [4.5,6.4,2.5,1.0]
+ ];
+
+ positions.forEach((p,i)=>{
+  const [x,z,w,h]=p;
+  const building=new THREE.Mesh(
+   new THREE.BoxGeometry(w,h,1.3),
+   new THREE.MeshStandardMaterial({
+    color:i%2?0x243e5b:0x1b304b,
+    metalness:.35,
+    roughness:.7
+   })
+  );
+  building.position.set(x,h/2-.1,z);
+  building.castShadow=true;
+  building.receiveShadow=true;
+  scene.add(building);
+
+  for(let y=0;y<Math.floor(h);y++){
+   const windowMesh=new THREE.Mesh(
+    new THREE.BoxGeometry(.16,.18,.035),
+    new THREE.MeshBasicMaterial({color:0x45a9e7})
+   );
+   windowMesh.position.set(x-.35,y+.35,z+.67);
+   scene.add(windowMesh);
+  }
+ });
+
+ // Road-style perimeter lights.
+ for(let i=0;i<N;i++){
+  const light=new THREE.Mesh(
+   new THREE.BoxGeometry(.045,.045,.045),
+   new THREE.MeshBasicMaterial({color:0x00bfff})
+  );
+  light.position.set(i-4.5,.02,-5.25);
+  scene.add(light);
+ }
+}
+
+function createObstacles(){
+ obstacles.forEach((key,i)=>{
+  const [x,z]=key.split(",").map(Number);
+  const p=cellPosition(x,z);
+
+  const group=new THREE.Group();
+
+  const height=1.1+(i%3)*.25;
+  const block=new THREE.Mesh(
+   new THREE.BoxGeometry(.72,height,.72),
+   new THREE.MeshStandardMaterial({
+    color:0x963b54,
+    metalness:.4,
+    roughness:.35,
+    emissive:0x390b1c,
+    emissiveIntensity:.5
+   })
+  );
+  block.position.y=height/2-.1;
+  block.castShadow=true;
+  block.receiveShadow=true;
+  group.add(block);
+
+  const top=new THREE.Mesh(
+   new THREE.BoxGeometry(.76,.055,.76),
+   new THREE.MeshBasicMaterial({color:0xff526e})
+  );
+  top.position.y=height-.1;
+  group.add(top);
+
+  group.position.set(p.x,0,p.z);
+  scene.add(group);
+  obstacleMeshes.push(group);
+ });
+}
+
+function createGoal(){
+ const p=cellPosition(GOAL.x,GOAL.z);
+
+ const base=new THREE.Mesh(
+  new THREE.CylinderGeometry(.48,.48,.15,32),
+  new THREE.MeshStandardMaterial({
+   color:0x1acb85,
+   emissive:0x075c3a,
+   emissiveIntensity:1
+  })
+ );
+ base.position.set(p.x,.05,p.z);
+ scene.add(base);
+
+ goalBeacon=new THREE.Group();
+
+ const pole=new THREE.Mesh(
+  new THREE.CylinderGeometry(.045,.045,1.5,16),
+  createMaterial(0x22df9b,0x087e4d)
+ );
+ pole.position.y=.8;
+ goalBeacon.add(pole);
+
+ const sphere=new THREE.Mesh(
+  new THREE.SphereGeometry(.22,24,24),
+  new THREE.MeshBasicMaterial({color:0x3dffb0})
+ );
+ sphere.position.y=1.65;
+ goalBeacon.add(sphere);
+
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(.4,.035,12,48),
+  new THREE.MeshBasicMaterial({color:0x21e69d})
+ );
+ ring.position.y=1.25;
+ ring.rotation.x=Math.PI/2;
+ goalBeacon.add(ring);
+
+ goalBeacon.position.set(p.x,0,p.z);
+ scene.add(goalBeacon);
+
+ const labelCanvas=document.createElement("canvas");
+ labelCanvas.width=256;
+ labelCanvas.height=64;
+ const ctx=labelCanvas.getContext("2d");
+ ctx.fillStyle="#06271c";
+ ctx.fillRect(0,0,256,64);
+ ctx.fillStyle="#40ffad";
+ ctx.font="bold 30px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("TARGET",128,42);
+
+ const texture=new THREE.CanvasTexture(labelCanvas);
+ const label=new THREE.Mesh(
+  new THREE.PlaneGeometry(1.6,.4),
+  new THREE.MeshBasicMaterial({
+   map:texture,transparent:true,side:THREE.DoubleSide
+  })
+ );
+ label.position.set(0,2.15,0);
+ goalBeacon.add(label);
+}
+
+function createRobot(){
+ robot=new THREE.Group();
+
+ const chassis=new THREE.Mesh(
+  new THREE.BoxGeometry(.56,.25,.7),
+  new THREE.MeshStandardMaterial({
+   color:0x007eaf,
+   metalness:.8,
+   roughness:.2,
+   emissive:0x00334c
+  })
+ );
+ chassis.position.y=.42;
+ chassis.castShadow=true;
+ robot.add(chassis);
+ robotBody=chassis;
+
+ const top=new THREE.Mesh(
+  new THREE.BoxGeometry(.36,.19,.35),
+  createMaterial(0x00d9ef,0x007e9c)
+ );
+ top.position.set(0,.62,-.03);
+ top.castShadow=true;
+ robot.add(top);
+
+ // Robot camera sensor.
+ const sensor=new THREE.Mesh(
+  new THREE.SphereGeometry(.12,20,20),
+  new THREE.MeshStandardMaterial({
+   color:0xffffff,emissive:0x00aaff,
+   emissiveIntensity:1.4
+  })
+ );
+ sensor.position.set(0,.66,.18);
+ robot.add(sensor);
+
+ // Direction indicator.
+ const nose=new THREE.Mesh(
+  new THREE.ConeGeometry(.13,.28,4),
+  createMaterial(0xffc857,0x805000)
+ );
+ nose.rotation.x=Math.PI/2;
+ nose.position.set(0,.4,.43);
+ robot.add(nose);
+
+ // Wheels.
+ [-1,1].forEach(side=>{
+  [-1,1].forEach(front=>{
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.13,.13,.1,20),
+    new THREE.MeshStandardMaterial({
+     color:0x111b2b,metalness:.8,roughness:.4
+    })
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(side*.3,.25,front*.22);
+   robot.add(wheel);
+   robotWheels.push(wheel);
+  });
+ });
+
+ const p=cellPosition(0,0);
+ robot.position.set(p.x,0,p.z);
+ scene.add(robot);
+}
+
+function createPathLine(){
+ const geometry=new THREE.BufferGeometry();
+ const material=new THREE.LineBasicMaterial({
+  color:0xffc857,linewidth:2,
+  transparent:true,opacity:.9
+ });
+ pathLine=new THREE.Line(geometry,material);
+ scene.add(pathLine);
+}
+
+function moveRobot(){
+ const p=cellPosition(state.x,state.z);
+ robot.position.x=p.x;
+ robot.position.z=p.z;
+
+ if(lastAction>=0){
+  const angles=[0,Math.PI,Math.PI/2,-Math.PI/2];
+  robot.rotation.y=angles[lastAction];
+ }
+
+ trailPoints=currentPath.map(pt=>{
+  const v=cellPosition(pt.x,pt.z);
+  return new THREE.Vector3(v.x,.035,v.z);
+ });
+
+ if(trailPoints.length>0){
+  pathLine.geometry.dispose();
+  pathLine.geometry=new THREE.BufferGeometry()
+   .setFromPoints(trailPoints);
+ }
+
+ document.getElementById("position").textContent=
+  state.x+", "+state.z;
+}
+
+function renderWorld(){
+ const t=clock.getElapsedTime();
+
+ if(robot){
+  robot.position.y=.035+Math.sin(t*5)*.035;
+  robotWheels.forEach((w,i)=>{
+   w.rotation.x=t*3*(i%2?1:-1);
+  });
+ }
+ if(goalBeacon){
+  goalBeacon.rotation.y=t*.6;
+  goalBeacon.children[2].rotation.z=t*1.2;
+ }
+ controls.update();
+ renderer.render(scene,camera);
+}
+
+function resizeWorld(){
+ camera.aspect=world.clientWidth/world.clientHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(world.clientWidth,world.clientHeight);
+}
+
+function setCamera(type){
+ if(type==="top"){
+  camera.position.set(0,16,.01);
+  controls.target.set(0,0,0);
+ }
+ if(type==="front"){
+  camera.position.set(0,7,17);
+  controls.target.set(0,0,0);
+ }
+ if(type==="angle"){
+  camera.position.set(11,13,14);
+  controls.target.set(0,0,0);
+ }
+ controls.update();
+}
+
+function clearPath(){
+ currentPath=[];
+ moveRobot();
+ logEvent("Visual trail cleared. Learning knowledge retained.");
+}
+
+/* =====================================================
+   4. TRAINING CONTROLS
+===================================================== */
+
+function readParameters(){
+ alpha=Number(document.getElementById("alpha").value);
+ gamma=Number(document.getElementById("gamma").value);
+ decay=Number(document.getElementById("decay").value);
+
+ document.getElementById("alphaValue").textContent=alpha.toFixed(2);
+ document.getElementById("gammaValue").textContent=gamma.toFixed(2);
+ document.getElementById("decayValue").textContent=decay.toFixed(3);
+}
+
+["alpha","gamma","decay"].forEach(id=>{
+ document.getElementById(id).addEventListener("input",readParameters);
+});
+
+document.getElementById("epsilon").addEventListener("input",e=>{
+ epsilon=Number(e.target.value);
+ document.getElementById("epsilonValue").textContent=epsilon.toFixed(2);
+});
+
+function startTraining(){
+ if(running)return;
+ running=true;
+ evaluation=false;
+ document.getElementById("worldMode").textContent="TRAINING MODE";
+ document.getElementById("agentStatus").innerHTML=
+  "<strong>● TRAINING ACTIVE</strong><br>Agent is exploring the environment, receiving feedback and updating its Q-table.";
+ logEvent("Training started.");
+ trainingLoop();
+}
+
+function pauseTraining(){
+ running=false;
+ clearTimeout(animationTimer);
+ document.getElementById("agentStatus").innerHTML=
+  "<strong>● PAUSED</strong><br>Training stopped. All learned Q-values have been preserved.";
+ logEvent("Training paused.");
+}
+
+function trainingLoop(){
+ if(!running)return;
+
+ const count=Number(document.getElementById("speed").value);
+
+ for(let i=0;i<count && running;i++){
+  learn();
+ }
+
+ animationTimer=setTimeout(trainingLoop,90);
+}
+
+function singleStep(){
+ if(running)return;
+ evaluation=false;
+ learn();
+}
+
+function evaluateAgent(){
+ if(running)return;
+
+ if(Object.keys(Q).length===0){
+  logEvent("Cannot evaluate: train the agent first.","warning");
+  return;
+ }
+
+ running=true;
+ evaluation=true;
+ epsilon=0;
+ document.getElementById("worldMode").textContent="EVALUATION MODE";
+ document.getElementById("agentStatus").innerHTML=
+  "<strong>● POLICY EVALUATION</strong><br>Agent is following its learned policy. No Q-table updates are being made.";
+ logEvent("Evaluation started: exploration disabled.");
+ trainingLoop();
+}
+
+function resetAll(){
+ pauseTraining();
+
+ Q={};
+ state={x:0,z:0};
+ episode=0;
+ successes=0;
+ steps=0;
+ episodeReward=0;
+ epsilon=1;
+ evaluation=false;
+ episodeHistory=[];
+ successHistory=[];
+ currentPath=[];
+ lastAction=-1;
+ lastReward=0;
+
+ document.getElementById("epsilon").value=1;
+ document.getElementById("epsilonValue").textContent="1.00";
+ document.getElementById("worldMode").textContent="TRAINING MODE";
+ document.getElementById("log").innerHTML=
+  "[SYSTEM] Environment reset.<br>[SYSTEM] Q-table cleared.<br>[SYSTEM] Ready for new training.";
+
+ moveRobot();
+ updateAll();
+ logEvent("New learning session initialized.");
+}
+
+/* =====================================================
+   5. DASHBOARD AND VISUAL ANALYTICS
+===================================================== */
+
+function updateAll(){
+ document.getElementById("mEpisode").textContent=episode;
+ document.getElementById("mWins").textContent=successes;
+ document.getElementById("mEpsilon").textContent=
+  (epsilon*100).toFixed(1)+"%";
+ document.getElementById("mStates").textContent=Object.keys(Q).length;
+
+ const recent=successHistory.slice(-50);
+ const winRate=recent.length?
+  recent.reduce((a,b)=>a+b,0)/recent.length*100:0;
+
+ const rewards=episodeHistory.slice(-50);
+ const avg=rewards.length?
+  rewards.reduce((a,b)=>a+b,0)/rewards.length:0;
+
+ document.getElementById("mSuccess").textContent=winRate.toFixed(1)+"%";
+ document.getElementById("mReward").textContent=avg.toFixed(1);
+
+ document.getElementById("stateValue").textContent=
+  state.x+", "+state.z;
+ document.getElementById("stepValue").textContent=steps;
+ document.getElementById("rewardValue").textContent=
+  episodeReward.toFixed(2);
+ document.getElementById("qValue").textContent=Object.keys(Q).length;
+
+ document.getElementById("position").textContent=
+  state.x+", "+state.z;
+
+ document.getElementById("currentAction").textContent=
+  lastAction>=0?ACTIONS[lastAction].label:"Waiting";
+
+ const actionData=getQ(state);
+ const max=Math.max(1,...actionData.map(Math.abs));
+
+ document.getElementById("actionValues").innerHTML=
+  actionData.map((v,i)=>`
+   <div class="bar-row">
+    <b>${ACTIONS[i].name}</b>
+    <div class="bar-track">
+     <div class="bar-fill" style="
+      width:${Math.min(100,Math.abs(v)/max*100)}%;
+      background:${v<0?'#ff526e':'#00d9ef'}">
+     </div>
+    </div>
+    <span>${v.toFixed(1)}</span>
+   </div>
+  `).join("");
+
+ document.getElementById("agentStatus").innerHTML=
+  `<strong>● ${evaluation?"EVALUATING":running?"LEARNING":"READY"}</strong><br>
+   Current decision: ${lastAction>=0?ACTIONS[lastAction].label:"Waiting"}<br>
+   Decision type: ${lastAction>=0?(lastWasRandom?"Exploration":"Exploitation"):"Not selected"}<br>
+   Immediate reward: ${lastReward.toFixed(2)}<br>
+   State: (${state.x}, ${state.z})`;
+
+ updateQTable();
+ drawChart();
+
+ document.getElementById("sessionProgress").style.width=
+  Math.min(100,episode/100*100)+"%";
+}
+
+function updateQTable(){
+ const entries=Object.entries(Q)
+  .sort((a,b)=>Math.max(...b[1])-Math.max(...a[1]))
+  .slice(0,12);
+
+ document.getElementById("qbody").innerHTML=entries.length?
+  entries.map(([s,v])=>`
+   <tr>
+    <td>${s}</td>
+    ${v.map(n=>`<td style="color:${n>0?'#22df9b':n<0?'#ff526e':'#91a6c3'}">${n.toFixed(1)}</td>`).join("")}
+   </tr>
+  `).join("") :
+  '<tr><td colspan="5">Waiting for learning data...</td></tr>';
+}
+
+function drawChart(){
+ const canvas=document.getElementById("rewardChart");
+ const rect=canvas.getBoundingClientRect();
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+
+ canvas.width=Math.max(1,rect.width*dpr);
+ canvas.height=Math.max(1,rect.height*dpr);
+
+ const ctx=canvas.getContext("2d");
+ ctx.scale(dpr,dpr);
+
+ const w=rect.width,h=rect.height;
+ ctx.clearRect(0,0,w,h);
+
+ const data=episodeHistory.slice(-60);
+ const pad=28;
+
+ ctx.strokeStyle="#293b54";
+ ctx.lineWidth=1;
+
+ for(let i=0;i<5;i++){
+  const y=pad+(h-pad*2)*i/4;
+  ctx.beginPath();
+  ctx.moveTo(pad,y);
+  ctx.lineTo(w-8,y);
+  ctx.stroke();
+ }
+
+ if(data.length<2){
+  ctx.fillStyle="#91a6c3";
+  ctx.font="11px Arial";
+  ctx.fillText("Start training to generate learning data",pad,h/2);
+  return;
+ }
+
+ let min=Math.min(-20,...data);
+ let max=Math.max(100,...data);
+ if(max===min)max=min+1;
+
+ ctx.beginPath();
+ data.forEach((v,i)=>{
+  const x=pad+i*(w-pad-12)/(data.length-1);
+  const y=h-pad-(v-min)/(max-min)*(h-pad*2);
+  if(i===0)ctx.moveTo(x,y);
+  else ctx.lineTo(x,y);
+ });
+
+ ctx.strokeStyle="#00d9ef";
+ ctx.lineWidth=2.5;
+ ctx.stroke();
+
+ ctx.fillStyle="#91a6c3";
+ ctx.font="10px Arial";
+ ctx.fillText("Reward",5,12);
+ ctx.fillText("Recent episodes →",w-100,h-5);
+}
+
+function logEvent(message,type=""){
+ const log=document.getElementById("log");
+ const line=document.createElement("div");
+ line.className=type;
+ line.textContent="["+new Date().toLocaleTimeString()+"] "+message;
+ log.appendChild(line);
+
+ while(log.children.length>70){
+  log.removeChild(log.firstChild);
+ }
+ log.scrollTop=log.scrollHeight;
+}
+
+/* =====================================================
+   6. INITIALIZE APPLICATION
+===================================================== */
+
+initializeWorld();
+readParameters();
+updateAll();
+
+window.addEventListener("resize",()=>{
+ drawChart();
+});
+</script>
+
+</body>
+</html>
