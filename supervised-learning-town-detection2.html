@@ -1,0 +1,1285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Smart Town | Supervised Learning Laboratory</title>
+
+<style>
+:root {
+    --navy:#101d35;
+    --blue:#4778f5;
+    --bg:#eef2f8;
+    --white:#fff;
+    --muted:#758198;
+    --border:#e1e7f0;
+    --green:#16a477;
+    --orange:#e89a36;
+    --red:#dc5965;
+}
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Inter,Arial,sans-serif;
+    background:var(--bg);
+    color:#243149;
+}
+header{
+    background:linear-gradient(115deg,#101d35,#203d6d);
+    color:white;
+    padding:22px 4%;
+}
+.header-inner,main{max-width:1550px;margin:auto}
+.header-top{display:flex;justify-content:space-between;gap:20px;align-items:center}
+.eyebrow{font-size:10px;letter-spacing:1.8px;color:#a9c1ff;font-weight:bold}
+header h1{font-size:25px;margin:8px 0}
+header p{font-size:13px;color:#d2def2;margin:0;line-height:1.6}
+.header-status{
+    background:#29466e;padding:10px 13px;border-radius:8px;
+    font-size:11px;white-space:nowrap
+}
+.live-dot{
+    display:inline-block;width:8px;height:8px;border-radius:50%;
+    background:#38dc9b;margin-right:7px;box-shadow:0 0 10px #38dc9b
+}
+main{padding:20px 4%}
+.section-title{font-size:15px;font-weight:bold;margin:0 0 5px}
+.section-sub{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 14px}
+.panel{
+    background:white;border:1px solid var(--border);
+    border-radius:12px;padding:17px;margin-bottom:16px;
+    box-shadow:0 2px 8px rgba(25,43,75,.025)
+}
+.top-stats{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:16px
+}
+.stat{
+    background:white;border:1px solid var(--border);
+    border-radius:10px;padding:13px 15px
+}
+.stat small{display:block;color:var(--muted);font-size:10px}
+.stat strong{display:block;font-size:23px;margin-top:6px}
+.stat .unit{font-size:11px;color:var(--muted);font-weight:normal}
+.ai-panel{
+    background:#111f39;color:white;border-radius:12px;
+    padding:18px;margin-bottom:16px
+}
+.ai-heading{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:10px;margin-bottom:13px
+}
+.ai-heading h2{font-size:16px;margin:0}
+.ai-heading span{font-size:10px;color:#a9c2ef}
+.prediction-feed{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+}
+.pred-card{
+    background:#1b2e50;border:1px solid #314568;
+    border-radius:9px;padding:12px;min-width:0
+}
+.pred-card .pred-id{font-size:10px;color:#9db1d2}
+.pred-card strong{display:block;font-size:15px;margin:7px 0 5px}
+.pred-card .pred-detail{font-size:10px;color:#b9c9e1}
+.pred-card .confidence{font-size:12px;font-weight:bold;margin-top:10px}
+.conf-track{height:5px;background:#344663;border-radius:8px;margin-top:6px;overflow:hidden}
+.conf-fill{height:100%;border-radius:8px}
+.conf-high{background:#26c58a}
+.conf-medium{background:#f0b34f}
+.conf-low{background:#e66c75}
+.pred-empty{font-size:12px;color:#bdcce3;padding:12px}
+.scene-toolbar{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:12px;margin-bottom:12px
+}
+.scene-toolbar h2{font-size:15px;margin:0}
+.scene-tools{display:flex;gap:7px;flex-wrap:wrap}
+button{
+    border:0;border-radius:7px;padding:10px 13px;
+    font-size:11px;font-weight:bold;cursor:pointer
+}
+button:hover{filter:brightness(.96)}
+.btn-blue{background:var(--blue);color:white}
+.btn-dark{background:#253957;color:white}
+.btn-light{background:#eaf0ff;color:#3158bb}
+.btn-green{background:#dff7ed;color:#087b55}
+.btn-orange{background:#fff0d9;color:#9b5a0b}
+.scene{
+    height:520px;background:#b9d4e4;border-radius:9px;
+    overflow:hidden;position:relative
+}
+#town3d{width:100%;height:100%;display:block}
+.scene-overlay{
+    position:absolute;top:12px;left:12px;
+    background:rgba(15,29,52,.87);color:white;
+    padding:9px 12px;border-radius:7px;font-size:10px;
+    pointer-events:none
+}
+.scene-overlay.right{left:auto;right:12px}
+.scene-bottom{
+    position:absolute;bottom:12px;left:12px;
+    background:rgba(15,29,52,.87);color:#e8f0ff;
+    padding:8px 11px;border-radius:7px;font-size:10px;
+    pointer-events:none
+}
+.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:12px}
+.legend span{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:11px}
+th{text-align:left;padding:10px 8px;background:#f3f6fa;color:#64718a}
+td{padding:10px 8px;border-bottom:1px solid #edf0f5}
+.table-wrap{overflow-x:auto}
+.tag{padding:4px 8px;border-radius:20px;font-size:9px;font-weight:bold;white-space:nowrap}
+.tag-ped{background:#e6edff;color:#3157bd}
+.tag-cyc{background:#ddf6ec;color:#08764f}
+.tag-moto{background:#fff0da;color:#9d5d0a}
+.tag-car{background:#f0e5ff;color:#783ba4}
+.log-list{display:grid;gap:8px}
+.log-item{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--border);border-radius:8px;padding:10px}
+.log-item strong{font-size:11px}
+.log-item small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.log-confidence{font-size:12px;font-weight:bold;white-space:nowrap}
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+label{display:block;font-size:10px;font-weight:bold;color:#56637a;margin-bottom:6px}
+input,select{
+    width:100%;padding:10px;border:1px solid #d9e0eb;
+    border-radius:7px;font-size:12px;background:white;color:#243149
+}
+.explain{
+    background:#f2f6ff;border:1px solid #dce6ff;
+    padding:13px;border-radius:8px;font-size:11px;line-height:1.7
+}
+.explain strong{color:#3157bd}
+.status{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6}
+footer{text-align:center;padding:20px;font-size:10px;color:var(--muted)}
+@media(max-width:900px){
+    .two-col{grid-template-columns:1fr}
+    .prediction-feed{grid-template-columns:repeat(2,1fr)}
+    .top-stats{grid-template-columns:repeat(3,1fr)}
+    .scene{height:420px}
+}
+@media(max-width:580px){
+    .top-stats{grid-template-columns:repeat(2,1fr)}
+    .form-grid{grid-template-columns:repeat(2,1fr)}
+    .scene{height:350px}
+    header h1{font-size:20px}
+    .header-status{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="header-inner">
+    <div class="header-top">
+        <div>
+            <div class="eyebrow">Machine Learning Laboratory</div>
+            <h1>3D Smart Town AI Detection System</h1>
+            <p>Supervised Learning · Object Classification · Prediction and Confidence</p>
+        </div>
+        <div class="header-status"><span class="live-dot"></span>AI MONITORING ACTIVE</div>
+    </div>
+</div>
+</header>
+
+<main>
+
+    <!-- LIVE PREDICTIONS AT THE TOP -->
+    <section class="ai-panel">
+        <div class="ai-heading">
+            <h2>AI Prediction Centre</h2>
+            <span>LIVE CLASSIFICATION RESULTS · NEWEST FIRST</span>
+        </div>
+        <div class="prediction-feed" id="predictionFeed">
+            <div class="pred-empty">Waiting for objects to enter the town...</div>
+        </div>
+    </section>
+
+    <div class="top-stats">
+        <div class="stat"><small>Objects in Scene</small><strong id="totalCount">0</strong></div>
+        <div class="stat"><small>Pedestrians</small><strong id="pedCount">0</strong></div>
+        <div class="stat"><small>Vehicles</small><strong id="vehicleCount">0</strong></div>
+        <div class="stat"><small>Average Confidence</small><strong id="avgConfidence">--</strong></div>
+        <div class="stat"><small>Training Examples</small><strong id="trainingCount">24</strong></div>
+    </div>
+
+    <section class="panel">
+        <div class="scene-toolbar">
+            <div>
+                <h2>Live 3D Town Entrance</h2>
+                <p class="section-sub" style="margin:5px 0 0">
+                    A simulated town with pedestrians and traffic moving through the entrance.
+                </p>
+            </div>
+            <div class="scene-tools">
+                <button class="btn-light" onclick="resetCamera()">Reset 3D View</button>
+                <button class="btn-light" onclick="toggleTruth()" id="truthButton">Show Actual Labels</button>
+            </div>
+        </div>
+
+        <div class="scene">
+            <div id="town3d"></div>
+            <div class="scene-overlay">TOWN ENTRANCE · 3D CAMERA VIEW</div>
+            <div class="scene-overlay right"><span class="live-dot"></span><span id="sceneStatus">LIVE</span></div>
+            <div class="scene-bottom">Drag to rotate · Scroll to zoom · Right-click to pan</div>
+        </div>
+
+        <div class="legend">
+            <span><i style="background:#4778f5"></i>Pedestrian</span>
+            <span><i style="background:#16a477"></i>Cyclist</span>
+            <span><i style="background:#e89a36"></i>Motorcycle</span>
+            <span><i style="background:#a65ad0"></i>Car</span>
+            <span><i style="background:#e45b69"></i>Low-confidence prediction</span>
+        </div>
+
+        <div class="controls">
+            <button class="btn-blue" id="pauseButton" onclick="toggleSimulation()">Pause Simulation</button>
+            <button class="btn-green" onclick="addRandomObject()">Add Random Object</button>
+            <button class="btn-light" onclick="addSpecificObject('Pedestrian')">Add Pedestrian</button>
+            <button class="btn-light" onclick="addSpecificObject('Cyclist')">Add Cyclist</button>
+            <button class="btn-light" onclick="addSpecificObject('Motorcycle')">Add Motorcycle</button>
+            <button class="btn-light" onclick="addSpecificObject('Car')">Add Car</button>
+        </div>
+        <p class="status" id="sceneMessage">The model is classifying objects using labelled training examples.</p>
+    </section>
+
+    <div class="two-col">
+        <section class="panel">
+            <h2 class="section-title">Training Dataset: Known Examples</h2>
+            <p class="section-sub">
+                The model learns from these labelled examples. Features are numerical measurements;
+                labels are the correct categories supplied during training.
+            </p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Example</th><th>Shape</th><th>Height</th>
+                            <th>Speed</th><th>Wheels</th><th>Known Label</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trainingTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2 class="section-title">Recent Detection Log</h2>
+            <p class="section-sub">Latest objects classified by the model.</p>
+            <div class="log-list" id="detectionLog">
+                <p class="status">Waiting for detections...</p>
+            </div>
+        </section>
+    </div>
+
+    <section class="panel">
+        <h2 class="section-title">Experiment: Add a Labelled Training Example</h2>
+        <p class="section-sub">
+            Give the model another example with a known answer. The model will include it
+            when classifying new objects.
+        </p>
+
+        <div class="form-grid">
+            <div>
+                <label>Known category (label)</label>
+                <select id="newLabel">
+                    <option>Pedestrian</option>
+                    <option>Cyclist</option>
+                    <option>Motorcycle</option>
+                    <option>Car</option>
+                </select>
+            </div>
+            <div>
+                <label>Shape ratio</label>
+                <input id="newRatio" type="number" min="0.1" max="5" step="0.05" value="0.55">
+            </div>
+            <div>
+                <label>Relative height (0–1)</label>
+                <input id="newHeight" type="number" min="0.01" max="1" step="0.01" value="0.16">
+            </div>
+            <div>
+                <label>Speed (units)</label>
+                <input id="newSpeed" type="number" min="0" max="10" step="0.1" value="1.4">
+            </div>
+            <div>
+                <label>Number of wheels</label>
+                <input id="newWheels" type="number" min="0" max="4" step="1" value="0">
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-blue" onclick="addTrainingExample()">Add Labelled Example to Training Data</button>
+            <button class="btn-orange" onclick="resetTraining()">Restore Original Training Data</button>
+        </div>
+        <p class="status" id="trainingMessage">Adding labelled examples changes the training dataset used by the KNN classifier.</p>
+    </section>
+
+    <section class="panel">
+        <h2 class="section-title">How the AI Makes Its Prediction</h2>
+        <div class="two-col">
+            <div class="explain">
+                <strong>1. Training</strong><br>
+                The computer receives examples of pedestrians, cyclists, motorcycles and cars.
+                Each example already has a correct category.<br><br>
+                <strong>2. Feature extraction</strong><br>
+                The system measures object characteristics such as shape ratio, relative height,
+                movement speed and wheel count.<br><br>
+                <strong>3. Classification</strong><br>
+                K-Nearest Neighbours compares a new object with similar labelled examples.
+                The most common category among its nearest neighbours becomes the prediction.
+            </div>
+            <div class="explain">
+                <strong>4. Confidence</strong><br>
+                The system calculates a teaching confidence score using the neighbour votes
+                and their distances. Similar examples can support a strong prediction.
+                Mixed votes or distant examples reduce confidence.<br><br>
+                <strong>5. Evaluation</strong><br>
+                Reveal the actual labels to compare predictions with the correct categories.
+                This helps students understand that a trained model can make mistakes.<br><br>
+                <strong>Remember:</strong> A prediction is not automatically correct simply
+                because a computer produced it.
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2 class="section-title">Classroom Discussion</h2>
+        <ol style="font-size:12px;line-height:2;color:#536078">
+            <li>Why does the model need labelled training examples?</li>
+            <li>What happens when two different categories have similar features?</li>
+            <li>Why might a prediction have only 63% confidence?</li>
+            <li>Can the model predict the wrong category?</li>
+            <li>How would more diverse training data improve the system?</li>
+            <li>What additional data would be needed to build a real town surveillance system?</li>
+        </ol>
+    </section>
+
+</main>
+
+<footer>Machine Learning and Intelligent Systems · Supervised Learning Practical</footer>
+
+
+<!-- Three.js library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+
+// ======================================================
+// 1. LABELLED TRAINING DATA
+// ======================================================
+
+const originalTrainingData = [
+    {x:[.50,.16,1.2,0],label:"Pedestrian"},
+    {x:[.60,.17,1.5,0],label:"Pedestrian"},
+    {x:[.55,.15,1.3,0],label:"Pedestrian"},
+    {x:[.48,.18,1.7,0],label:"Pedestrian"},
+    {x:[.65,.16,1.4,0],label:"Pedestrian"},
+    {x:[.52,.14,1.1,0],label:"Pedestrian"},
+
+    {x:[1.50,.13,2.0,2],label:"Cyclist"},
+    {x:[1.65,.14,2.4,2],label:"Cyclist"},
+    {x:[1.40,.12,1.9,2],label:"Cyclist"},
+    {x:[1.75,.13,2.2,2],label:"Cyclist"},
+    {x:[1.55,.15,2.5,2],label:"Cyclist"},
+    {x:[1.45,.14,2.1,2],label:"Cyclist"},
+
+    {x:[1.75,.11,3.5,2],label:"Motorcycle"},
+    {x:[1.90,.12,3.8,2],label:"Motorcycle"},
+    {x:[1.65,.10,3.2,2],label:"Motorcycle"},
+    {x:[1.85,.13,3.6,2],label:"Motorcycle"},
+    {x:[1.70,.12,4.0,2],label:"Motorcycle"},
+    {x:[1.95,.11,3.4,2],label:"Motorcycle"},
+
+    {x:[2.30,.13,3.0,4],label:"Car"},
+    {x:[2.50,.14,3.5,4],label:"Car"},
+    {x:[2.20,.12,2.8,4],label:"Car"},
+    {x:[2.60,.13,3.2,4],label:"Car"},
+    {x:[2.40,.15,3.7,4],label:"Car"},
+    {x:[2.35,.12,3.3,4],label:"Car"}
+];
+
+let trainingData = structuredClone(originalTrainingData);
+
+const classes = ["Pedestrian","Cyclist","Motorcycle","Car"];
+
+const colors = {
+    Pedestrian:0x4778f5,
+    Cyclist:0x16a477,
+    Motorcycle:0xe89a36,
+    Car:0xa65ad0
+};
+
+const hexColors = {
+    Pedestrian:"#4778f5",
+    Cyclist:"#16a477",
+    Motorcycle:"#e89a36",
+    Car:"#a65ad0"
+};
+
+const cssTags = {
+    Pedestrian:"tag-ped",
+    Cyclist:"tag-cyc",
+    Motorcycle:"tag-moto",
+    Car:"tag-car"
+};
+
+const minFeatures=[0,0,0,0];
+const maxFeatures=[3,1,5,4];
+
+function normalise(a){
+    return a.map((v,i)=>
+        (v-minFeatures[i])/(maxFeatures[i]-minFeatures[i])
+    );
+}
+
+function distance(a,b){
+    return Math.sqrt(a.reduce((s,v,i)=>s+(v-b[i])**2,0));
+}
+
+
+// ======================================================
+// 2. KNN CLASSIFIER WITH NON-PERFECT CONFIDENCE
+// ======================================================
+
+function predict(features){
+
+    const input=normalise(features);
+
+    const neighbours=trainingData.map(t=>({
+        label:t.label,
+        distance:distance(input,normalise(t.x))
+    })).sort((a,b)=>a.distance-b.distance);
+
+    const nearest=neighbours.slice(0,5);
+
+    const votes={};
+    classes.forEach(c=>votes[c]=0);
+
+    nearest.forEach(n=>votes[n.label]++);
+
+    let winner=classes[0];
+    classes.forEach(c=>{
+        if(votes[c]>votes[winner]) winner=c;
+    });
+
+    const voteShare=votes[winner]/nearest.length;
+
+    // Measure how far the nearest examples are.
+    const averageDistance=
+        nearest.reduce((s,n)=>s+n.distance,0)/nearest.length;
+
+    // This is a teaching confidence score, not a calibrated
+    // probability. It deliberately reflects both vote agreement
+    // and how close the training examples are.
+    const closeness=Math.max(0,1-averageDistance/0.65);
+
+    let confidence=48 + voteShare*37 + closeness*12;
+
+    // Avoid presenting an uncalibrated score as certainty.
+    confidence=Math.min(97,Math.max(38,confidence));
+
+    return {
+        label:winner,
+        confidence:Math.round(confidence),
+        votes,
+        nearest
+    };
+}
+
+
+// ======================================================
+// 3. TRAINING DATA TABLE
+// ======================================================
+
+function renderTraining(){
+
+    document.getElementById("trainingCount").textContent=trainingData.length;
+
+    document.getElementById("trainingTable").innerHTML=
+        trainingData.map((t,i)=>`
+            <tr>
+                <td>EX-${String(i+1).padStart(2,"0")}</td>
+                <td>${t.x[0].toFixed(2)}</td>
+                <td>${t.x[1].toFixed(2)}</td>
+                <td>${t.x[2].toFixed(1)}</td>
+                <td>${t.x[3]}</td>
+                <td><span class="tag ${cssTags[t.label]}">${t.label}</span></td>
+            </tr>
+        `).join("");
+}
+
+renderTraining();
+
+
+// ======================================================
+// 4. THREE.JS SCENE
+// ======================================================
+
+const mount=document.getElementById("town3d");
+
+if(typeof THREE==="undefined"){
+    mount.innerHTML="<p style='padding:30px;color:#243149'>Three.js could not load. Check your internet connection and reload the page.</p>";
+    throw new Error("Three.js failed to load");
+}
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xbad5e8);
+scene.fog=new THREE.Fog(0xbad5e8,65,150);
+
+const camera=new THREE.PerspectiveCamera(
+    48,
+    mount.clientWidth/mount.clientHeight,
+    0.1,
+    250
+);
+camera.position.set(30,26,38);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(mount.clientWidth,mount.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+mount.appendChild(renderer.domElement);
+
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.target.set(0,2,0);
+controls.maxPolarAngle=Math.PI/2.05;
+controls.minDistance=18;
+controls.maxDistance=90;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x75849b,1.3));
+
+const sunlight=new THREE.DirectionalLight(0xffffff,1.3);
+sunlight.position.set(-25,40,20);
+sunlight.castShadow=true;
+sunlight.shadow.mapSize.set(2048,2048);
+scene.add(sunlight);
+
+
+// ======================================================
+// 5. BUILD TOWN ENVIRONMENT
+// ======================================================
+
+function material(color,roughness=.85){
+    return new THREE.MeshStandardMaterial({color,roughness});
+}
+
+function block(w,h,d,color,x,y,z){
+    const mesh=new THREE.Mesh(
+        new THREE.BoxGeometry(w,h,d),
+        material(color)
+    );
+    mesh.position.set(x,y,z);
+    mesh.castShadow=true;
+    mesh.receiveShadow=true;
+    scene.add(mesh);
+    return mesh;
+}
+
+// Ground
+block(150,.4,100,0x93aa88,0,-.3,0);
+
+// Roads
+block(150,.12,22,0x3d4857,0,-.04,0);
+block(150,.13,8,0x6e7781,0,.01,15);
+block(150,.13,8,0x6e7781,0,.01,-15);
+
+// Road centre lines
+for(let x=-70;x<75;x+=12){
+    block(5,.04,.22,0xf3e5a4,x,.06,0);
+}
+
+// Pavements
+block(150,.35,5,0xb9b9b4,0,.1,13.5);
+block(150,.35,5,0xb9b9b4,0,.1,-13.5);
+
+// Buildings
+const buildingColors=[0xc5d0d7,0xd9c9b8,0xb9cbd2,0xc9c5d6,0xd9d5c9];
+
+function makeBuilding(x,z,w,d,h,index){
+
+    block(w,h,d,buildingColors[index%buildingColors.length],
+        x,h/2,z);
+
+    // Roof
+    block(w+.2,.35,d+.2,0x626e7c,x,h+.15,z);
+
+    // Windows
+    const windowMaterial=material(0x9bc3d5,.35);
+
+    const cols=Math.max(2,Math.floor(w/3));
+    const rows=Math.max(2,Math.floor(h/3));
+
+    for(let row=0;row<rows;row++){
+        for(let col=0;col<cols;col++){
+
+            const wx=x-w/2+1.4+col*((w-2.2)/cols);
+            const wy=1.7+row*2.5;
+
+            const win=new THREE.Mesh(
+                new THREE.BoxGeometry(.9,1.15,.12),
+                windowMaterial
+            );
+            win.position.set(wx,wy,z+d/2+.08);
+            scene.add(win);
+        }
+    }
+
+    // Entrance
+    block(1.5,2.5,.15,0x5d7180,x,.2,z+d/2+.1);
+}
+
+for(let i=0;i<7;i++){
+    makeBuilding(-58+i*19,-29,13,13,13+(i%3)*5,i);
+}
+for(let i=0;i<7;i++){
+    makeBuilding(-58+i*19,29,13,13,12+(i%3)*4,i+2);
+}
+
+// Town sign
+block(17,.7,.4,0x145b47,0,12,-14);
+block(.35,12,.35,0x485566,-7,6,-14);
+block(.35,12,.35,0x485566,7,6,-14);
+
+// Trees
+function makeTree(x,z){
+    const trunk=new THREE.Mesh(
+        new THREE.CylinderGeometry(.25,.35,3,8),
+        material(0x75503a)
+    );
+    trunk.position.set(x,1.5,z);
+    scene.add(trunk);
+
+    const crown=new THREE.Mesh(
+        new THREE.SphereGeometry(1.8,10,8),
+        material(0x39825b)
+    );
+    crown.position.set(x,4,z);
+    crown.castShadow=true;
+    scene.add(crown);
+}
+
+for(let x=-65;x<=65;x+=14){
+    makeTree(x,19);
+    makeTree(x,-19);
+}
+
+// Streetlights
+function makeLamp(x,z){
+    block(.18,6,.18,0x414b59,x,3,z);
+    block(1.2,.15,.15,0x414b59,x+.5,5.9,z);
+    const lamp=new THREE.Mesh(
+        new THREE.SphereGeometry(.3,8,8),
+        new THREE.MeshStandardMaterial({
+            color:0xffe7a3,
+            emissive:0x775a20
+        })
+    );
+    lamp.position.set(x+1,5.8,z);
+    scene.add(lamp);
+}
+for(let x=-60;x<=60;x+=24){
+    makeLamp(x,10);
+    makeLamp(x,-10);
+}
+
+
+// ======================================================
+// 6. CREATE 3D PEOPLE AND VEHICLES
+// ======================================================
+
+const movingObjects=[];
+
+function makePerson(group,shirt=0x4778f5){
+
+    const skin=material(0xb77b53);
+    const clothes=material(shirt);
+    const trousers=material(0x263c59);
+
+    const head=new THREE.Mesh(
+        new THREE.SphereGeometry(.38,12,10),skin
+    );
+    head.position.y=2.8;
+    group.add(head);
+
+    const body=new THREE.Mesh(
+        new THREE.CapsuleGeometry(.42,.9,4,8),clothes
+    );
+    body.position.y=1.8;
+    group.add(body);
+
+    const leg1=blockPart(.22,.9,.25,trousers);
+    const leg2=blockPart(.22,.9,.25,trousers);
+    leg1.position.set(-.2,.45,0);
+    leg2.position.set(.2,.45,0);
+    group.add(leg1,leg2);
+
+    const arm1=blockPart(.17,.9,.17,skin);
+    const arm2=blockPart(.17,.9,.17,skin);
+    arm1.position.set(-.52,1.85,0);
+    arm2.position.set(.52,1.85,0);
+    arm1.rotation.z=-.2;
+    arm2.rotation.z=.2;
+    group.add(arm1,arm2);
+}
+
+function blockPart(w,h,d,mat){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.castShadow=true;
+    return m;
+}
+
+function wheel(group,x,y,z){
+    const m=new THREE.Mesh(
+        new THREE.CylinderGeometry(.42,.42,.18,16),
+        material(0x202832)
+    );
+    m.rotation.z=Math.PI/2;
+    m.position.set(x,y,z);
+    group.add(m);
+}
+
+function makeVehicleBody(group,color,w=4.5,h=1.1,d=2.1){
+
+    const body=new THREE.Mesh(
+        new THREE.BoxGeometry(w,h,d),
+        material(color,.55)
+    );
+    body.position.y=.95;
+    body.castShadow=true;
+    group.add(body);
+
+    const cabin=new THREE.Mesh(
+        new THREE.BoxGeometry(w*.48,.9,d*.86),
+        material(0x9cc5d9,.3)
+    );
+    cabin.position.set(-.25,1.85,0);
+    group.add(cabin);
+
+    wheel(group,-1.45,.45,d/2);
+    wheel(group,1.45,.45,d/2);
+    wheel(group,-1.45,.45,-d/2);
+    wheel(group,1.45,.45,-d/2);
+}
+
+function create3DObject(type){
+
+    const group=new THREE.Group();
+
+    if(type==="Pedestrian"){
+        makePerson(group,[
+            0x4778f5,0xe05f54,0x159568,0x9c62bf
+        ][Math.floor(Math.random()*4)]);
+    }
+
+    if(type==="Cyclist"){
+
+        // Bicycle wheels
+        const wheelMat=material(0x27313e);
+        for(const x of [-1.15,1.15]){
+            const w=new THREE.Mesh(
+                new THREE.TorusGeometry(.55,.07,8,20),
+                wheelMat
+            );
+            w.position.set(x,.65,0);
+            group.add(w);
+        }
+
+        // Frame bars
+        const frameMat=material(0x16a477);
+        function bar(a,b){
+            const start=new THREE.Vector3(...a);
+            const end=new THREE.Vector3(...b);
+            const dir=new THREE.Vector3().subVectors(end,start);
+            const mesh=new THREE.Mesh(
+                new THREE.CylinderGeometry(.06,.06,dir.length(),8),
+                frameMat
+            );
+            mesh.position.copy(start).add(end).multiplyScalar(.5);
+            mesh.quaternion.setFromUnitVectors(
+                new THREE.Vector3(0,1,0),dir.normalize()
+            );
+            group.add(mesh);
+        }
+        bar([-1.15,.65,0],[0,.65,0]);
+        bar([0,.65,0],[.45,1.5,0]);
+        bar([.45,1.5,0],[1.15,.65,0]);
+        bar([0,.65,0],[.45,1.5,0]);
+
+        makePerson(group,0x3157a8);
+        group.scale.set(.65,.7,.65);
+    }
+
+    if(type==="Motorcycle"){
+
+        const body=new THREE.Mesh(
+            new THREE.BoxGeometry(2.1,.6,.8),
+            material(0xe89a36)
+        );
+        body.position.y=.8;
+        group.add(body);
+
+        wheel(group,-.85,.42,.45);
+        wheel(group,.85,.42,.45);
+        wheel(group,-.85,.42,-.45);
+        wheel(group,.85,.42,-.45);
+
+        makePerson(group,0x263c59);
+        group.scale.set(.7,.7,.7);
+    }
+
+    if(type==="Car"){
+        makeVehicleBody(group,0xa65ad0,4.8,1.1,2.3);
+    }
+
+    if(type==="Pedestrian"){
+        group.scale.set(.8,.8,.8);
+    }
+
+    return group;
+}
+
+
+// ======================================================
+// 7. OBJECT FEATURES AND SIMULATED MEASUREMENTS
+// ======================================================
+
+let objectID=0;
+let showActual=false;
+let simulationRunning=true;
+
+function featuresFor(type){
+
+    // The generated measurements overlap deliberately.
+    // A moving object's observed features are not perfect.
+
+    const random=(range)=>(Math.random()-.5)*range;
+
+    const profiles={
+        Pedestrian:[.55,.16,1.4,0],
+        Cyclist:[1.55,.135,2.3,2],
+        Motorcycle:[1.8,.12,3.6,2],
+        Car:[2.4,.135,3.3,4]
+    };
+
+    const p=profiles[type];
+
+    return [
+        Math.max(.1,p[0]+random(.55)),
+        Math.max(.04,Math.min(.8,p[1]+random(.08))),
+        Math.max(0,p[2]+random(1.6)),
+        Math.max(0,Math.min(4,Math.round(p[3]+random(type==="Motorcycle"?.7:.2))))
+    ];
+}
+
+
+// ======================================================
+// 8. SPAWN OBJECTS
+// ======================================================
+
+function spawn(type){
+
+    const group=create3DObject(type);
+    const features=featuresFor(type);
+    const prediction=predict(features);
+
+    const lane={
+        Pedestrian:9,
+        Cyclist:5,
+        Motorcycle:-1,
+        Car:-6
+    }[type];
+
+    const obj={
+        id:++objectID,
+        actual:type,
+        features,
+        prediction,
+        group,
+        x:-75-Math.random()*10,
+        z:lane+(Math.random()-.5)*1.4,
+        speed:{
+            Pedestrian:.075+Math.random()*.035,
+            Cyclist:.14+Math.random()*.04,
+            Motorcycle:.19+Math.random()*.07,
+            Car:.17+Math.random()*.05
+        }[type],
+        box:null,
+        label:null
+    };
+
+    group.position.set(obj.x,0,obj.z);
+    scene.add(group);
+
+    makeDetectionBox(obj);
+
+    movingObjects.push(obj);
+    updatePredictionDisplays();
+}
+
+function addRandomObject(){
+    spawn(classes[Math.floor(Math.random()*classes.length)]);
+}
+
+function addSpecificObject(type){
+    spawn(type);
+}
+
+
+// ======================================================
+// 9. 3D DETECTION BOXES AND LABELS
+// ======================================================
+
+function makeDetectionBox(obj){
+
+    const size={
+        Pedestrian:[1.4,3.5,1.2],
+        Cyclist:[3.2,2.6,1.5],
+        Motorcycle:[2.8,2.0,1.5],
+        Car:[5.5,2.8,3]
+    }[obj.actual];
+
+    const geometry=new THREE.BoxGeometry(...size);
+
+    const edges=new THREE.EdgesGeometry(geometry);
+
+    const line=new THREE.LineSegments(
+        edges,
+        new THREE.LineBasicMaterial({
+            color:colors[obj.prediction.label]
+        })
+    );
+
+    line.position.y=size[1]/2;
+    obj.group.add(line);
+    obj.box=line;
+
+    // HTML label follows the object in screen space.
+    const label=document.createElement("div");
+    label.style.cssText=`
+        position:absolute;
+        color:white;
+        background:${hexColors[obj.prediction.label]};
+        border-radius:4px;
+        padding:4px 6px;
+        font: bold 10px Arial;
+        pointer-events:none;
+        white-space:nowrap;
+        z-index:5;
+        display:none;
+    `;
+    mount.appendChild(label);
+    obj.label=label;
+}
+
+function updateLabelPosition(obj){
+
+    const pos=new THREE.Vector3(
+        obj.group.position.x,
+        4.3,
+        obj.group.position.z
+    );
+
+    pos.project(camera);
+
+    const rect=mount.getBoundingClientRect();
+
+    const x=(pos.x*.5+.5)*rect.width;
+    const y=(-pos.y*.5+.5)*rect.height;
+
+    const onScreen=pos.z<1 && x>0 && x<rect.width && y>0 && y<rect.height;
+
+    obj.label.style.display=onScreen?"block":"none";
+
+    if(onScreen){
+        obj.label.style.left=x+"px";
+        obj.label.style.top=y+"px";
+        obj.label.style.transform="translate(-50%,-100%)";
+        obj.label.style.background=hexColors[obj.prediction.label];
+        obj.label.textContent=
+            obj.prediction.label+" · "+obj.prediction.confidence+"%";
+    }
+
+    if(obj.box){
+        obj.box.material.color.setHex(
+            obj.prediction.confidence<65
+                ?0xe45b69
+                :colors[obj.prediction.label]
+        );
+    }
+}
+
+
+// ======================================================
+// 10. LIVE PREDICTION CENTRE
+// ======================================================
+
+function confidenceClass(n){
+    if(n>=82)return "conf-high";
+    if(n>=65)return "conf-medium";
+    return "conf-low";
+}
+
+function updatePredictionDisplays(){
+
+    const latest=movingObjects.slice(-4).reverse();
+
+    document.getElementById("predictionFeed").innerHTML=
+        latest.length?latest.map(o=>`
+            <div class="pred-card">
+                <div class="pred-id">OBJECT #${o.id}</div>
+                <strong>${o.prediction.label}</strong>
+                <div class="pred-detail">
+                    ${o.prediction.confidence<65?"Uncertain prediction":
+                    o.prediction.confidence<82?"Moderate confidence":"High confidence"}
+                </div>
+                <div class="confidence">${o.prediction.confidence}% confidence</div>
+                <div class="conf-track">
+                    <div class="conf-fill ${confidenceClass(o.prediction.confidence)}"
+                         style="width:${o.prediction.confidence}%"></div>
+                </div>
+            </div>
+        `).join(""):`
+            <div class="pred-empty">Waiting for objects to enter the town...</div>
+        `;
+
+    const ped=movingObjects.filter(o=>o.prediction.label==="Pedestrian").length;
+    const vehicle=movingObjects.length-ped;
+
+    const avg=movingObjects.length
+        ?movingObjects.reduce((s,o)=>s+o.prediction.confidence,0)/movingObjects.length
+        :0;
+
+    document.getElementById("totalCount").textContent=movingObjects.length;
+    document.getElementById("pedCount").textContent=ped;
+    document.getElementById("vehicleCount").textContent=vehicle;
+    document.getElementById("avgConfidence").textContent=
+        movingObjects.length?Math.round(avg)+"%":"--";
+
+    document.getElementById("detectionLog").innerHTML=
+        movingObjects.slice(-8).reverse().map(o=>`
+            <div class="log-item">
+                <div>
+                    <strong>Object #${o.id} · ${o.prediction.label}</strong>
+                    <small>
+                        ${showActual?"Actual: "+o.actual:"AI prediction"}
+                        · ${o.prediction.confidence<65?"Low confidence":
+                        o.prediction.confidence<82?"Moderate confidence":"High confidence"}
+                    </small>
+                </div>
+                <div class="log-confidence"
+                     style="color:${o.prediction.confidence<65?"#dc5965":
+                     o.prediction.confidence<82?"#c48726":"#159568"}">
+                    ${o.prediction.confidence}%
+                </div>
+            </div>
+        `).join("")||'<p class="status">Waiting for detections...</p>';
+}
+
+
+// ======================================================
+// 11. SIMULATION AND CONTROLS
+// ======================================================
+
+function toggleSimulation(){
+
+    simulationRunning=!simulationRunning;
+
+    document.getElementById("pauseButton").textContent=
+        simulationRunning?"Pause Simulation":"Resume Simulation";
+
+    document.getElementById("sceneStatus").textContent=
+        simulationRunning?"LIVE":"PAUSED";
+}
+
+function toggleTruth(){
+
+    showActual=!showActual;
+
+    document.getElementById("truthButton").textContent=
+        showActual?"Hide Actual Labels":"Show Actual Labels";
+
+    updatePredictionDisplays();
+}
+
+function resetCamera(){
+
+    camera.position.set(30,26,38);
+    controls.target.set(0,2,0);
+    controls.update();
+}
+
+function resetSimulation(){
+
+    movingObjects.forEach(o=>{
+        scene.remove(o.group);
+        o.label.remove();
+    });
+
+    movingObjects.length=0;
+    objectID=0;
+
+    spawn("Pedestrian");
+    spawn("Cyclist");
+    spawn("Motorcycle");
+    spawn("Car");
+    spawn("Pedestrian");
+    spawn("Car");
+
+    updatePredictionDisplays();
+}
+
+
+// ======================================================
+// 12. TRAINING DATA EXPERIMENT
+// ======================================================
+
+function addTrainingExample(){
+
+    const label=document.getElementById("newLabel").value;
+    const ratio=Number(document.getElementById("newRatio").value);
+    const height=Number(document.getElementById("newHeight").value);
+    const speed=Number(document.getElementById("newSpeed").value);
+    const wheels=Number(document.getElementById("newWheels").value);
+
+    if(
+        !Number.isFinite(ratio)||!Number.isFinite(height)||
+        !Number.isFinite(speed)||!Number.isFinite(wheels)||
+        ratio<=0||ratio>5||height<=0||height>1||
+        speed<0||speed>10||!Number.isInteger(wheels)||
+        wheels<0||wheels>4
+    ){
+        alert("Please enter valid feature measurements.");
+        return;
+    }
+
+    trainingData.push({
+        x:[ratio,height,speed,wheels],
+        label
+    });
+
+    renderTraining();
+
+    // Reclassify objects using the expanded training set.
+    movingObjects.forEach(o=>{
+        o.prediction=predict(o.features);
+    });
+
+    updatePredictionDisplays();
+
+    document.getElementById("trainingMessage").textContent=
+        "New labelled example added. The training dataset now contains "+
+        trainingData.length+" examples. Existing objects have been reclassified.";
+}
+
+function resetTraining(){
+
+    trainingData=structuredClone(originalTrainingData);
+    renderTraining();
+
+    movingObjects.forEach(o=>{
+        o.prediction=predict(o.features);
+    });
+
+    updatePredictionDisplays();
+
+    document.getElementById("trainingMessage").textContent=
+        "Original training examples restored. Objects have been reclassified.";
+}
+
+
+// ======================================================
+// 13. ANIMATION LOOP
+// ======================================================
+
+let lastSpawn=0;
+let lastUpdate=0;
+
+function animate(time){
+
+    requestAnimationFrame(animate);
+
+    if(simulationRunning){
+
+        if(time-lastSpawn>1700 && movingObjects.length<18){
+            addRandomObject();
+            lastSpawn=time;
+        }
+
+        movingObjects.forEach(o=>{
+
+            o.x+=o.speed;
+            o.group.position.x=o.x;
+
+            // Periodically remeasure and classify.
+            // Small measurement changes represent imperfect
+            // observations from a real-world sensing system.
+            if(Math.floor(time/1300)!==Math.floor((time-16)/1300)){
+                o.features=featuresFor(o.actual);
+                o.prediction=predict(o.features);
+            }
+
+            updateLabelPosition(o);
+        });
+
+        // Remove objects after they leave the town.
+        for(let i=movingObjects.length-1;i>=0;i--){
+
+            if(movingObjects[i].x>78){
+
+                const o=movingObjects[i];
+
+                scene.remove(o.group);
+                o.label.remove();
+
+                movingObjects.splice(i,1);
+            }
+        }
+
+        if(time-lastUpdate>450){
+            updatePredictionDisplays();
+            lastUpdate=time;
+        }
+    }
+
+    controls.update();
+    renderer.render(scene,camera);
+}
+
+function resizeScene(){
+
+    const w=mount.clientWidth;
+    const h=mount.clientHeight;
+
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w,h);
+}
+
+window.addEventListener("resize",resizeScene);
+
+
+// ======================================================
+// 14. START APPLICATION
+// ======================================================
+
+spawn("Pedestrian");
+spawn("Cyclist");
+spawn("Motorcycle");
+spawn("Car");
+spawn("Pedestrian");
+spawn("Car");
+
+updatePredictionDisplays();
+animate(0);
+
+</script>
+
+</body>
+</html>
