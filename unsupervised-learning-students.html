@@ -1,0 +1,1515 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unsupervised Learning - Student Clustering Lab</title>
+
+<style>
+:root {
+    --primary: #3157d5;
+    --primary-dark: #2443ad;
+    --background: #f4f6fb;
+    --surface: #ffffff;
+    --text: #202b3c;
+    --muted: #6b778c;
+    --border: #e2e7f0;
+    --success: #16845b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+header {
+    background: #182b50;
+    color: white;
+    padding: 25px 5%;
+}
+
+.header-inner {
+    max-width: 1450px;
+    margin: auto;
+}
+
+.eyebrow {
+    color: #aebff9;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+header h1 {
+    margin: 9px 0;
+    font-size: 27px;
+}
+
+header p {
+    color: #d5dff4;
+    margin: 0;
+    line-height: 1.6;
+    max-width: 800px;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1450px;
+    margin: auto;
+    padding: 25px 5%;
+}
+
+.section-heading {
+    font-size: 18px;
+    margin: 0 0 14px;
+}
+
+.intro {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 9px;
+    padding: 17px 19px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.intro strong {
+    color: var(--primary);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 23px;
+}
+
+.stat {
+    background: white;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.stat-value {
+    font-size: 25px;
+    font-weight: bold;
+    margin-top: 7px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(290px, .75fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 19px;
+    margin-bottom: 18px;
+    min-width: 0;
+}
+
+.panel h2 {
+    font-size: 16px;
+    margin: 0 0 7px;
+}
+
+.panel-description {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0 0 15px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+th {
+    background: #f3f5fa;
+    color: #536078;
+    text-align: left;
+    font-size: 11px;
+    padding: 12px 10px;
+}
+
+td {
+    border-bottom: 1px solid #edf0f5;
+    padding: 11px 10px;
+}
+
+tbody tr:hover {
+    background: #f8faff;
+}
+
+.student-id {
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.control-label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 13px 0 7px;
+}
+
+select, input {
+    width: 100%;
+    border: 1px solid #d6dce8;
+    border-radius: 7px;
+    padding: 11px;
+    font-size: 13px;
+    color: var(--text);
+    background: white;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 12px 15px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    opacity: .9;
+    transform: translateY(-1px);
+}
+
+.primary-btn {
+    width: 100%;
+    background: var(--primary);
+    color: white;
+    margin-top: 16px;
+}
+
+.secondary-btn {
+    width: 100%;
+    background: #edf1fb;
+    color: var(--primary);
+    margin-top: 9px;
+}
+
+.success-btn {
+    background: var(--success);
+    color: white;
+    width: 100%;
+    margin-top: 12px;
+}
+
+.process-box {
+    margin-top: 17px;
+    background: #f5f7fc;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.process-box strong {
+    color: var(--primary);
+}
+
+.process-step {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+}
+
+.step-number {
+    width: 23px;
+    height: 23px;
+    min-width: 23px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e3eaff;
+    color: var(--primary);
+    font-weight: bold;
+}
+
+.status {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+.cluster-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.cluster-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px;
+    border-top: 4px solid var(--cluster-color);
+}
+
+.cluster-card h3 {
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.cluster-count {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.cluster-card p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 4px 0;
+}
+
+.chart-area {
+    width: 100%;
+    height: 360px;
+    position: relative;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.result-box {
+    background: #f3f7ff;
+    border: 1px solid #dce5ff;
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+}
+
+.result-box strong {
+    color: var(--primary);
+}
+
+.explanation {
+    background: #fff9e9;
+    border: 1px solid #f2e2b9;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 14px;
+}
+
+.explanation h3 {
+    margin: 0 0 7px;
+    font-size: 13px;
+    color: #765515;
+}
+
+.tag {
+    display: inline-block;
+    border-radius: 20px;
+    background: #e9efff;
+    color: #3157d5;
+    padding: 4px 9px;
+    font-size: 10px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 20px;
+    font-size: 11px;
+}
+
+@media(max-width: 900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cluster-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cluster-grid {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    .chart-area {
+        height: 290px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="eyebrow">Machine Learning Laboratory</div>
+        <h1>Unsupervised Learning: Student Clustering</h1>
+        <p>
+            Discover how a computer can identify groups of students with
+            similar learning behaviours without being given predefined
+            categories or answers.
+        </p>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="intro">
+        <strong>THE SCENARIO:</strong>
+        A university lecturer has collected information about students'
+        study habits. The lecturer wants to discover which students have
+        similar learning behaviours. However, the lecturer does not tell
+        the computer which students are hardworking, moderate or less
+        engaged. The computer must discover these patterns itself.
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-label">Student Records</div>
+            <div class="stat-value" id="totalStudents">12</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Selected Clusters (K)</div>
+            <div class="stat-value" id="clusterCount">3</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Iterations</div>
+            <div class="stat-value" id="iterations">0</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Learning Method</div>
+            <div class="stat-value" style="font-size:17px">Unsupervised</div>
+        </div>
+    </div>
+
+    <div class="layout">
+
+        <section>
+
+            <div class="panel">
+                <h2>1. Student Dataset</h2>
+                <p class="panel-description">
+                    These are the observations supplied to the computer.
+                    Notice that there is no column identifying a student's
+                    category or performance group.
+                </p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Study Hours / Week</th>
+                                <th>Attendance (%)</th>
+                                <th>Exercises Completed</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTable"></tbody>
+                    </table>
+                </div>
+
+                <div class="explanation">
+                    <h3>Important: No predefined labels</h3>
+                    The computer receives only numerical information.
+                    It is NOT told which students belong together.
+                    It must examine the data and discover similarities.
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>2. Visualisation of Discovered Groups</h2>
+                <p class="panel-description">
+                    Each dot represents one student. The horizontal axis
+                    represents study hours and the vertical axis represents
+                    class attendance. Colours indicate the clusters
+                    discovered by the algorithm.
+                </p>
+
+                <div class="chart-area">
+                    <canvas id="clusterChart"></canvas>
+                </div>
+
+                <div class="legend" id="chartLegend"></div>
+
+                <p class="status" id="chartStatus">
+                    Run K-Means to discover the student groups.
+                </p>
+            </div>
+
+            <div class="panel">
+                <h2>3. Cluster Analysis</h2>
+                <p class="panel-description">
+                    After clustering, examine the characteristics of
+                    each group discovered by the computer.
+                </p>
+
+                <div class="cluster-grid" id="clusterResults">
+                    <p class="status">Cluster results will appear here.</p>
+                </div>
+            </div>
+
+        </section>
+
+        <aside>
+
+            <div class="panel">
+                <h2>4. Configure K-Means</h2>
+                <p class="panel-description">
+                    Select how many groups the computer should attempt
+                    to discover.
+                </p>
+
+                <label class="control-label" for="kValue">
+                    Number of clusters (K)
+                </label>
+
+                <select id="kValue">
+                    <option value="2">2 Clusters</option>
+                    <option value="3" selected>3 Clusters</option>
+                    <option value="4">4 Clusters</option>
+                    <option value="5">5 Clusters</option>
+                </select>
+
+                <button class="primary-btn" onclick="runClustering()">
+                    Run K-Means Algorithm
+                </button>
+
+                <button class="secondary-btn" onclick="resetClustering()">
+                    Reset Demonstration
+                </button>
+
+                <div class="process-box">
+                    <strong>What happens when you click Run?</strong>
+
+                    <div class="process-step">
+                        <span class="step-number">1</span>
+                        <span>The computer selects initial cluster centres.</span>
+                    </div>
+
+                    <div class="process-step">
+                        <span class="step-number">2</span>
+                        <span>It calculates the distance between students and the centres.</span>
+                    </div>
+
+                    <div class="process-step">
+                        <span class="step-number">3</span>
+                        <span>It assigns each student to the nearest centre.</span>
+                    </div>
+
+                    <div class="process-step">
+                        <span class="step-number">4</span>
+                        <span>It recalculates the centres using the students in each group.</span>
+                    </div>
+
+                    <div class="process-step" style="margin-bottom:0">
+                        <span class="step-number">5</span>
+                        <span>It repeats the process until the groups stabilise.</span>
+                    </div>
+                </div>
+
+                <div class="status" id="algorithmStatus">
+                    Algorithm status: Waiting to start.
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>5. Test a New Student</h2>
+                <p class="panel-description">
+                    Enter the details of a student who is not in the
+                    original dataset. The system will find the nearest
+                    discovered cluster.
+                </p>
+
+                <label class="control-label">Study hours per week</label>
+                <input type="number" id="newStudy" min="0" max="100"
+                       value="12" step="1">
+
+                <label class="control-label">Class attendance (%)</label>
+                <input type="number" id="newAttendance" min="0" max="100"
+                       value="85" step="1">
+
+                <label class="control-label">Exercises completed</label>
+                <input type="number" id="newExercises" min="0" max="20"
+                       value="8" step="1">
+
+                <button class="success-btn" onclick="classifyNewStudent()">
+                    Find Student's Cluster
+                </button>
+
+                <div class="result-box" id="newStudentResult"></div>
+            </div>
+
+            <div class="panel">
+                <h2>6. What Have We Learned?</h2>
+
+                <div class="explanation">
+                    <h3>Understanding Unsupervised Learning</h3>
+
+                    <p>
+                        Unsupervised learning allows a computer to
+                        discover hidden patterns and relationships
+                        in data without predefined labels.
+                    </p>
+
+                    <p>
+                        In this demonstration, the computer was not
+                        told which students were highly engaged or
+                        less engaged. It discovered groups by comparing
+                        their study behaviour.
+                    </p>
+
+                    <p>
+                        The discovered groups are called
+                        <strong>clusters</strong>.
+                    </p>
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <div class="panel">
+        <h2>7. Step-by-Step Algorithm Explanation</h2>
+        <p class="panel-description">
+            Use this section to explain what the algorithm actually does
+            when it processes the student data.
+        </p>
+
+        <div id="learningExplanation">
+            <p class="status">
+                Click "Run K-Means Algorithm" to see the explanation
+                of the clustering process.
+            </p>
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    Machine Learning and Intelligent Systems | Practical Classroom Demonstration
+</footer>
+
+<script>
+
+// ----------------------------------------------------
+// 1. STUDENT DATA
+// ----------------------------------------------------
+
+// The computer receives numerical observations only.
+// There are NO predefined student group labels.
+
+const students = [
+    {id:"S1", study:15, attendance:95, exercises:9},
+    {id:"S2", study:14, attendance:90, exercises:8},
+    {id:"S3", study:16, attendance:98, exercises:10},
+    {id:"S4", study:2, attendance:40, exercises:2},
+    {id:"S5", study:3, attendance:35, exercises:1},
+    {id:"S6", study:4, attendance:45, exercises:2},
+    {id:"S7", study:8, attendance:70, exercises:6},
+    {id:"S8", study:9, attendance:75, exercises:5},
+    {id:"S9", study:7, attendance:68, exercises:6},
+    {id:"S10", study:2, attendance:30, exercises:1},
+    {id:"S11", study:13, attendance:92, exercises:9},
+    {id:"S12", study:8, attendance:72, exercises:5}
+];
+
+const colors = [
+    "#3157d5",
+    "#16845b",
+    "#d97706",
+    "#9333a8",
+    "#d43d57"
+];
+
+let results = null;
+let centroids = [];
+let iterations = 0;
+
+
+// ----------------------------------------------------
+// 2. DISPLAY STUDENT DATA
+// ----------------------------------------------------
+
+function displayStudents() {
+
+    const table = document.getElementById("studentTable");
+
+    table.innerHTML = students.map(s => `
+        <tr>
+            <td class="student-id">${s.id}</td>
+            <td>${s.study} hours</td>
+            <td>${s.attendance}%</td>
+            <td>${s.exercises}</td>
+        </tr>
+    `).join("");
+
+}
+
+displayStudents();
+
+
+// ----------------------------------------------------
+// 3. PREPARE DATA FOR K-MEANS
+// ----------------------------------------------------
+
+// Features:
+// Study hours, attendance, exercises completed.
+//
+// Normalisation puts features on a comparable scale.
+// Without this, features with larger numerical ranges
+// could dominate the distance calculation.
+
+const features = students.map(s => [
+    s.study,
+    s.attendance,
+    s.exercises
+]);
+
+const mins = [0, 0, 0];
+const maxs = [
+    Math.max(...features.map(x => x[0])),
+    Math.max(...features.map(x => x[1])),
+    Math.max(...features.map(x => x[2]))
+];
+
+function normalise(point) {
+
+    return point.map((value, i) => {
+
+        const range = maxs[i] - mins[i];
+
+        if (range === 0) return 0;
+
+        return (value - mins[i]) / range;
+
+    });
+
+}
+
+const normalisedData = features.map(normalise);
+
+
+// ----------------------------------------------------
+// 4. EUCLIDEAN DISTANCE
+// ----------------------------------------------------
+
+// Euclidean distance measures how similar two
+// students are based on their numerical features.
+
+function distance(a, b) {
+
+    let total = 0;
+
+    for (let i = 0; i < a.length; i++) {
+        total += Math.pow(a[i] - b[i], 2);
+    }
+
+    return Math.sqrt(total);
+
+}
+
+
+// ----------------------------------------------------
+// 5. INITIAL CENTROID SELECTION
+// ----------------------------------------------------
+
+function initialiseCentroids(k) {
+
+    // Use deterministic starting points for a
+    // repeatable classroom demonstration.
+
+    const selected = [];
+
+    const first = 0;
+    selected.push(normalisedData[first]);
+
+    while (selected.length < k) {
+
+        let bestIndex = -1;
+        let bestDistance = -1;
+
+        for (let i = 0; i < normalisedData.length; i++) {
+
+            const alreadySelected = selected.some(c =>
+                distance(c, normalisedData[i]) < 0.000001
+            );
+
+            if (alreadySelected) continue;
+
+            const nearest = Math.min(
+                ...selected.map(c => distance(normalisedData[i], c))
+            );
+
+            if (nearest > bestDistance) {
+                bestDistance = nearest;
+                bestIndex = i;
+            }
+
+        }
+
+        selected.push(normalisedData[bestIndex]);
+
+    }
+
+    return selected.map(c => [...c]);
+
+}
+
+
+// ----------------------------------------------------
+// 6. ASSIGN STUDENTS TO THE NEAREST CENTROID
+// ----------------------------------------------------
+
+function assignClusters(data, centres) {
+
+    return data.map(point => {
+
+        let nearestCluster = 0;
+        let smallestDistance = Infinity;
+
+        centres.forEach((centre, index) => {
+
+            const d = distance(point, centre);
+
+            if (d < smallestDistance) {
+                smallestDistance = d;
+                nearestCluster = index;
+            }
+
+        });
+
+        return nearestCluster;
+
+    });
+
+}
+
+
+// ----------------------------------------------------
+// 7. RECALCULATE CENTROIDS
+// ----------------------------------------------------
+
+function updateCentroids(data, assignments, k, oldCentres) {
+
+    const newCentres = [];
+
+    for (let cluster = 0; cluster < k; cluster++) {
+
+        const members = data.filter(
+            (point, index) => assignments[index] === cluster
+        );
+
+        // Retain the previous centre if a cluster
+        // has no assigned students.
+
+        if (members.length === 0) {
+            newCentres.push([...oldCentres[cluster]]);
+            continue;
+        }
+
+        const centre = [0, 0, 0];
+
+        members.forEach(point => {
+
+            for (let j = 0; j < 3; j++) {
+                centre[j] += point[j];
+            }
+
+        });
+
+        for (let j = 0; j < 3; j++) {
+            centre[j] /= members.length;
+        }
+
+        newCentres.push(centre);
+
+    }
+
+    return newCentres;
+
+}
+
+
+// ----------------------------------------------------
+// 8. RUN THE K-MEANS ALGORITHM
+// ----------------------------------------------------
+
+function runKMeans(k) {
+
+    let centres = initialiseCentroids(k);
+    let assignments = new Array(students.length).fill(-1);
+    let iteration = 0;
+    let changed = true;
+
+    const history = [];
+
+    while (changed && iteration < 100) {
+
+        iteration++;
+
+        const newAssignments = assignClusters(
+            normalisedData,
+            centres
+        );
+
+        changed = newAssignments.some(
+            (cluster, index) => cluster !== assignments[index]
+        );
+
+        assignments = newAssignments;
+
+        centres = updateCentroids(
+            normalisedData,
+            assignments,
+            k,
+            centres
+        );
+
+        history.push({
+            iteration,
+            assignments: [...assignments],
+            centres: centres.map(c => [...c])
+        });
+
+    }
+
+    return {
+        assignments,
+        centroids: centres,
+        iterations: iteration,
+        history
+    };
+
+}
+
+
+// ----------------------------------------------------
+// 9. START CLUSTERING
+// ----------------------------------------------------
+
+function runClustering() {
+
+    const k = Number(document.getElementById("kValue").value);
+
+    const output = runKMeans(k);
+
+    results = output.assignments;
+    centroids = output.centroids;
+    iterations = output.iterations;
+
+    document.getElementById("clusterCount").textContent = k;
+    document.getElementById("iterations").textContent = iterations;
+
+    document.getElementById("algorithmStatus").textContent =
+        "Algorithm status: Completed successfully. " +
+        iterations + " iteration(s) performed.";
+
+    document.getElementById("chartStatus").textContent =
+        "The computer discovered " + k +
+        " groups based on similarities in student behaviour.";
+
+    displayClusters();
+    drawChart();
+    displayExplanation(output);
+
+    document.getElementById("newStudentResult").style.display = "none";
+
+}
+
+
+// ----------------------------------------------------
+// 10. DISPLAY CLUSTER RESULTS
+// ----------------------------------------------------
+
+function displayClusters() {
+
+    const k = centroids.length;
+    const container = document.getElementById("clusterResults");
+
+    let html = "";
+
+    for (let cluster = 0; cluster < k; cluster++) {
+
+        const members = students.filter(
+            (s, index) => results[index] === cluster
+        );
+
+        const count = members.length;
+
+        const avgStudy = count
+            ? members.reduce((sum, s) => sum + s.study, 0) / count
+            : 0;
+
+        const avgAttendance = count
+            ? members.reduce((sum, s) => sum + s.attendance, 0) / count
+            : 0;
+
+        const avgExercises = count
+            ? members.reduce((sum, s) => sum + s.exercises, 0) / count
+            : 0;
+
+        html += `
+            <div class="cluster-card"
+                 style="--cluster-color:${colors[cluster]}">
+
+                <h3>Cluster ${cluster + 1}</h3>
+
+                <div class="cluster-count">${count}</div>
+                <p>Students discovered in this group</p>
+
+                <p><strong>Students:</strong>
+                    ${members.map(s => s.id).join(", ") || "None"}
+                </p>
+
+                <p><strong>Average study:</strong>
+                    ${avgStudy.toFixed(1)} hours
+                </p>
+
+                <p><strong>Average attendance:</strong>
+                    ${avgAttendance.toFixed(1)}%
+                </p>
+
+                <p><strong>Average exercises:</strong>
+                    ${avgExercises.toFixed(1)}
+                </p>
+
+            </div>
+        `;
+
+    }
+
+    container.innerHTML = html;
+
+    document.getElementById("chartLegend").innerHTML =
+        Array.from({length:k}, (_, i) => `
+            <div class="legend-item">
+                <span class="legend-dot"
+                      style="background:${colors[i]}"></span>
+                Cluster ${i + 1}
+            </div>
+        `).join("");
+
+}
+
+
+// ----------------------------------------------------
+// 11. DRAW CLUSTER VISUALISATION
+// ----------------------------------------------------
+
+function drawChart() {
+
+    const canvas = document.getElementById("clusterChart");
+    const ctx = canvas.getContext("2d");
+
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    const padding = {
+        left: 55,
+        right: 20,
+        top: 20,
+        bottom: 45
+    };
+
+    const plotWidth = width - padding.left - padding.right;
+    const plotHeight = height - padding.top - padding.bottom;
+
+    const xMax = 18;
+    const yMax = 110;
+
+    const xPosition = value =>
+        padding.left + (value / xMax) * plotWidth;
+
+    const yPosition = value =>
+        height - padding.bottom - (value / yMax) * plotHeight;
+
+    ctx.clearRect(0, 0, width, height);
+
+    // Draw grid and labels
+
+    ctx.font = "11px Arial";
+    ctx.fillStyle = "#64748b";
+    ctx.strokeStyle = "#e7ebf2";
+    ctx.lineWidth = 1;
+
+    for (let x = 0; x <= 15; x += 3) {
+
+        const px = xPosition(x);
+
+        ctx.beginPath();
+        ctx.moveTo(px, padding.top);
+        ctx.lineTo(px, height - padding.bottom);
+        ctx.stroke();
+
+        ctx.fillText(x, px - 4, height - padding.bottom + 18);
+
+    }
+
+    for (let y = 0; y <= 100; y += 20) {
+
+        const py = yPosition(y);
+
+        ctx.beginPath();
+        ctx.moveTo(padding.left, py);
+        ctx.lineTo(width - padding.right, py);
+        ctx.stroke();
+
+        ctx.fillText(y, 20, py + 4);
+
+    }
+
+    // Axis titles
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "12px Arial";
+
+    ctx.fillText(
+        "Study hours per week",
+        width / 2 - 60,
+        height - 7
+    );
+
+    ctx.save();
+    ctx.translate(13, height / 2 + 35);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Class attendance (%)", 0, 0);
+    ctx.restore();
+
+    // Draw students
+
+    students.forEach((student, index) => {
+
+        const x = xPosition(student.study);
+        const y = yPosition(student.attendance);
+
+        const color = results === null
+            ? "#94a3b8"
+            : colors[results[index]];
+
+        ctx.beginPath();
+        ctx.arc(x, y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = "10px Arial";
+        ctx.fillStyle = "#263348";
+        ctx.fillText(student.id, x + 9, y - 8);
+
+    });
+
+    // Draw centroid markers
+
+    if (centroids.length) {
+
+        centroids.forEach((centre, index) => {
+
+            const avgStudy = centre[0] * maxs[0];
+            const avgAttendance = centre[1] * maxs[1];
+
+            const x = xPosition(avgStudy);
+            const y = yPosition(avgAttendance);
+
+            ctx.beginPath();
+            ctx.arc(x, y, 12, 0, Math.PI * 2);
+            ctx.strokeStyle = colors[index];
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = colors[index];
+            ctx.fill();
+
+        });
+
+    }
+
+}
+
+drawChart();
+
+
+// ----------------------------------------------------
+// 12. CLASSIFY A NEW STUDENT
+// ----------------------------------------------------
+
+function classifyNewStudent() {
+
+    if (results === null) {
+
+        alert("Please run the K-Means algorithm first.");
+        return;
+
+    }
+
+    const study = Number(document.getElementById("newStudy").value);
+    const attendance = Number(document.getElementById("newAttendance").value);
+    const exercises = Number(document.getElementById("newExercises").value);
+
+    if (
+        !Number.isFinite(study) ||
+        !Number.isFinite(attendance) ||
+        !Number.isFinite(exercises) ||
+        study < 0 || study > 100 ||
+        attendance < 0 || attendance > 100 ||
+        exercises < 0 || exercises > 20
+    ) {
+
+        alert("Enter valid non-negative values. Study hours and attendance must be between 0 and 100, and exercises between 0 and 20.");
+        return;
+
+    }
+
+    const newPoint = normalise([
+        study,
+        attendance,
+        exercises
+    ]);
+
+    let nearestCluster = 0;
+    let nearestDistance = Infinity;
+
+    centroids.forEach((centre, index) => {
+
+        const d = distance(newPoint, centre);
+
+        if (d < nearestDistance) {
+            nearestDistance = d;
+            nearestCluster = index;
+        }
+
+    });
+
+    const result = document.getElementById("newStudentResult");
+
+    result.style.display = "block";
+
+    result.innerHTML = `
+        <strong>Clustering Result</strong><br><br>
+
+        The new student is assigned to:
+
+        <h3 style="color:${colors[nearestCluster]}">
+            Cluster ${nearestCluster + 1}
+        </h3>
+
+        The algorithm compared the student's study hours,
+        attendance and completed exercises with the cluster
+        centres. This student was closest to Cluster
+        ${nearestCluster + 1}.
+
+        <br><br>
+
+        <strong>Distance from cluster centre:</strong>
+        ${nearestDistance.toFixed(3)}
+
+        <br><br>
+
+        This is a similarity-based grouping, not a prediction
+        of whether the student will pass or fail.
+    `;
+
+}
+
+
+// ----------------------------------------------------
+// 13. STEP-BY-STEP TEACHING EXPLANATION
+// ----------------------------------------------------
+
+function displayExplanation(output) {
+
+    const box = document.getElementById("learningExplanation");
+
+    const k = centroids.length;
+
+    const firstAssignments = output.history[0].assignments;
+
+    const firstGroups = Array.from({length:k}, (_, cluster) => {
+
+        return students
+            .filter((s, index) => firstAssignments[index] === cluster)
+            .map(s => s.id)
+            .join(", ") || "No students";
+
+    });
+
+    const finalGroups = Array.from({length:k}, (_, cluster) => {
+
+        return students
+            .filter((s, index) => results[index] === cluster)
+            .map(s => s.id)
+            .join(", ") || "No students";
+
+    });
+
+    let historyHtml = "";
+
+    output.history.forEach((step, index) => {
+
+        const changes = step.assignments.filter(
+            (cluster, i) => index === 0 ||
+            cluster !== output.history[index - 1].assignments[i]
+        ).length;
+
+        historyHtml += `
+            <tr>
+                <td>${step.iteration}</td>
+                <td>${changes}</td>
+                <td>${index === output.history.length - 1
+                    ? "Stable"
+                    : "Recalculating"}</td>
+            </tr>
+        `;
+
+    });
+
+    box.innerHTML = `
+
+        <div class="explanation">
+
+            <h3>Step 1: Select the number of clusters</h3>
+
+            The selected K value is <strong>${k}</strong>.
+            This tells the algorithm to discover ${k} groups.
+            The computer does not know what these groups mean
+            in terms of student behaviour.
+        </div>
+
+        <div class="explanation">
+
+            <h3>Step 2: Select initial cluster centres</h3>
+
+            The algorithm selects initial points called
+            <strong>centroids</strong>. These are starting
+            reference points used to form the groups.
+        </div>
+
+        <div class="explanation">
+
+            <h3>Step 3: Calculate similarity and assign students</h3>
+
+            The computer calculates the Euclidean distance
+            between each student and the cluster centres.
+
+            Students are assigned to the closest centre.
+
+            <p><strong>Initial assignments:</strong></p>
+
+            ${firstGroups.map((group, i) => `
+                <p>
+                    <strong>Cluster ${i + 1}:</strong> ${group}
+                </p>
+            `).join("")}
+
+        </div>
+
+        <div class="explanation">
+
+            <h3>Step 4: Recalculate the cluster centres</h3>
+
+            After assigning students, the algorithm calculates
+            the average feature values of each group.
+
+            These averages become the new centroids.
+
+            The algorithm repeats the assignment and
+            recalculation process.
+        </div>
+
+        <div class="explanation">
+
+            <h3>Step 5: Stop when the groups stabilise</h3>
+
+            The algorithm completed
+            <strong>${output.iterations} iterations</strong>.
+
+            It stops when students no longer change groups
+            between consecutive iterations, or when the
+            maximum iteration limit is reached.
+
+            <p><strong>Final discovered groups:</strong></p>
+
+            ${finalGroups.map((group, i) => `
+                <p>
+                    <strong>Cluster ${i + 1}:</strong> ${group}
+                </p>
+            `).join("")}
+
+        </div>
+
+        <div class="panel" style="margin-top:15px; padding:12px">
+
+            <h3 style="font-size:13px">Iteration History</h3>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Iteration</th>
+                            <th>Students changing groups</th>
+                            <th>Process</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${historyHtml}
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="explanation">
+
+            <h3>Final Learning Outcome</h3>
+
+            The computer discovered groups based on similarities
+            in the student data without receiving any predefined
+            student categories.
+
+            This is the fundamental idea of
+            <strong>unsupervised learning</strong>.
+        </div>
+
+    `;
+
+}
+
+
+// ----------------------------------------------------
+// 14. RESET DEMONSTRATION
+// ----------------------------------------------------
+
+function resetClustering() {
+
+    results = null;
+    centroids = [];
+    iterations = 0;
+
+    document.getElementById("kValue").value = "3";
+    document.getElementById("clusterCount").textContent = "3";
+    document.getElementById("iterations").textContent = "0";
+
+    document.getElementById("algorithmStatus").textContent =
+        "Algorithm status: Waiting to start.";
+
+    document.getElementById("chartStatus").textContent =
+        "Run K-Means to discover the student groups.";
+
+    document.getElementById("clusterResults").innerHTML =
+        '<p class="status">Cluster results will appear here.</p>';
+
+    document.getElementById("learningExplanation").innerHTML =
+        '<p class="status">Click "Run K-Means Algorithm" to see the explanation of the clustering process.</p>';
+
+    document.getElementById("newStudentResult").style.display = "none";
+
+    document.getElementById("chartLegend").innerHTML = "";
+
+    drawChart();
+
+}
+
+
+// ----------------------------------------------------
+// 15. UPDATE DISPLAY WHEN K CHANGES
+// ----------------------------------------------------
+
+document.getElementById("kValue").addEventListener("change", function() {
+
+    document.getElementById("clusterCount").textContent = this.value;
+
+});
+
+window.addEventListener("resize", drawChart);
+
+</script>
+
+</body>
+</html>
