@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Cloud Generator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #f1f5f9;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+}
+
+h2 {
+    text-align: center;
+    color: #1e293b;
+}
+
+textarea {
+    width: 100%;
+    height: 150px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+button {
+    padding: 11px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.cloud-box {
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Social Media Word Cloud</h2>
+
+<textarea id="sourceText">Technology is changing the world. Artificial intelligence is transforming education, healthcare, agriculture and business. Technology creates opportunities for innovation and economic growth.
+
+Students are learning programming, computer science, machine learning, artificial intelligence, software engineering, cybersecurity, databases, algorithms, robotics, web development and mobile applications.
+
+Teachers are using technology to improve education. Digital learning, online classes, virtual classrooms, educational resources, assessment, research, collaboration, creativity and innovation are important in modern education.
+
+Agriculture is changing through smart farming, precision agriculture, drones, satellite technology, computer vision, crop monitoring, soil analysis, irrigation, climate forecasting, food security and sustainable farming.
+
+Healthcare is adopting artificial intelligence, medical imaging, disease detection, diagnosis, patient monitoring, telemedicine, hospitals, medical research, public health and digital health systems.
+
+Businesses are exploring entrepreneurship, finance, investment, marketing, customer service, productivity, management, leadership, employment, economic growth, startups, digital banking and e-commerce.
+
+Social media platforms include Facebook, Instagram, TikTok, YouTube, LinkedIn, WhatsApp and X. Users share information, opinions, discussions, news, photographs, videos, stories, comments, messages and experiences.
+
+Climate change affects rainfall, temperature, drought, flooding, transport, infrastructure, communities, resilience, environment, biodiversity, conservation and renewable energy.
+
+Technology supports creativity, research, collaboration, innovation, productivity, efficiency, communication, connectivity, accessibility, inclusion and sustainable development.
+
+Artificial intelligence artificial intelligence AI AI AI technology technology technology education education business business agriculture agriculture innovation innovation machine learning machine learning data science computer vision digital transformation social media social media healthcare climate change programming robotics entrepreneurship.</textarea>
+
+<div class="controls">
+    <button onclick="generateCloud()">Generate Word Cloud</button>
+    <button onclick="loadSample()">Load Sample</button>
+</div>
+
+<div class="cloud-box">
+    <canvas id="cloud" width="1200" height="850"></canvas>
+</div>
+
+</div>
+
+<script>
+const canvas = document.getElementById("cloud");
+const ctx = canvas.getContext("2d");
+
+const W = canvas.width;
+const H = canvas.height;
+
+// Small grid cells allow tight word placement.
+const CELL = 2;
+
+const colors = [
+    "#2563eb", "#7c3aed", "#0891b2",
+    "#059669", "#ea580c", "#db2777",
+    "#4f46e5", "#0f766e", "#9333ea",
+    "#0284c7", "#c2410c", "#be185d",
+    "#475569", "#16a34a", "#0369a1"
+];
+
+const stopWords = new Set(`
+the and for are was were you your with that this from
+have has had they them their our ours its into about
+after before when where what which who will would could
+should can may might not but also than then there here
+these those such very more most some many much each every
+all any other only just over under between both using use
+used how why it is in on at to of a an as by be or if
+we he she i me my do does did so up out been being
+through while during because
+`.split(/\s+/));
+
+function loadSample() {
+    generateCloud();
+}
+
+// Extract word frequencies.
+function getWordFrequencies(text) {
+    const tokens = text.toLowerCase()
+        .replace(/https?:\/\/\S+/g, " ")
+        .replace(/[^a-z0-9\s'-]/g, " ")
+        .split(/\s+/);
+
+    const counts = {};
+
+    tokens.forEach(word => {
+        word = word.replace(/^[-']+|[-']+$/g, "");
+
+        if (
+            word.length >= 3 &&
+            !stopWords.has(word) &&
+            !/^\d+$/.test(word)
+        ) {
+            counts[word] = (counts[word] || 0) + 1;
+        }
+    });
+
+    return Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 200);
+}
+
+// Create occupancy grid.
+function createGrid() {
+    const cols = Math.ceil(W / CELL);
+    const rows = Math.ceil(H / CELL);
+
+    return {
+        cols,
+        rows,
+        data: new Uint8Array(cols * rows)
+    };
+}
+
+// Check all cells occupied by a word.
+function checkSpace(grid, x, y, width, height) {
+    const left = Math.floor(x / CELL);
+    const top = Math.floor(y / CELL);
+    const right = Math.ceil((x + width) / CELL);
+    const bottom = Math.ceil((y + height) / CELL);
+
+    if (
+        left < 1 || top < 1 ||
+        right >= grid.cols - 1 ||
+        bottom >= grid.rows - 1
+    ) return false;
+
+    for (let r = top; r <= bottom; r++) {
+        for (let c = left; c <= right; c++) {
+            if (grid.data[r * grid.cols + c]) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+// Reserve occupied cells.
+function reserveSpace(grid, x, y, width, height) {
+    const left = Math.floor(x / CELL);
+    const top = Math.floor(y / CELL);
+    const right = Math.ceil((x + width) / CELL);
+    const bottom = Math.ceil((y + height) / CELL);
+
+    for (let r = top; r <= bottom; r++) {
+        for (let c = left; c <= right; c++) {
+            grid.data[r * grid.cols + c] = 1;
+        }
+    }
+}
+
+// Randomised placement across the entire canvas.
+// Coordinates are biased towards the centre to create a compact cloud.
+function findPosition(grid, word, fontSize) {
+    ctx.font = `bold ${fontSize}px Arial`;
+
+    const width = Math.ceil(ctx.measureText(word).width);
+    const height = Math.ceil(fontSize * 1.18);
+
+    const padding = 3;
+    const boxWidth = width + padding * 2;
+    const boxHeight = height + padding * 2;
+
+    for (let attempt = 0; attempt < 1800; attempt++) {
+
+        // Random coordinates, with a preference for the centre.
+        const x1 = Math.random();
+        const x2 = Math.random();
+        const y1 = Math.random();
+        const y2 = Math.random();
+
+        const x = W * (0.5 + (x1 + x2 - 1) * 0.43);
+        const y = H * (0.5 + (y1 + y2 - 1) * 0.43);
+
+        const left = Math.round(x - boxWidth / 2);
+        const top = Math.round(y - boxHeight / 2);
+
+        if (
+            left < 3 || top < 3 ||
+            left + boxWidth > W - 3 ||
+            top + boxHeight > H - 3
+        ) continue;
+
+        if (checkSpace(grid, left, top, boxWidth, boxHeight)) {
+            reserveSpace(grid, left, top, boxWidth, boxHeight);
+
+            return {
+                x: x,
+                y: y,
+                size: fontSize
+            };
+        }
+    }
+
+    return null;
+}
+
+// Main word cloud generator.
+function generateCloud() {
+    const text = document.getElementById("sourceText").value;
+    const words = getWordFrequencies(text);
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    if (!words.length) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "25px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Enter text to generate a word cloud", W/2, H/2);
+        return;
+    }
+
+    const grid = createGrid();
+
+    const maxFrequency = words[0][1];
+    const minFrequency = words[words.length - 1][1];
+
+    let colorIndex = 0;
+
+    words.forEach(([word, frequency], index) => {
+
+        const ratio = maxFrequency === minFrequency
+            ? 0.5
+            : (frequency - minFrequency) /
+              (maxFrequency - minFrequency);
+
+        // Large words for frequent terms, smaller words for rare terms.
+        let size = Math.round(19 + Math.sqrt(ratio) * 55);
+
+        let position = null;
+
+        // Retry with progressively smaller text.
+        while (size >= 10 && !position) {
+            position = findPosition(grid, word, size);
+
+            if (!position) {
+                size -= 2;
+            }
+        }
+
+        if (!position) return;
+
+        ctx.save();
+
+        ctx.font = `bold ${position.size}px Arial`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = colors[colorIndex % colors.length];
+
+        ctx.fillText(word, position.x, position.y);
+
+        ctx.restore();
+
+        colorIndex++;
+    });
+}
+
+// Generate the cloud on page opening.
+generateCloud();
+</script>
+
+</body>
+</html>
