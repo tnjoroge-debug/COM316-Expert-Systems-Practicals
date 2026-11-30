@@ -1,0 +1,1588 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supervised Learning - Smart Town Detection</title>
+
+<style>
+:root {
+    --navy: #172b4d;
+    --blue: #3157d5;
+    --bg: #f3f6fb;
+    --border: #e1e7f0;
+    --muted: #68758a;
+    --green: #159568;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #243247;
+    background: var(--bg);
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 24px 5%;
+}
+
+.header-inner, main {
+    max-width: 1450px;
+    margin: auto;
+}
+
+.eyebrow {
+    color: #a9bdff;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+header h1 {
+    font-size: 26px;
+    margin: 9px 0;
+}
+
+header p {
+    color: #d6e0f2;
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 850px;
+    margin: 0;
+}
+
+main { padding: 24px 5%; }
+
+.intro {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    padding: 16px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.stat, .panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.stat { padding: 16px; }
+
+.stat small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 7px;
+}
+
+.panel {
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+.panel h2 {
+    font-size: 16px;
+    margin: 0 0 7px;
+}
+
+.description {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0 0 14px;
+}
+
+.scene-wrap {
+    position: relative;
+    width: 100%;
+    background: #dce8ef;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+canvas {
+    width: 100%;
+    display: block;
+}
+
+.scene-label {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(20, 35, 57, .88);
+    color: white;
+    padding: 8px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+    pointer-events: none;
+}
+
+.live-indicator {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    color: white;
+    background: rgba(20, 35, 57, .88);
+    padding: 8px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.live-indicator span {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #40df9c;
+    margin-right: 5px;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+button:hover { opacity: .88; }
+
+.primary { background: var(--blue); color: white; }
+.secondary { background: #eaf0ff; color: var(--blue); }
+.dark { background: #263b5e; color: white; }
+.green { background: var(--green); color: white; }
+
+.legend {
+    display: flex;
+    gap: 17px;
+    flex-wrap: wrap;
+    margin-top: 13px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    display: inline-block;
+    border-radius: 3px;
+}
+
+.two-columns {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 18px;
+    align-items: start;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+th {
+    background: #f1f4fa;
+    text-align: left;
+    padding: 11px 9px;
+    color: #56647a;
+}
+
+td {
+    padding: 10px 9px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.table-wrap { overflow-x: auto; }
+
+.badge {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.pedestrian { background: #e3edff; color: #2454bd; }
+.cyclist { background: #dcf8ed; color: #08784f; }
+.motorcycle { background: #fff0d9; color: #a45a00; }
+.car { background: #f0e5ff; color: #7139a5; }
+
+.prediction-list {
+    display: grid;
+    gap: 9px;
+}
+
+.prediction-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+}
+
+.prediction-item strong { font-size: 13px; }
+.prediction-item small { color: var(--muted); font-size: 11px; }
+
+.confidence {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--green);
+}
+
+.bar {
+    height: 6px;
+    background: #e9edf4;
+    border-radius: 10px;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+.bar div {
+    height: 100%;
+    background: var(--green);
+    border-radius: 10px;
+}
+
+.explanation {
+    background: #f3f6ff;
+    border: 1px solid #dce5ff;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 12px;
+}
+
+.explanation h3 {
+    font-size: 13px;
+    margin: 0 0 7px;
+    color: var(--blue);
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.step {
+    background: #f6f8fc;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.step b {
+    display: block;
+    color: var(--blue);
+    margin-bottom: 6px;
+}
+
+footer {
+    text-align: center;
+    padding: 18px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@media(max-width: 850px) {
+    .two-columns { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 600px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    header h1 { font-size: 21px; }
+    .steps { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="eyebrow">Machine Learning Laboratory</div>
+        <h1>Supervised Learning: Smart Town Detection System</h1>
+        <p>
+            Watch an AI model learn from labelled examples and use its
+            training to detect and classify pedestrians and vehicles
+            entering a busy town.
+        </p>
+    </div>
+</header>
+
+<main>
+
+    <div class="intro">
+        <strong>SCENARIO:</strong>
+        A town authority wants an intelligent traffic monitoring system.
+        It needs to distinguish pedestrians, cyclists, motorcycles and
+        cars entering a busy town. The AI system is first trained using
+        labelled examples. It then analyses new objects and predicts
+        their categories.
+        <br>
+        <strong>Teaching objective:</strong> Understand how labelled
+        training data is used to teach a computer to make predictions.
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <small>Objects Detected</small>
+            <strong id="detectedCount">0</strong>
+        </div>
+        <div class="stat">
+            <small>Pedestrians</small>
+            <strong id="pedestrianCount">0</strong>
+        </div>
+        <div class="stat">
+            <small>Vehicles</small>
+            <strong id="vehicleCount">0</strong>
+        </div>
+        <div class="stat">
+            <small>Model Status</small>
+            <strong id="modelStatus" style="font-size:18px">Trained</strong>
+        </div>
+    </div>
+
+    <section class="panel">
+        <h2>1. Live Town Entrance Simulation</h2>
+        <p class="description">
+            Objects enter the scene and move through the town.
+            The model analyses their visual measurements and displays
+            a predicted category and confidence score.
+        </p>
+
+        <div class="scene-wrap">
+            <canvas id="townCanvas" width="1100" height="560"></canvas>
+            <div class="scene-label">TOWN ENTRANCE · AI MONITORING VIEW</div>
+            <div class="live-indicator" id="liveStatus">
+                <span></span> LIVE SIMULATION
+            </div>
+        </div>
+
+        <div class="legend">
+            <span><i class="dot" style="background:#3157d5"></i> Pedestrian</span>
+            <span><i class="dot" style="background:#159568"></i> Cyclist</span>
+            <span><i class="dot" style="background:#d97706"></i> Motorcycle</span>
+            <span><i class="dot" style="background:#9333a8"></i> Car</span>
+        </div>
+
+        <div class="controls">
+            <button class="primary" onclick="toggleSimulation()" id="pauseBtn">
+                Pause Simulation
+            </button>
+            <button class="green" onclick="spawnObject()">
+                Add New Object
+            </button>
+            <button class="secondary" onclick="toggleTruth()" id="truthBtn">
+                Show Actual Labels
+            </button>
+            <button class="dark" onclick="resetSimulation()">
+                Reset Simulation
+            </button>
+        </div>
+
+        <div class="explanation">
+            <h3>What is happening?</h3>
+            The system draws a detection box around each moving object.
+            The label displayed above the box is the model's prediction.
+            The confidence score indicates how strongly the model's
+            nearest labelled training examples support that prediction.
+        </div>
+    </section>
+
+    <div class="two-columns">
+
+        <section class="panel">
+            <h2>2. Supervised Training Dataset</h2>
+            <p class="description">
+                Before making predictions, the model learns from
+                examples that already have correct labels.
+                These examples are the training data.
+            </p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Example</th>
+                            <th>Shape Ratio</th>
+                            <th>Relative Height</th>
+                            <th>Speed</th>
+                            <th>Wheels</th>
+                            <th>Known Label</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trainingTable"></tbody>
+                </table>
+            </div>
+
+            <div class="explanation">
+                <h3>Why is this supervised learning?</h3>
+                Each training example contains input features and a
+                known answer (label). The model learns the relationship
+                between these features and their labels.
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>3. AI Predictions</h2>
+            <p class="description">
+                These are the latest objects classified by the trained
+                model. Each prediction includes a confidence score.
+            </p>
+
+            <div class="prediction-list" id="predictionList">
+                <p class="description">Waiting for objects to enter the scene...</p>
+            </div>
+        </section>
+
+    </div>
+
+    <section class="panel">
+        <h2>4. How the Supervised Learning Model Works</h2>
+        <p class="description">
+            This classroom simulation uses a simple K-Nearest Neighbours
+            (KNN) classifier. The model compares a new observation with
+            labelled training examples and predicts the most common
+            label among its nearest neighbours.
+        </p>
+
+        <div class="steps">
+            <div class="step">
+                <b>STEP 1: Collect data</b>
+                Gather examples of pedestrians, bicycles, motorcycles
+                and cars.
+            </div>
+            <div class="step">
+                <b>STEP 2: Label data</b>
+                Give each example its correct category.
+                These are the known answers.
+            </div>
+            <div class="step">
+                <b>STEP 3: Train the model</b>
+                The model learns patterns from the labelled examples.
+            </div>
+            <div class="step">
+                <b>STEP 4: Predict</b>
+                Analyse a new object and predict its category using
+                the learned patterns.
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>5. Experiment: Add a New Training Example</h2>
+        <p class="description">
+            This activity shows how labelled examples influence a
+            supervised model. Add an example with a known category
+            and then observe the predictions of new objects.
+        </p>
+
+        <div class="two-columns">
+
+            <div>
+                <label style="font-size:12px;font-weight:bold">
+                    Select the known category
+                </label>
+
+                <select id="newLabel"
+                    style="width:100%;padding:11px;margin-top:7px;border:1px solid #d6dce8;border-radius:7px">
+                    <option value="Pedestrian">Pedestrian</option>
+                    <option value="Cyclist">Cyclist</option>
+                    <option value="Motorcycle">Motorcycle</option>
+                    <option value="Car">Car</option>
+                </select>
+
+                <label style="font-size:12px;font-weight:bold;display:block;margin-top:12px">
+                    Shape ratio (width ÷ height)
+                </label>
+                <input id="newRatio" type="number" value="0.55" step="0.05"
+                    min="0.1" max="5"
+                    style="width:100%;padding:11px;margin-top:7px;border:1px solid #d6dce8;border-radius:7px">
+
+                <label style="font-size:12px;font-weight:bold;display:block;margin-top:12px">
+                    Relative height (0 to 1)
+                </label>
+                <input id="newHeight" type="number" value="0.16" step="0.01"
+                    min="0.01" max="1"
+                    style="width:100%;padding:11px;margin-top:7px;border:1px solid #d6dce8;border-radius:7px">
+
+                <label style="font-size:12px;font-weight:bold;display:block;margin-top:12px">
+                    Speed (simulation units)
+                </label>
+                <input id="newSpeed" type="number" value="1.4" step="0.1"
+                    min="0" max="10"
+                    style="width:100%;padding:11px;margin-top:7px;border:1px solid #d6dce8;border-radius:7px">
+
+                <label style="font-size:12px;font-weight:bold;display:block;margin-top:12px">
+                    Number of wheels
+                </label>
+                <input id="newWheels" type="number" value="0" step="1"
+                    min="0" max="4"
+                    style="width:100%;padding:11px;margin-top:7px;border:1px solid #d6dce8;border-radius:7px">
+
+                <button class="primary" style="margin-top:14px;width:100%"
+                    onclick="addTrainingExample()">
+                    Add Labelled Training Example
+                </button>
+            </div>
+
+            <div>
+                <div class="explanation" style="margin-top:0">
+                    <h3>Student experiment</h3>
+                    1. Add a new labelled pedestrian example.
+
+                    <br><br>
+                    2. Add a cyclist or vehicle example.
+
+                    <br><br>
+                    3. Watch the training dataset grow.
+
+                    <br><br>
+                    4. Observe how the model uses the additional
+                    labelled examples when classifying new objects.
+
+                    <br><br>
+                    <strong>Discussion:</strong> Why does the quality
+                    of the training data matter?
+                </div>
+                <p id="trainingMessage" class="description"></p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>6. Important Teaching Notes</h2>
+
+        <div class="explanation">
+            <h3>Training data versus prediction</h3>
+            Training data contains known categories. Prediction data
+            consists of new observations whose categories are not
+            supplied to the model.
+
+            <br><br>
+
+            <h3>Features versus labels</h3>
+            Features are the measurements used by the model, such as
+            shape ratio, height, speed and wheel count. Labels are
+            the known categories, such as pedestrian, cyclist,
+            motorcycle and car.
+
+            <br><br>
+
+            <h3>Confidence score</h3>
+            The displayed score is the proportion of the nearest
+            training examples that voted for the predicted category.
+            It is a teaching score, not a calibrated probability.
+
+            <br><br>
+
+            <h3>Limitations</h3>
+            This is a simulated teaching application. It does not
+            process real camera footage or identify individual people.
+            A production detection system would require real labelled
+            images, image-processing techniques and a trained
+            object-detection model.
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    Machine Learning and Intelligent Systems | Supervised Learning Practical
+</footer>
+
+
+<script>
+
+// ====================================================
+// 1. LABELLED TRAINING DATA
+// ====================================================
+
+// Each example contains:
+// [shape ratio, relative height, speed, wheel count]
+// and a known category label.
+//
+// These labels are the correct answers supplied
+// during supervised training.
+
+let trainingData = [
+
+    // Pedestrians
+    {x:[0.50,0.16,1.2,0], label:"Pedestrian"},
+    {x:[0.60,0.17,1.5,0], label:"Pedestrian"},
+    {x:[0.55,0.15,1.3,0], label:"Pedestrian"},
+    {x:[0.48,0.18,1.7,0], label:"Pedestrian"},
+    {x:[0.65,0.16,1.4,0], label:"Pedestrian"},
+    {x:[0.52,0.14,1.1,0], label:"Pedestrian"},
+    {x:[0.58,0.19,1.6,0], label:"Pedestrian"},
+
+    // Cyclists
+    {x:[1.50,0.13,2.0,2], label:"Cyclist"},
+    {x:[1.65,0.14,2.4,2], label:"Cyclist"},
+    {x:[1.40,0.12,1.9,2], label:"Cyclist"},
+    {x:[1.75,0.13,2.2,2], label:"Cyclist"},
+    {x:[1.55,0.15,2.5,2], label:"Cyclist"},
+    {x:[1.45,0.14,2.1,2], label:"Cyclist"},
+
+    // Motorcycles
+    {x:[1.75,0.11,3.5,2], label:"Motorcycle"},
+    {x:[1.90,0.12,3.8,2], label:"Motorcycle"},
+    {x:[1.65,0.10,3.2,2], label:"Motorcycle"},
+    {x:[1.85,0.13,3.6,2], label:"Motorcycle"},
+    {x:[1.70,0.12,4.0,2], label:"Motorcycle"},
+    {x:[1.95,0.11,3.4,2], label:"Motorcycle"},
+
+    // Cars
+    {x:[2.30,0.13,3.0,4], label:"Car"},
+    {x:[2.50,0.14,3.5,4], label:"Car"},
+    {x:[2.20,0.12,2.8,4], label:"Car"},
+    {x:[2.60,0.13,3.2,4], label:"Car"},
+    {x:[2.40,0.15,3.7,4], label:"Car"},
+    {x:[2.35,0.12,3.3,4], label:"Car"}
+
+];
+
+const classColors = {
+    Pedestrian: "#3157d5",
+    Cyclist: "#159568",
+    Motorcycle: "#d97706",
+    Car: "#9333a8"
+};
+
+const classes = [
+    "Pedestrian",
+    "Cyclist",
+    "Motorcycle",
+    "Car"
+];
+
+const classCss = {
+    Pedestrian: "pedestrian",
+    Cyclist: "cyclist",
+    Motorcycle: "motorcycle",
+    Car: "car"
+};
+
+
+// ====================================================
+// 2. NORMALISATION
+// ====================================================
+
+// Scale features so that large numerical values
+// do not dominate the distance calculation.
+
+const featureMin = [0,0,0,0];
+const featureMax = [3,1,5,4];
+
+function normalise(features) {
+
+    return features.map((v,i) =>
+        (v - featureMin[i]) /
+        (featureMax[i] - featureMin[i])
+    );
+
+}
+
+
+// ====================================================
+// 3. EUCLIDEAN DISTANCE
+// ====================================================
+
+function euclideanDistance(a,b) {
+
+    let sum = 0;
+
+    for(let i=0; i<a.length; i++) {
+        sum += Math.pow(a[i]-b[i],2);
+    }
+
+    return Math.sqrt(sum);
+
+}
+
+
+// ====================================================
+// 4. K-NEAREST NEIGHBOURS CLASSIFIER
+// ====================================================
+
+// The classifier compares a new object with
+// labelled training examples.
+//
+// The majority label among the nearest neighbours
+// becomes the prediction.
+
+function predict(features) {
+
+    const k = 5;
+    const normalisedInput = normalise(features);
+
+    const neighbours = trainingData.map(example => {
+
+        return {
+            label: example.label,
+            distance: euclideanDistance(
+                normalisedInput,
+                normalise(example.x)
+            )
+        };
+
+    }).sort((a,b) => a.distance-b.distance);
+
+    const nearest = neighbours.slice(0,k);
+
+    const votes = {};
+
+    classes.forEach(c => votes[c] = 0);
+
+    nearest.forEach(item => votes[item.label]++);
+
+    let winner = classes[0];
+
+    classes.forEach(c => {
+        if(votes[c] > votes[winner]) {
+            winner = c;
+        }
+    });
+
+    const confidence = votes[winner] / k * 100;
+
+    return {
+        label: winner,
+        confidence,
+        neighbours
+    };
+
+}
+
+
+// ====================================================
+// 5. DISPLAY TRAINING DATA
+// ====================================================
+
+function renderTrainingTable() {
+
+    document.getElementById("trainingTable").innerHTML =
+        trainingData.map((item,i) => `
+
+            <tr>
+                <td>EX-${String(i+1).padStart(2,"0")}</td>
+                <td>${item.x[0].toFixed(2)}</td>
+                <td>${item.x[1].toFixed(2)}</td>
+                <td>${item.x[2].toFixed(1)}</td>
+                <td>${item.x[3]}</td>
+                <td>
+                    <span class="badge ${classCss[item.label]}">
+                        ${item.label}
+                    </span>
+                </td>
+            </tr>
+
+        `).join("");
+
+}
+
+renderTrainingTable();
+
+
+// ====================================================
+// 6. TOWN SCENE AND ANIMATION
+// ====================================================
+
+const canvas = document.getElementById("townCanvas");
+const ctx = canvas.getContext("2d");
+
+const W = canvas.width;
+const H = canvas.height;
+
+let objects = [];
+let running = true;
+let showTruth = false;
+let objectCounter = 0;
+let latestPredictions = [];
+
+
+// Create simulated moving objects.
+// The actual class is used only to draw the
+// simulated object and create its measurable features.
+
+function createObject(type, x = -80, y = null) {
+
+    const settings = {
+
+        Pedestrian: {
+            w: 25, h: 75, speed: 1.3,
+            wheels: 0, lane: 405
+        },
+
+        Cyclist: {
+            w: 72, h: 65, speed: 2.1,
+            wheels: 2, lane: 400
+        },
+
+        Motorcycle: {
+            w: 95, h: 58, speed: 3.5,
+            wheels: 2, lane: 465
+        },
+
+        Car: {
+            w: 115, h: 66, speed: 3.2,
+            wheels: 4, lane: 475
+        }
+
+    };
+
+    const s = settings[type];
+
+    const object = {
+        id: ++objectCounter,
+        actual: type,
+        x,
+        y: y === null ? s.lane + Math.random()*25 : y,
+        w: s.w,
+        h: s.h,
+        speed: s.speed * (0.9 + Math.random()*0.2),
+        wheels: s.wheels,
+        age: 0
+    };
+
+    object.features = extractFeatures(object);
+
+    return object;
+
+}
+
+
+// Extract numerical features from the simulated
+// object's visible measurements.
+//
+// The classifier receives these features, not the
+// object's hidden actual category.
+
+function extractFeatures(obj) {
+
+    return [
+        obj.w / obj.h,
+        obj.h / H,
+        obj.speed,
+        obj.wheels
+    ];
+
+}
+
+
+// Add an object to the street.
+
+function spawnObject(type) {
+
+    if(!type) {
+        const choices = classes;
+        type = choices[Math.floor(Math.random()*choices.length)];
+    }
+
+    const yPositions = {
+        Pedestrian: 335 + Math.random()*45,
+        Cyclist: 385 + Math.random()*20,
+        Motorcycle: 445 + Math.random()*15,
+        Car: 470 + Math.random()*10
+    };
+
+    const obj = createObject(type, -100, yPositions[type]);
+
+    obj.prediction = predict(obj.features);
+
+    objects.push(obj);
+
+}
+
+
+// Add a mixture of objects at intervals.
+
+function automaticSpawn() {
+
+    if(!running) return;
+
+    if(objects.length < 15 && Math.random() < 0.035) {
+        spawnObject();
+    }
+
+}
+
+for(let i=0; i<9; i++) {
+
+    const types = [
+        "Pedestrian","Pedestrian","Cyclist",
+        "Motorcycle","Car","Pedestrian",
+        "Car","Motorcycle","Cyclist"
+    ];
+
+    const obj = createObject(
+        types[i],
+        40 + i*125,
+        undefined
+    );
+
+    obj.prediction = predict(obj.features);
+    objects.push(obj);
+
+}
+
+
+// ====================================================
+// 7. DRAW THE TOWN ENVIRONMENT
+// ====================================================
+
+function drawTown() {
+
+    ctx.clearRect(0,0,W,H);
+
+    // Sky
+    ctx.fillStyle = "#dceaf5";
+    ctx.fillRect(0,0,W,H);
+
+    // Distant skyline
+    const buildings = [
+        [20,100,125,150],
+        [165,70,125,180],
+        [315,115,110,135],
+        [450,80,135,170],
+        [615,105,110,145],
+        [755,65,140,185],
+        [920,110,145,140]
+    ];
+
+    buildings.forEach((b,i) => {
+
+        ctx.fillStyle = [
+            "#c1d0dc","#b4c7d6","#d1d9df",
+            "#b7c7d1","#c4d0dc","#aebfcd",
+            "#c7d4df"
+        ][i];
+
+        ctx.fillRect(b[0],b[1],b[2],b[3]);
+
+        // Windows
+        ctx.fillStyle = "#f4e8b9";
+
+        for(let x=b[0]+14; x<b[0]+b[2]-10; x+=28) {
+            for(let y=b[1]+15; y<b[1]+b[3]-10; y+=30) {
+                ctx.fillRect(x,y,12,15);
+            }
+        }
+
+    });
+
+    // Town entrance sign
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(420,22,260,38);
+
+    ctx.fillStyle = "#1b684d";
+    ctx.fillRect(425,27,250,28);
+
+    ctx.fillStyle = "white";
+    ctx.font = "bold 16px Arial";
+    ctx.fillText("WELCOME TO TOWN",475,46);
+
+    // Sidewalk
+    ctx.fillStyle = "#b7bfc7";
+    ctx.fillRect(0,300,W,80);
+
+    // Pavement lines
+    ctx.strokeStyle = "#e8edf0";
+    ctx.lineWidth = 3;
+
+    for(let x=0; x<W; x+=75) {
+        ctx.beginPath();
+        ctx.moveTo(x,300);
+        ctx.lineTo(x+20,380);
+        ctx.stroke();
+    }
+
+    // Road
+    ctx.fillStyle = "#414b58";
+    ctx.fillRect(0,380,W,180);
+
+    // Road lane markings
+    ctx.strokeStyle = "#f4e5a7";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([30,22]);
+
+    ctx.beginPath();
+    ctx.moveTo(0,465);
+    ctx.lineTo(W,465);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    // Road direction arrows
+    ctx.fillStyle = "#c8d0d8";
+    ctx.font = "bold 18px Arial";
+
+    for(let x=100; x<W; x+=220) {
+        ctx.fillText("→",x,535);
+    }
+
+    // Street lamps
+    [75,340,710,1010].forEach(x => {
+
+        ctx.strokeStyle = "#596575";
+        ctx.lineWidth = 5;
+
+        ctx.beginPath();
+        ctx.moveTo(x,295);
+        ctx.lineTo(x,185);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x,185);
+        ctx.lineTo(x+25,185);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f7e9a7";
+        ctx.beginPath();
+        ctx.arc(x+25,185,8,0,Math.PI*2);
+        ctx.fill();
+
+    });
+
+    // Town entrance boundary
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0,294,W,5);
+
+}
+
+
+// ====================================================
+// 8. DRAW PEOPLE
+// ====================================================
+
+function drawPedestrian(obj) {
+
+    const x = obj.x;
+    const y = obj.y;
+
+    ctx.strokeStyle = "#263c65";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+
+    // Head
+    ctx.fillStyle = "#a86f48";
+    ctx.beginPath();
+    ctx.arc(x+obj.w/2,y-obj.h+10,9,0,Math.PI*2);
+    ctx.fill();
+
+    // Body
+    ctx.strokeStyle = "#3157d5";
+    ctx.lineWidth = 8;
+
+    ctx.beginPath();
+    ctx.moveTo(x+obj.w/2,y-obj.h+22);
+    ctx.lineTo(x+obj.w/2,y-28);
+    ctx.stroke();
+
+    // Arms
+    ctx.strokeStyle = "#a86f48";
+    ctx.lineWidth = 4;
+
+    ctx.beginPath();
+    ctx.moveTo(x+obj.w/2,y-obj.h+34);
+    ctx.lineTo(x+2,y-48);
+    ctx.moveTo(x+obj.w/2,y-obj.h+34);
+    ctx.lineTo(x+obj.w-2,y-48);
+    ctx.stroke();
+
+    // Legs
+    ctx.strokeStyle = "#273c57";
+    ctx.lineWidth = 5;
+
+    ctx.beginPath();
+    ctx.moveTo(x+obj.w/2,y-28);
+    ctx.lineTo(x+2,y);
+    ctx.moveTo(x+obj.w/2,y-28);
+    ctx.lineTo(x+obj.w-2,y);
+    ctx.stroke();
+
+}
+
+
+// ====================================================
+// 9. DRAW CYCLISTS
+// ====================================================
+
+function drawCyclist(obj) {
+
+    const x = obj.x;
+    const y = obj.y;
+
+    ctx.strokeStyle = "#159568";
+    ctx.lineWidth = 3;
+
+    // Wheels
+    [x+13,x+obj.w-13].forEach(wx => {
+        ctx.beginPath();
+        ctx.arc(wx,y-10,13,0,Math.PI*2);
+        ctx.stroke();
+    });
+
+    // Bicycle frame
+    ctx.beginPath();
+    ctx.moveTo(x+13,y-10);
+    ctx.lineTo(x+37,y-35);
+    ctx.lineTo(x+obj.w-13,y-10);
+    ctx.lineTo(x+13,y-10);
+    ctx.lineTo(x+37,y-35);
+    ctx.lineTo(x+42,y-10);
+    ctx.stroke();
+
+    // Rider
+    ctx.fillStyle = "#b87a4e";
+    ctx.beginPath();
+    ctx.arc(x+37,y-48,7,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#3157d5";
+    ctx.lineWidth = 7;
+
+    ctx.beginPath();
+    ctx.moveTo(x+37,y-40);
+    ctx.lineTo(x+42,y-24);
+    ctx.stroke();
+
+}
+
+
+// ====================================================
+// 10. DRAW MOTORCYCLES
+// ====================================================
+
+function drawMotorcycle(obj) {
+
+    const x = obj.x;
+    const y = obj.y;
+
+    ctx.fillStyle = "#d97706";
+
+    // Body
+    ctx.beginPath();
+    ctx.roundRect(x+15,y-40,obj.w-30,25,8);
+    ctx.fill();
+
+    // Wheels
+    ctx.fillStyle = "#202936";
+
+    [x+18,x+obj.w-18].forEach(wx => {
+        ctx.beginPath();
+        ctx.arc(wx,y-9,11,0,Math.PI*2);
+        ctx.fill();
+    });
+
+    // Rider
+    ctx.fillStyle = "#b77b51";
+    ctx.beginPath();
+    ctx.arc(x+47,y-55,8,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = "#263b5e";
+    ctx.fillRect(x+38,y-47,18,17);
+
+}
+
+
+// ====================================================
+// 11. DRAW CARS
+// ====================================================
+
+function drawCar(obj) {
+
+    const x = obj.x;
+    const y = obj.y;
+
+    // Car body
+    ctx.fillStyle = "#9333a8";
+
+    ctx.beginPath();
+    ctx.roundRect(x+2,y-43,obj.w-4,35,8);
+    ctx.fill();
+
+    // Windows
+    ctx.fillStyle = "#cde3ef";
+
+    ctx.fillRect(x+24,y-60,32,20);
+    ctx.fillRect(x+61,y-60,30,20);
+
+    // Wheels
+    ctx.fillStyle = "#202936";
+
+    [x+25,x+obj.w-25].forEach(wx => {
+        ctx.beginPath();
+        ctx.arc(wx,y-8,10,0,Math.PI*2);
+        ctx.fill();
+    });
+
+    // Headlights
+    ctx.fillStyle = "#ffe7a0";
+    ctx.fillRect(x+obj.w-5,y-35,5,8);
+
+}
+
+
+// ====================================================
+// 12. DETECTION BOX AND PREDICTION
+// ====================================================
+
+function drawDetection(obj) {
+
+    const p = obj.prediction;
+
+    if(!p) return;
+
+    const color = classColors[p.label];
+
+    let boxX = obj.x - 8;
+    let boxY = obj.y - obj.h - 8;
+    let boxW = obj.w + 16;
+    let boxH = obj.h + 16;
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6,3]);
+    ctx.strokeRect(boxX,boxY,boxW,boxH);
+    ctx.setLineDash([]);
+
+    // Prediction label
+    const label = p.label + " " + Math.round(p.confidence) + "%";
+
+    ctx.font = "bold 12px Arial";
+
+    const labelWidth = ctx.measureText(label).width + 12;
+
+    ctx.fillStyle = color;
+    ctx.fillRect(boxX,boxY-23,labelWidth,21);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(label,boxX+6,boxY-8);
+
+    // Optional actual label for lecturer
+    if(showTruth) {
+
+        ctx.font = "10px Arial";
+        ctx.fillStyle = "#14233a";
+
+        ctx.fillText(
+            "Actual: " + obj.actual,
+            boxX,
+            boxY+boxH+14
+        );
+
+    }
+
+}
+
+
+// ====================================================
+// 13. DISPLAY LATEST PREDICTIONS
+// ====================================================
+
+function updatePredictions() {
+
+    const list = document.getElementById("predictionList");
+
+    latestPredictions = objects.slice(-8).reverse();
+
+    if(latestPredictions.length === 0) {
+        list.innerHTML = "<p>No objects detected.</p>";
+        return;
+    }
+
+    list.innerHTML = latestPredictions.map(obj => {
+
+        const p = obj.prediction;
+
+        return `
+            <div class="prediction-item">
+                <div>
+                    <strong>Object #${obj.id}</strong><br>
+                    <span class="badge ${classCss[p.label]}">
+                        ${p.label}
+                    </span>
+                    <br>
+                    <small>
+                        ${showTruth ? "Actual: " + obj.actual : "AI classification"}
+                    </small>
+                    <div class="bar">
+                        <div style="width:${p.confidence}%"></div>
+                    </div>
+                </div>
+
+                <div class="confidence">
+                    ${Math.round(p.confidence)}%
+                </div>
+            </div>
+        `;
+
+    }).join("");
+
+}
+
+
+// ====================================================
+// 14. UPDATE STATISTICS
+// ====================================================
+
+function updateStatistics() {
+
+    const pedestrian = objects.filter(
+        o => o.prediction.label === "Pedestrian"
+    ).length;
+
+    const vehicles = objects.length - pedestrian;
+
+    document.getElementById("detectedCount").textContent =
+        objects.length;
+
+    document.getElementById("pedestrianCount").textContent =
+        pedestrian;
+
+    document.getElementById("vehicleCount").textContent =
+        vehicles;
+
+}
+
+
+// ====================================================
+// 15. MAIN ANIMATION LOOP
+// ====================================================
+
+let lastPredictionUpdate = 0;
+
+function animate(time = 0) {
+
+    drawTown();
+
+    if(running) {
+
+        automaticSpawn();
+
+        objects.forEach(obj => {
+
+            obj.x += obj.speed;
+            obj.age++;
+
+            // Re-predict periodically to simulate
+            // a continuous detection process.
+
+            if(obj.age % 25 === 0) {
+                obj.features = extractFeatures(obj);
+                obj.prediction = predict(obj.features);
+            }
+
+        });
+
+        // Remove objects after they leave the scene.
+        objects = objects.filter(obj => obj.x < W + 150);
+
+    }
+
+    // Draw each simulated object.
+    objects.forEach(obj => {
+
+        if(obj.actual === "Pedestrian") drawPedestrian(obj);
+        if(obj.actual === "Cyclist") drawCyclist(obj);
+        if(obj.actual === "Motorcycle") drawMotorcycle(obj);
+        if(obj.actual === "Car") drawCar(obj);
+
+        drawDetection(obj);
+
+    });
+
+    if(time - lastPredictionUpdate > 350) {
+
+        updateStatistics();
+        updatePredictions();
+        lastPredictionUpdate = time;
+
+    }
+
+    requestAnimationFrame(animate);
+
+}
+
+requestAnimationFrame(animate);
+
+
+// ====================================================
+// 16. SIMULATION CONTROLS
+// ====================================================
+
+function toggleSimulation() {
+
+    running = !running;
+
+    document.getElementById("pauseBtn").textContent =
+        running ? "Pause Simulation" : "Resume Simulation";
+
+    document.getElementById("liveStatus").innerHTML =
+        running
+        ? '<span></span> LIVE SIMULATION'
+        : 'SIMULATION PAUSED';
+
+}
+
+
+function toggleTruth() {
+
+    showTruth = !showTruth;
+
+    document.getElementById("truthBtn").textContent =
+        showTruth ? "Hide Actual Labels" : "Show Actual Labels";
+
+    updatePredictions();
+
+}
+
+
+function resetSimulation() {
+
+    objects = [];
+    objectCounter = 0;
+    running = true;
+    showTruth = false;
+
+    document.getElementById("pauseBtn").textContent =
+        "Pause Simulation";
+
+    document.getElementById("truthBtn").textContent =
+        "Show Actual Labels";
+
+    for(let i=0; i<9; i++) {
+
+        const types = [
+            "Pedestrian","Pedestrian","Cyclist",
+            "Motorcycle","Car","Pedestrian",
+            "Car","Motorcycle","Cyclist"
+        ];
+
+        const obj = createObject(
+            types[i],
+            40 + i*125
+        );
+
+        obj.prediction = predict(obj.features);
+        objects.push(obj);
+
+    }
+
+    updateStatistics();
+    updatePredictions();
+
+}
+
+
+// ====================================================
+// 17. ADD A LABELLED TRAINING EXAMPLE
+// ====================================================
+
+function addTrainingExample() {
+
+    const label = document.getElementById("newLabel").value;
+
+    const ratio = Number(document.getElementById("newRatio").value);
+    const height = Number(document.getElementById("newHeight").value);
+    const speed = Number(document.getElementById("newSpeed").value);
+    const wheels = Number(document.getElementById("newWheels").value);
+
+    if(
+        !Number.isFinite(ratio) ||
+        !Number.isFinite(height) ||
+        !Number.isFinite(speed) ||
+        !Number.isFinite(wheels) ||
+        ratio <= 0 || ratio > 5 ||
+        height <= 0 || height > 1 ||
+        speed < 0 || speed > 10 ||
+        !Number.isInteger(wheels) ||
+        wheels < 0 || wheels > 4
+    ) {
+
+        alert("Please enter valid feature values.");
+        return;
+
+    }
+
+    trainingData.push({
+        x:[ratio,height,speed,wheels],
+        label:label
+    });
+
+    renderTrainingTable();
+
+    // Reclassify existing objects with the
+    // expanded labelled training dataset.
+
+    objects.forEach(obj => {
+        obj.prediction = predict(obj.features);
+    });
+
+    updatePredictions();
+
+    document.getElementById("trainingMessage").textContent =
+        "New labelled example added successfully. The model now has " +
+        trainingData.length + " training examples. Existing objects " +
+        "have been reclassified using the updated training data.";
+
+}
+
+
+// ====================================================
+// 18. INITIALISE
+// ====================================================
+
+document.getElementById("modelStatus").textContent = "Trained";
+
+updateStatistics();
+updatePredictions();
+
+</script>
+
+</body>
+</html>
