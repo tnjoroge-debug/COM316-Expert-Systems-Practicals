@@ -1,0 +1,1320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Smart Town AI Detection System</title>
+
+<!-- Import Three.js and OrbitControls using ES modules -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  color: #172033;
+}
+
+header {
+  background: #101d35;
+  color: white;
+  padding: 17px 24px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+header p {
+  margin: 6px 0 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+main {
+  max-width: 1500px;
+  margin: auto;
+  padding: 18px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.prediction-panel {
+  background: white;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 16px;
+}
+
+.prediction-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.prediction-card {
+  border: 1px solid #e0e6ef;
+  border-radius: 8px;
+  padding: 12px;
+  background: #f8fafc;
+}
+
+.prediction-card strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.prediction-card small {
+  color: #64748b;
+}
+
+.confidence-track {
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 9px;
+}
+
+.confidence-fill {
+  height: 100%;
+  background: #16865c;
+  width: 0%;
+  transition: width .3s;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi {
+  background: white;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  padding: 14px;
+}
+
+.kpi span {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.kpi strong {
+  display: block;
+  font-size: 25px;
+  margin-top: 6px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 15px;
+  align-items: start;
+}
+
+.scene-panel, .side-panel {
+  background: white;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.scene-heading {
+  padding: 13px 15px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.scene-heading strong {
+  font-size: 14px;
+}
+
+.scene-heading span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+#scene-container {
+  position: relative;
+  height: 570px;
+  min-height: 400px;
+  background: #b9d7eb;
+  overflow: hidden;
+}
+
+#scene-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#scene-error {
+  display: none;
+  position: absolute;
+  inset: 0;
+  padding: 30px;
+  background: #fff1f2;
+  color: #9f1239;
+  z-index: 5;
+  line-height: 1.6;
+}
+
+.scene-label {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  background: rgba(15, 23, 42, .91);
+  color: white;
+  padding: 5px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  border: 1px solid rgba(255,255,255,.3);
+}
+
+.scene-label .actual {
+  color: #a7f3d0;
+}
+
+.scene-controls {
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid #e2e8f0;
+}
+
+button {
+  border: 0;
+  border-radius: 6px;
+  background: #1d4ed8;
+  color: white;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+button:hover { background: #1e40af; }
+button.secondary { background: #475569; }
+button.secondary:hover { background: #334155; }
+button.green { background: #047857; }
+button.green:hover { background: #065f46; }
+
+.side-section {
+  padding: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.side-section:last-child { border-bottom: 0; }
+
+.side-section h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.side-section p {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+select, input {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  margin: 5px 0 9px;
+  background: white;
+}
+
+button.full { width: 100%; }
+
+.log {
+  max-height: 230px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+
+.log-item {
+  padding: 8px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.log-item small {
+  display: block;
+  color: #64748b;
+  margin-top: 3px;
+}
+
+.table-panel {
+  background: white;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  margin-top: 16px;
+  padding: 15px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 600px;
+}
+
+th, td {
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 9px;
+}
+
+th {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.note {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 15px;
+  color: #1e3a8a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 850px) {
+  .workspace { grid-template-columns: 1fr; }
+  .prediction-grid { grid-template-columns: repeat(2, 1fr); }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  #scene-container { height: 470px; }
+}
+
+@media (max-width: 480px) {
+  main { padding: 10px; }
+  .prediction-grid { grid-template-columns: 1fr 1fr; }
+  #scene-container { height: 400px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>3D Smart Town AI Detection System</h1>
+  <p>Machine Learning Laboratory | Supervised Learning Demonstration</p>
+</header>
+
+<main>
+
+  <section class="prediction-panel">
+    <div class="section-title">AI Prediction Centre — Latest Detections</div>
+    <div class="prediction-grid" id="prediction-grid">
+      <div class="prediction-card">
+        <strong>Waiting for objects</strong>
+        <small>AI predictions will appear here</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <span>Objects in Scene</span>
+      <strong id="total-count">0</strong>
+    </div>
+    <div class="kpi">
+      <span>Pedestrians</span>
+      <strong id="ped-count">0</strong>
+    </div>
+    <div class="kpi">
+      <span>Vehicles</span>
+      <strong id="vehicle-count">0</strong>
+    </div>
+    <div class="kpi">
+      <span>Training Examples</span>
+      <strong id="training-count">24</strong>
+    </div>
+  </section>
+
+  <section class="workspace">
+
+    <div class="scene-panel">
+      <div class="scene-heading">
+        <strong>3D Town Entrance — Live Simulation</strong>
+        <span>Drag to rotate · Scroll to zoom · Right-click to pan</span>
+      </div>
+
+      <div id="scene-container">
+        <div id="scene-error"></div>
+      </div>
+
+      <div class="scene-controls">
+        <button id="pause-btn" class="secondary">Pause Simulation</button>
+        <button id="add-random">Add Random Object</button>
+        <button id="add-ped">Add Pedestrian</button>
+        <button id="add-cyclist">Add Cyclist</button>
+        <button id="add-motorcycle">Add Motorcycle</button>
+        <button id="add-car">Add Car</button>
+        <button id="reset-camera" class="secondary">Reset Camera</button>
+        <button id="toggle-actual" class="green">Show Actual Labels</button>
+      </div>
+    </div>
+
+    <aside class="side-panel">
+
+      <div class="side-section">
+        <h3>AI Classification Model</h3>
+        <p>
+          The system uses a K-Nearest Neighbours (KNN) classifier.
+          It compares the measured features of an object with labelled
+          training examples and selects the most common class among
+          the five nearest neighbours.
+        </p>
+        <p><strong>Algorithm:</strong> KNN</p>
+        <p><strong>K value:</strong> 5</p>
+        <p><strong>Distance:</strong> Euclidean distance</p>
+        <p><strong>Classes:</strong> Pedestrian, Cyclist, Motorcycle, Car</p>
+      </div>
+
+      <div class="side-section">
+        <h3>Add a Training Example</h3>
+        <p>Students can add a labelled example and observe how the model changes its predictions.</p>
+
+        <label>Object category</label>
+        <select id="training-class">
+          <option>Pedestrian</option>
+          <option>Cyclist</option>
+          <option>Motorcycle</option>
+          <option>Car</option>
+        </select>
+
+        <label>Shape ratio</label>
+        <input id="feature-shape" type="number" min="0.1" max="5" step="0.1" value="0.5">
+
+        <label>Relative height</label>
+        <input id="feature-height" type="number" min="0.1" max="5" step="0.1" value="1.8">
+
+        <label>Speed (illustrative units)</label>
+        <input id="feature-speed" type="number" min="0" max="100" step="1" value="3">
+
+        <label>Number of wheels</label>
+        <select id="feature-wheels">
+          <option value="0">0</option>
+          <option value="2">2</option>
+          <option value="4">4</option>
+        </select>
+
+        <button class="full" id="add-training">Add to Training Dataset</button>
+      </div>
+
+      <div class="side-section">
+        <h3>Detection Activity Log</h3>
+        <div class="log" id="activity-log">
+          <div class="log-item">Waiting for simulation...</div>
+        </div>
+      </div>
+
+    </aside>
+  </section>
+
+  <section class="table-panel">
+    <div class="section-title">Supervised Learning — Labelled Training Dataset</div>
+    <p style="font-size:12px;color:#64748b">
+      Each training example contains measured features and a known category label.
+      The model uses these examples to classify new objects.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Shape Ratio</th>
+          <th>Relative Height</th>
+          <th>Speed</th>
+          <th>Wheels</th>
+          <th>Known Category</th>
+        </tr>
+      </thead>
+      <tbody id="training-table"></tbody>
+    </table>
+  </section>
+
+  <div class="note">
+    <strong>Teaching note:</strong> This is a simulated 3D environment with a working
+    KNN classification algorithm. It does not identify individual people and does
+    not use a real CCTV camera. The confidence score is an illustrative teaching
+    score, not a calibrated probability. A real surveillance or traffic-monitoring
+    application would require actual video input and a trained object-detection model.
+  </div>
+
+</main>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+/* =========================================================
+   1. GLOBAL VARIABLES
+========================================================= */
+
+const container = document.getElementById("scene-container");
+const errorBox = document.getElementById("scene-error");
+
+let scene, camera, renderer, controls;
+let animationRunning = true;
+let showActual = false;
+let frameId = null;
+
+const objects = [];
+const labels = [];
+
+const clock = new THREE.Clock();
+
+const COLORS = {
+  Pedestrian: 0x2563eb,
+  Cyclist: 0x9333ea,
+  Motorcycle: 0xf59e0b,
+  Car: 0x059669
+};
+
+/* =========================================================
+   2. TRAINING DATA
+   Features:
+   [shape ratio, relative height, speed, wheel count]
+========================================================= */
+
+let trainingData = [
+  [0.35,1.8,2,0,"Pedestrian"],
+  [0.40,1.9,3,0,"Pedestrian"],
+  [0.30,1.7,1,0,"Pedestrian"],
+  [0.45,1.8,4,0,"Pedestrian"],
+  [0.38,1.6,2,0,"Pedestrian"],
+  [0.32,1.9,5,0,"Pedestrian"],
+
+  [1.15,1.2,12,2,"Cyclist"],
+  [1.30,1.1,15,2,"Cyclist"],
+  [1.20,1.3,10,2,"Cyclist"],
+  [1.40,1.2,18,2,"Cyclist"],
+  [1.10,1.1,13,2,"Cyclist"],
+  [1.25,1.4,16,2,"Cyclist"],
+
+  [1.50,1.1,25,2,"Motorcycle"],
+  [1.60,1.2,30,2,"Motorcycle"],
+  [1.45,1.0,22,2,"Motorcycle"],
+  [1.70,1.2,35,2,"Motorcycle"],
+  [1.55,1.3,28,2,"Motorcycle"],
+  [1.65,1.1,32,2,"Motorcycle"],
+
+  [2.50,1.5,20,4,"Car"],
+  [2.70,1.6,25,4,"Car"],
+  [2.40,1.4,18,4,"Car"],
+  [2.80,1.5,30,4,"Car"],
+  [2.60,1.7,22,4,"Car"],
+  [2.90,1.6,28,4,"Car"]
+];
+
+/* =========================================================
+   3. INITIALISE THE THREE.JS SCENE
+========================================================= */
+
+function initialiseScene() {
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x9dc7e5);
+  scene.fog = new THREE.Fog(0x9dc7e5, 45, 110);
+
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  camera = new THREE.PerspectiveCamera(
+    55,
+    width / height,
+    0.1,
+    500
+  );
+
+  camera.position.set(18, 16, 23);
+  camera.lookAt(0, 0, 0);
+
+  renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false
+  });
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(width, height);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  container.insertBefore(renderer.domElement, errorBox);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 0, 0);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.minDistance = 8;
+  controls.maxDistance = 65;
+  controls.maxPolarAngle = Math.PI / 2.05;
+  controls.update();
+
+  /* Lighting */
+  const hemisphere = new THREE.HemisphereLight(
+    0xffffff,
+    0x64748b,
+    2.0
+  );
+  scene.add(hemisphere);
+
+  const sunlight = new THREE.DirectionalLight(0xffffff, 2.2);
+  sunlight.position.set(-15, 30, 20);
+  sunlight.castShadow = true;
+  sunlight.shadow.mapSize.set(2048, 2048);
+  scene.add(sunlight);
+
+  /* Build the environment */
+  buildTown();
+
+  /* Initial objects */
+  spawnObject("Pedestrian", -5, 8);
+  spawnObject("Pedestrian", -2, 10);
+  spawnObject("Cyclist", 2, 12);
+  spawnObject("Motorcycle", 5, 15);
+  spawnObject("Car", 0, 20);
+  spawnObject("Car", -5, 24);
+
+  updateAllDisplays();
+
+  window.addEventListener("resize", resizeScene);
+
+  animate();
+}
+
+/* =========================================================
+   4. BASIC BUILDING BLOCKS
+========================================================= */
+
+function material(color, roughness = 0.8) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness
+  });
+}
+
+function addBox(parent, x, y, z, sx, sy, sz, color) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(sx, sy, sz),
+    material(color)
+  );
+
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function addCylinder(parent, x, y, z, radius, height, color) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, height, 12),
+    material(color)
+  );
+
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+/* =========================================================
+   5. BUILD THE TOWN ENVIRONMENT
+========================================================= */
+
+function buildTown() {
+
+  /* Ground */
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(100, 100),
+    material(0x70a56c)
+  );
+
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.12;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  /* Main road */
+  addBox(scene, 0, 0.02, 0, 12, 0.15, 100, 0x303944);
+
+  /* Road markings */
+  for (let z = -45; z < 45; z += 8) {
+    addBox(scene, 0, 0.11, z, 0.18, 0.025, 4, 0xf8fafc);
+  }
+
+  /* Road edges */
+  addBox(scene, -6.3, 0.12, 0, 0.25, 0.12, 100, 0xf8fafc);
+  addBox(scene, 6.3, 0.12, 0, 0.25, 0.12, 100, 0xf8fafc);
+
+  /* Pavements */
+  addBox(scene, -8, 0.1, 0, 3, 0.25, 100, 0xb7b9bd);
+  addBox(scene, 8, 0.1, 0, 3, 0.25, 100, 0xb7b9bd);
+
+  /* Buildings */
+  const buildingColors = [
+    0xd8b4a0,
+    0xd1d5db,
+    0xe7d8b1,
+    0xcbd5e1,
+    0xb8c8d8
+  ];
+
+  for (let i = 0; i < 5; i++) {
+    const z = -18 + i * 10;
+
+    const leftHeight = 8 + (i % 3) * 2;
+    const rightHeight = 9 + ((i + 1) % 3) * 2;
+
+    addBox(
+      scene, -15, leftHeight / 2, z,
+      9, leftHeight, 8,
+      buildingColors[i]
+    );
+
+    addBox(
+      scene, 15, rightHeight / 2, z,
+      9, rightHeight, 8,
+      buildingColors[(i + 2) % buildingColors.length]
+    );
+
+    /* Windows */
+    for (let y = 2; y < leftHeight - 1; y += 2.5) {
+      for (let x = -17.5; x <= -12.5; x += 2.5) {
+        addBox(scene, x, y, z + 4.05, 1.1, 1.3, 0.12, 0x70b5dc);
+      }
+    }
+
+    for (let y = 2; y < rightHeight - 1; y += 2.5) {
+      for (let x = 12.5; x <= 17.5; x += 2.5) {
+        addBox(scene, x, y, z + 4.05, 1.1, 1.3, 0.12, 0x70b5dc);
+      }
+    }
+  }
+
+  /* Trees */
+  for (let z = -35; z <= 35; z += 12) {
+    addTree(-9, z);
+    addTree(9, z + 5);
+  }
+
+  /* Streetlights */
+  for (let z = -35; z <= 35; z += 15) {
+    addStreetLight(-7, z);
+    addStreetLight(7, z);
+  }
+
+  /* Town sign */
+  addBox(scene, 0, 3.2, -38, 8, 1.8, 0.25, 0x14532d);
+}
+
+function addTree(x, z) {
+  addCylinder(scene, x, 1, z, 0.25, 2, 0x70452a);
+
+  const leaves = new THREE.Mesh(
+    new THREE.SphereGeometry(1.3, 12, 10),
+    material(0x267345)
+  );
+
+  leaves.position.set(x, 2.8, z);
+  leaves.castShadow = true;
+  scene.add(leaves);
+}
+
+function addStreetLight(x, z) {
+  addCylinder(scene, x, 2.8, z, 0.09, 5.5, 0x475569);
+  addBox(scene, x + 0.35, 5.5, z, 0.9, 0.12, 0.2, 0xfde68a);
+}
+
+/* =========================================================
+   6. CREATE OBJECT MODELS
+========================================================= */
+
+function makePedestrian(group) {
+
+  addCylinder(group, 0, 0.85, 0, 0.23, 1.1, 0x2563eb);
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.23, 16, 12),
+    material(0xf1c7a5)
+  );
+
+  head.position.set(0, 1.55, 0);
+  group.add(head);
+
+  addBox(group, -0.13, 0.18, 0, 0.13, 0.5, 0.16, 0x1e293b);
+  addBox(group, 0.13, 0.18, 0, 0.13, 0.5, 0.16, 0x1e293b);
+}
+
+function makeCar(group) {
+
+  addBox(group, 0, 0.55, 0, 2.2, 0.7, 3.7, 0x059669);
+  addBox(group, 0, 1.05, -0.2, 1.8, 0.75, 1.9, 0x93c5fd);
+
+  const wheelPositions = [
+    [-1.05, 0.3, -1.1],
+    [1.05, 0.3, -1.1],
+    [-1.05, 0.3, 1.1],
+    [1.05, 0.3, 1.1]
+  ];
+
+  wheelPositions.forEach(([x, y, z]) => {
+    const wheel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.35, 0.35, 0.2, 16),
+      material(0x111827)
+    );
+
+    wheel.rotation.z = Math.PI / 2;
+    wheel.position.set(x, y, z);
+    group.add(wheel);
+  });
+}
+
+function makeMotorcycle(group) {
+
+  addBox(group, 0, 0.65, 0, 0.55, 0.45, 1.3, 0xf59e0b);
+
+  [-0.65, 0.65].forEach(z => {
+    const wheel = new THREE.Mesh(
+      new THREE.TorusGeometry(0.32, 0.09, 8, 16),
+      material(0x111827)
+    );
+
+    wheel.rotation.y = Math.PI / 2;
+    wheel.position.set(0, 0.35, z);
+    group.add(wheel);
+  });
+
+  addCylinder(group, 0, 1.15, -0.1, 0.2, 0.65, 0x1e293b);
+}
+
+function makeCyclist(group) {
+
+  /* Bicycle wheels */
+  [-0.7, 0.7].forEach(z => {
+    const wheel = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42, 0.07, 8, 20),
+      material(0x1e293b)
+    );
+
+    wheel.rotation.y = Math.PI / 2;
+    wheel.position.set(0, 0.48, z);
+    group.add(wheel);
+  });
+
+  /* Frame and rider */
+  addBox(group, 0, 0.85, 0, 0.12, 0.12, 1.2, 0x9333ea);
+  addCylinder(group, 0, 1.35, 0, 0.17, 0.65, 0x9333ea);
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.2, 12, 10),
+    material(0xf1c7a5)
+  );
+
+  head.position.set(0, 1.9, 0);
+  group.add(head);
+}
+
+/* =========================================================
+   7. FEATURE MEASUREMENTS AND KNN CLASSIFIER
+========================================================= */
+
+function getFeatures(type) {
+
+  const base = {
+    Pedestrian: [0.35, 1.8, 3, 0],
+    Cyclist: [1.2, 1.2, 14, 2],
+    Motorcycle: [1.55, 1.1, 27, 2],
+    Car: [2.65, 1.55, 23, 4]
+  }[type];
+
+  /* Add noise to simulate imperfect measurements */
+  return [
+    Math.max(0.1, base[0] + (Math.random() - 0.5) * 0.8),
+    Math.max(0.1, base[1] + (Math.random() - 0.5) * 0.7),
+    Math.max(0, base[2] + (Math.random() - 0.5) * 12),
+    base[3]
+  ];
+}
+
+function distance(a, b) {
+
+  /* Feature normalisation */
+  const scales = [3, 2, 40, 4];
+
+  let sum = 0;
+
+  for (let i = 0; i < 4; i++) {
+    const difference = (a[i] - b[i]) / scales[i];
+    sum += difference * difference;
+  }
+
+  return Math.sqrt(sum);
+}
+
+function classify(features) {
+
+  const nearest = trainingData
+    .map(row => ({
+      label: row[4],
+      distance: distance(features, row.slice(0, 4))
+    }))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 5);
+
+  const votes = {};
+
+  nearest.forEach(item => {
+    votes[item.label] = (votes[item.label] || 0) + 1;
+  });
+
+  const sorted = Object.entries(votes)
+    .sort((a, b) => b[1] - a[1]);
+
+  const prediction = sorted[0][0];
+  const voteShare = sorted[0][1] / 5;
+
+  const averageDistance =
+    nearest.reduce((sum, item) => sum + item.distance, 0) / 5;
+
+  /* An illustrative teaching score, not a calibrated probability */
+  const confidence = Math.max(
+    38,
+    Math.min(
+      97,
+      Math.round(voteShare * 85 + (1 - Math.min(averageDistance, 1)) * 12)
+    )
+  );
+
+  return {
+    prediction,
+    confidence,
+    nearest
+  };
+}
+
+/* =========================================================
+   8. SPAWN AND TRACK OBJECTS
+========================================================= */
+
+function spawnObject(actualType, x, z) {
+
+  const group = new THREE.Group();
+
+  switch (actualType) {
+    case "Pedestrian": makePedestrian(group); break;
+    case "Cyclist": makeCyclist(group); break;
+    case "Motorcycle": makeMotorcycle(group); break;
+    case "Car": makeCar(group); break;
+  }
+
+  group.position.set(x, 0.15, z);
+  scene.add(group);
+
+  const features = getFeatures(actualType);
+  const result = classify(features);
+
+  const box = new THREE.BoxHelper(
+    group,
+    COLORS[result.prediction]
+  );
+
+  scene.add(box);
+
+  const label = document.createElement("div");
+  label.className = "scene-label";
+  container.appendChild(label);
+
+  const objectData = {
+    group,
+    box,
+    label,
+    actualType,
+    features,
+    prediction: result.prediction,
+    confidence: result.confidence,
+    speed: 1.5 + Math.random() * 1.5,
+    direction: Math.random() > 0.5 ? 1 : -1,
+    latestResult: result
+  };
+
+  objects.push(objectData);
+  labels.push(objectData);
+
+  updateObjectLabel(objectData);
+  updateAllDisplays();
+  addLog(objectData);
+
+  return objectData;
+}
+
+/* =========================================================
+   9. UPDATE LABELS AND PREDICTIONS
+========================================================= */
+
+function updateObjectLabel(obj) {
+
+  const actualText = showActual
+    ? `<br><span class="actual">Actual: ${obj.actualType}</span>`
+    : "";
+
+  obj.label.innerHTML =
+    `<strong>${obj.prediction}</strong> · ${obj.confidence}%${actualText}`;
+}
+
+function updateLabelPosition(obj) {
+
+  const position = new THREE.Vector3();
+  obj.group.getWorldPosition(position);
+  position.y += 2.3;
+
+  position.project(camera);
+
+  const x = (position.x * 0.5 + 0.5) * container.clientWidth;
+  const y = (-position.y * 0.5 + 0.5) * container.clientHeight;
+
+  const visible =
+    position.z > -1 &&
+    position.z < 1 &&
+    x > 0 &&
+    x < container.clientWidth &&
+    y > 0 &&
+    y < container.clientHeight;
+
+  obj.label.style.display = visible ? "block" : "none";
+  obj.label.style.left = `${x}px`;
+  obj.label.style.top = `${y}px`;
+}
+
+function updateAllDisplays() {
+
+  const total = objects.length;
+  const pedestrians = objects.filter(
+    o => o.prediction === "Pedestrian"
+  ).length;
+
+  const vehicles = total - pedestrians;
+
+  document.getElementById("total-count").textContent = total;
+  document.getElementById("ped-count").textContent = pedestrians;
+  document.getElementById("vehicle-count").textContent = vehicles;
+  document.getElementById("training-count").textContent = trainingData.length;
+
+  renderPredictions();
+  renderTrainingTable();
+}
+
+function renderPredictions() {
+
+  const grid = document.getElementById("prediction-grid");
+
+  const recent = objects.slice(-4).reverse();
+
+  if (!recent.length) {
+    grid.innerHTML = "<div>No detections yet.</div>";
+    return;
+  }
+
+  grid.innerHTML = recent.map((obj, index) => `
+    <div class="prediction-card">
+      <strong>${obj.prediction}</strong>
+      <small>Object ${objects.length - index}</small>
+      <div style="font-size:12px;margin-top:7px">
+        Confidence score: <b>${obj.confidence}%</b>
+      </div>
+      <div class="confidence-track">
+        <div class="confidence-fill" style="width:${obj.confidence}%"></div>
+      </div>
+      ${showActual
+        ? `<small style="display:block;margin-top:6px">Actual: ${obj.actualType}</small>`
+        : ""}
+    </div>
+  `).join("");
+}
+
+function addLog(obj) {
+
+  const log = document.getElementById("activity-log");
+
+  const entry = document.createElement("div");
+  entry.className = "log-item";
+
+  entry.innerHTML = `
+    <strong>Predicted: ${obj.prediction}</strong>
+    <small>Score: ${obj.confidence}% | Actual: ${obj.actualType}</small>
+  `;
+
+  log.prepend(entry);
+
+  while (log.children.length > 30) {
+    log.removeChild(log.lastChild);
+  }
+}
+
+/* =========================================================
+   10. TRAINING TABLE
+========================================================= */
+
+function renderTrainingTable() {
+
+  const tbody = document.getElementById("training-table");
+
+  tbody.innerHTML = trainingData.map((row, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${row[0].toFixed(2)}</td>
+      <td>${row[1].toFixed(2)}</td>
+      <td>${row[2]}</td>
+      <td>${row[3]}</td>
+      <td><strong>${row[4]}</strong></td>
+    </tr>
+  `).join("");
+}
+
+/* =========================================================
+   11. ANIMATION LOOP
+========================================================= */
+
+function animate() {
+
+  frameId = requestAnimationFrame(animate);
+
+  const delta = Math.min(clock.getDelta(), 0.05);
+
+  if (animationRunning) {
+
+    objects.forEach(obj => {
+
+      obj.group.position.z +=
+        obj.speed * obj.direction * delta;
+
+      /* Keep objects within the town road */
+      if (obj.group.position.z > 38) {
+        obj.group.position.z = -38;
+      }
+
+      if (obj.group.position.z < -38) {
+        obj.group.position.z = 38;
+      }
+
+      /* Refresh the bounding box */
+      obj.box.update();
+
+      updateLabelPosition(obj);
+    });
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+/* =========================================================
+   12. RESIZE THE CAMERA AND RENDERER
+========================================================= */
+
+function resizeScene() {
+
+  if (!renderer || !camera) return;
+
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(width, height);
+}
+
+/* =========================================================
+   13. BUTTON CONTROLS
+========================================================= */
+
+document.getElementById("pause-btn").addEventListener("click", () => {
+
+  animationRunning = !animationRunning;
+
+  document.getElementById("pause-btn").textContent =
+    animationRunning ? "Pause Simulation" : "Resume Simulation";
+});
+
+document.getElementById("add-random").addEventListener("click", () => {
+
+  const types = [
+    "Pedestrian",
+    "Cyclist",
+    "Motorcycle",
+    "Car"
+  ];
+
+  const type = types[Math.floor(Math.random() * types.length)];
+
+  spawnObject(
+    type,
+    -4 + Math.random() * 8,
+    -25 + Math.random() * 50
+  );
+});
+
+document.getElementById("add-ped").addEventListener("click", () => {
+  spawnObject("Pedestrian", -3, -30);
+});
+
+document.getElementById("add-cyclist").addEventListener("click", () => {
+  spawnObject("Cyclist", 2, -30);
+});
+
+document.getElementById("add-motorcycle").addEventListener("click", () => {
+  spawnObject("Motorcycle", -2, -30);
+});
+
+document.getElementById("add-car").addEventListener("click", () => {
+  spawnObject("Car", 0, -30);
+});
+
+document.getElementById("reset-camera").addEventListener("click", () => {
+
+  camera.position.set(18, 16, 23);
+  controls.target.set(0, 0, 0);
+  controls.update();
+});
+
+document.getElementById("toggle-actual").addEventListener("click", () => {
+
+  showActual = !showActual;
+
+  document.getElementById("toggle-actual").textContent =
+    showActual ? "Hide Actual Labels" : "Show Actual Labels";
+
+  objects.forEach(updateObjectLabel);
+  renderPredictions();
+});
+
+/* =========================================================
+   14. ADD A NEW LABELLED TRAINING EXAMPLE
+========================================================= */
+
+document.getElementById("add-training").addEventListener("click", () => {
+
+  const category = document.getElementById("training-class").value;
+
+  const shape = Number(document.getElementById("feature-shape").value);
+  const height = Number(document.getElementById("feature-height").value);
+  const speed = Number(document.getElementById("feature-speed").value);
+  const wheels = Number(document.getElementById("feature-wheels").value);
+
+  if (
+    !Number.isFinite(shape) ||
+    !Number.isFinite(height) ||
+    !Number.isFinite(speed) ||
+    shape <= 0 ||
+    height <= 0 ||
+    speed < 0
+  ) {
+    alert("Please enter valid feature values.");
+    return;
+  }
+
+  trainingData.push([
+    shape,
+    height,
+    speed,
+    wheels,
+    category
+  ]);
+
+  /* Reclassify all existing objects */
+  objects.forEach(obj => {
+
+    const result = classify(obj.features);
+
+    obj.prediction = result.prediction;
+    obj.confidence = result.confidence;
+    obj.latestResult = result;
+
+    obj.box.material.color.setHex(COLORS[obj.prediction]);
+
+    updateObjectLabel(obj);
+  });
+
+  updateAllDisplays();
+
+  addLog({
+    prediction: "Training example added",
+    confidence: 100,
+    actualType: category
+  });
+});
+
+/* =========================================================
+   15. ERROR HANDLING AND STARTUP
+========================================================= */
+
+try {
+
+  if (!window.WebGLRenderingContext) {
+    throw new Error("This browser does not support WebGL.");
+  }
+
+  initialiseScene();
+
+} catch (error) {
+
+  console.error("3D scene initialisation failed:", error);
+
+  errorBox.style.display = "block";
+  errorBox.innerHTML = `
+    <h3>Unable to initialise the 3D scene</h3>
+    <p>${error.message}</p>
+    <p>
+      Check that you have an internet connection, that WebGL is enabled,
+      and that your browser supports modern JavaScript modules.
+    </p>
+    <p>
+      Try opening this file in the latest version of Chrome or Edge.
+      If you are opening it directly as a local file, try serving it
+      through a local development server.
+    </p>
+  `;
+}
+
+</script>
+
+</body>
+</html>
