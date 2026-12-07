@@ -1,0 +1,1823 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Social Media Hate Speech Detection | NLP Laboratory</title>
+
+<style>
+
+/* =========================================
+   1. GLOBAL DESIGN AND COLOURS
+========================================= */
+
+:root {
+    --navy: #142b4a;
+    --blue: #1d4e89;
+    --blue-light: #e8f0fc;
+    --background: #f1f4f8;
+    --white: #ffffff;
+    --text: #172333;
+    --muted: #46566b;
+    --border: #cbd5e1;
+
+    --green: #08743b;
+    --green-bg: #dff5e7;
+
+    --orange: #995000;
+    --orange-bg: #fff0d5;
+
+    --red: #b4232c;
+    --red-bg: #fde5e5;
+
+    --purple: #6335a5;
+    --purple-bg: #eee5ff;
+
+    --shadow: 0 3px 12px rgba(15, 35, 65, 0.09);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+button, textarea {
+    font-family: inherit;
+}
+
+/* =========================================
+   2. MAIN LAYOUT
+========================================= */
+
+.app {
+    max-width: 1350px;
+    margin: auto;
+    padding: 26px;
+}
+
+.header {
+    background: var(--navy);
+    color: white;
+    padding: 32px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.header h1 {
+    font-size: 30px;
+    margin: 0 0 10px;
+    font-weight: 750;
+    color: white;
+}
+
+.header p {
+    font-size: 17px;
+    color: #ffffff;
+    max-width: 900px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.header-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.header-tags span {
+    background: #304d72;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =========================================
+   3. CONTENT CARDS
+========================================= */
+
+.card {
+    background: var(--white);
+    padding: 27px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+}
+
+.section-title {
+    color: var(--navy);
+    font-size: 21px;
+    font-weight: 750;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e5eaf1;
+}
+
+.sub-title {
+    font-size: 17px;
+    color: #183b68;
+    font-weight: 750;
+    margin: 0 0 13px;
+}
+
+.description {
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+/* =========================================
+   4. INPUT AREA
+========================================= */
+
+label {
+    display: block;
+    font-weight: 700;
+    color: #172b45;
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 155px;
+    padding: 17px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #172333;
+    background: #ffffff;
+    border: 2px solid #9aaabd;
+    border-radius: 8px;
+    outline: none;
+    resize: vertical;
+}
+
+textarea::placeholder {
+    color: #65758b;
+    opacity: 1;
+}
+
+textarea:focus {
+    border-color: #1d4e89;
+    box-shadow: 0 0 0 3px rgba(29,78,137,.15);
+}
+
+.input-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #46566b;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+/* =========================================
+   5. BUTTONS
+========================================= */
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 17px;
+}
+
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    filter: brightness(.92);
+    transform: translateY(-1px);
+}
+
+.primary-btn {
+    background: #1d4e89;
+    color: white;
+}
+
+.clear-btn {
+    background: #46566b;
+    color: white;
+}
+
+.sample-area {
+    border-top: 2px solid #e5eaf1;
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+.sample-heading {
+    font-size: 17px;
+    font-weight: 750;
+    color: #172b45;
+    margin-bottom: 12px;
+}
+
+.sample-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.sample-buttons button {
+    background: #e6edf7;
+    color: #183b68;
+    border: 1px solid #aebed3;
+    font-size: 14px;
+    padding: 11px 15px;
+}
+
+/* =========================================
+   6. CLASSIFICATION RESULTS
+========================================= */
+
+.result-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.status {
+    display: inline-block;
+    padding: 11px 18px;
+    border-radius: 7px;
+    font-size: 17px;
+    font-weight: 800;
+    border: 2px solid transparent;
+}
+
+.status.normal {
+    background: var(--green-bg);
+    color: #075b2d;
+    border-color: #8bd1a5;
+}
+
+.status.offensive {
+    background: var(--orange-bg);
+    color: #754000;
+    border-color: #e7bc72;
+}
+
+.status.hate {
+    background: var(--red-bg);
+    color: #8f1720;
+    border-color: #e9a2a6;
+}
+
+.status.threat {
+    background: #f7d9dc;
+    color: #790c17;
+    border-color: #df9299;
+}
+
+.status.counter {
+    background: var(--purple-bg);
+    color: #4d2387;
+    border-color: #c4a9ef;
+}
+
+.result-description {
+    font-size: 17px;
+    color: #26384e;
+    margin-top: 18px;
+    line-height: 1.8;
+}
+
+.explanation-box {
+    background: #eaf1fa;
+    border-left: 5px solid #1d4e89;
+    padding: 17px;
+    color: #172f50;
+    border-radius: 5px;
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+/* =========================================
+   7. FEATURE METRICS
+========================================= */
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.metric {
+    background: #edf2f9;
+    border: 1px solid #cbd7e6;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.metric span {
+    display: block;
+    color: #34465e;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.metric strong {
+    display: block;
+    color: #173d70;
+    font-size: 32px;
+    font-weight: 800;
+    margin-top: 7px;
+}
+
+/* =========================================
+   8. TWO-COLUMN ANALYSIS
+========================================= */
+
+.two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.sub-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 20px;
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.sub-card h3 {
+    color: #173d70;
+    font-size: 17px;
+    margin: 0 0 14px;
+}
+
+.small-text {
+    font-size: 14px;
+    color: #46566b;
+}
+
+/* =========================================
+   9. TOKENS AND INDICATORS
+========================================= */
+
+.token {
+    display: inline-block;
+    background: #e1ebfa;
+    color: #173d70;
+    border: 1px solid #b7c9e3;
+    padding: 7px 11px;
+    margin: 4px;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.indicator {
+    display: inline-block;
+    background: #fce4e5;
+    color: #8f1720;
+    border: 1px solid #e9b4b7;
+    padding: 7px 11px;
+    margin: 4px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.neutral-tag {
+    display: inline-block;
+    background: #e8edf4;
+    color: #293b52;
+    border: 1px solid #c4cedb;
+    padding: 7px 11px;
+    margin: 4px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.cleaned-box {
+    background: white;
+    border: 1px solid #cbd5e1;
+    padding: 15px;
+    border-radius: 6px;
+    color: #172333;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.empty {
+    color: #46566b;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* =========================================
+   10. TABLES
+========================================= */
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+}
+
+th {
+    background: #e5edf8;
+    color: #17385f;
+    font-size: 15px;
+    font-weight: 750;
+    padding: 15px;
+    text-align: left;
+    border: 1px solid #cbd5e1;
+}
+
+td {
+    color: #253449;
+    font-size: 15px;
+    padding: 14px;
+    border: 1px solid #d6dee8;
+    line-height: 1.6;
+}
+
+tbody tr:nth-child(even) {
+    background: #f7f9fc;
+}
+
+/* =========================================
+   11. DICTIONARIES
+========================================= */
+
+.dictionary-group {
+    margin-bottom: 23px;
+}
+
+.dictionary-group h3 {
+    font-size: 16px;
+    font-weight: 750;
+    color: #173d70;
+    margin-bottom: 10px;
+}
+
+/* =========================================
+   12. GENERAL UTILITIES
+========================================= */
+
+.hidden {
+    display: none;
+}
+
+.footer {
+    text-align: center;
+    color: #46566b;
+    padding: 22px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =========================================
+   13. RESPONSIVE DESIGN
+========================================= */
+
+@media(max-width: 750px) {
+
+    .app {
+        padding: 12px;
+    }
+
+    .header {
+        padding: 22px;
+    }
+
+    .header h1 {
+        font-size: 24px;
+    }
+
+    .two-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .section-title {
+        font-size: 19px;
+    }
+
+}
+
+@media(max-width: 420px) {
+
+    .metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .input-info {
+        flex-direction: column;
+    }
+
+    button {
+        width: 100%;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <h1>Social Media Hate Speech Detection</h1>
+
+        <p>
+            An interactive Natural Language Processing laboratory
+            for analysing social media posts, detecting potentially
+            harmful language and classifying online content.
+        </p>
+
+        <div class="header-tags">
+            <span>Natural Language Processing</span>
+            <span>Text Preprocessing</span>
+            <span>Feature Extraction</span>
+            <span>Text Classification</span>
+        </div>
+
+    </header>
+
+
+    <!-- INPUT SECTION -->
+
+    <section class="card">
+
+        <h2 class="section-title">
+            01. Social Media Text Input
+        </h2>
+
+        <label for="post">
+            Enter a social media post, comment or message
+        </label>
+
+        <textarea
+            id="post"
+            maxlength="5000"
+            placeholder="Example: We should respect people from different backgrounds and cultures."
+        ></textarea>
+
+        <div class="input-info">
+            <span>Enter text for NLP analysis</span>
+            <span id="characterCounter">0 / 5000 characters</span>
+        </div>
+
+        <div class="actions">
+
+            <button class="primary-btn" onclick="analyzePost()">
+                Analyse Social Media Post
+            </button>
+
+            <button class="clear-btn" onclick="clearAll()">
+                Clear and Reset
+            </button>
+
+        </div>
+
+        <div class="sample-area">
+
+            <div class="sample-heading">
+                Load Sample Social Media Posts
+            </div>
+
+            <div class="sample-buttons">
+
+                <button onclick="loadSample(0)">Normal Post</button>
+
+                <button onclick="loadSample(2)">Offensive Post</button>
+
+                <button onclick="loadSample(4)">Hate Speech</button>
+
+                <button onclick="loadSample(6)">Threat</button>
+
+                <button onclick="loadSample(7)">Counter-Speech</button>
+
+                <button onclick="loadSample(8)">Reporting</button>
+
+                <button onclick="loadSample(10)">Political Debate</button>
+
+                <button onclick="loadSample(13)">Cyberbullying</button>
+
+                <button onclick="loadRandom()">Random Example</button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CLASSIFICATION RESULT -->
+
+    <section class="card hidden" id="resultPanel">
+
+        <div class="result-layout">
+
+            <h2 class="section-title" style="border:0;margin:0;padding:0">
+                02. Classification Results
+            </h2>
+
+            <span id="statusBadge" class="status normal">
+                Normal
+            </span>
+
+        </div>
+
+        <p class="result-description" id="explanation"></p>
+
+        <div class="explanation-box" id="classificationReason"></div>
+
+    </section>
+
+
+    <!-- FEATURE EXTRACTION -->
+
+    <section class="card hidden" id="featurePanel">
+
+        <h2 class="section-title">
+            03. NLP Feature Extraction
+        </h2>
+
+        <div class="metrics">
+
+            <div class="metric">
+                <span>Total Words</span>
+                <strong id="wordCount">0</strong>
+            </div>
+
+            <div class="metric">
+                <span>Unique Words</span>
+                <strong id="uniqueCount">0</strong>
+            </div>
+
+            <div class="metric">
+                <span>Total Characters</span>
+                <strong id="charCount">0</strong>
+            </div>
+
+            <div class="metric">
+                <span>Hashtags</span>
+                <strong id="hashtagCount">0</strong>
+            </div>
+
+            <div class="metric">
+                <span>Mentions</span>
+                <strong id="mentionCount">0</strong>
+            </div>
+
+            <div class="metric">
+                <span>URLs</span>
+                <strong id="urlCount">0</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PREPROCESSING -->
+
+    <section class="card hidden" id="preprocessingPanel">
+
+        <h2 class="section-title">
+            04. Text Preprocessing and Tokenization
+        </h2>
+
+        <div class="two-columns">
+
+            <div class="sub-card">
+
+                <h3>Extracted Tokens</h3>
+
+                <p class="small-text">
+                    Individual words identified during tokenization.
+                </p>
+
+                <div id="tokens"></div>
+
+            </div>
+
+            <div class="sub-card">
+
+                <h3>Cleaned Text</h3>
+
+                <p class="small-text">
+                    Text after lowercasing and removal of selected symbols.
+                </p>
+
+                <div class="cleaned-box" id="cleanedText"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- INDICATORS -->
+
+    <section class="card hidden" id="indicatorsPanel">
+
+        <h2 class="section-title">
+            05. Detected Language Indicators
+        </h2>
+
+        <div class="two-columns">
+
+            <div class="sub-card">
+
+                <h3>Potential Hate Speech Indicators</h3>
+
+                <div id="hateMatches"></div>
+
+            </div>
+
+            <div class="sub-card">
+
+                <h3>Offensive Language Indicators</h3>
+
+                <div id="offensiveMatches"></div>
+
+            </div>
+
+            <div class="sub-card">
+
+                <h3>Threat and Violence Indicators</h3>
+
+                <div id="threatMatches"></div>
+
+            </div>
+
+            <div class="sub-card">
+
+                <h3>Target Group References</h3>
+
+                <div id="groupMatches"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CONTEXT -->
+
+    <section class="card hidden" id="contextPanel">
+
+        <h2 class="section-title">
+            06. Context and Social Media Analysis
+        </h2>
+
+        <div class="two-columns">
+
+            <div class="sub-card">
+
+                <h3>Counter-Speech Indicators</h3>
+
+                <div id="counterMatches"></div>
+
+            </div>
+
+            <div class="sub-card">
+
+                <h3>Reporting and Quotation Indicators</h3>
+
+                <div id="reportMatches"></div>
+
+            </div>
+
+            <div class="sub-card">
+
+                <h3>Negation Indicators</h3>
+
+                <div id="negationMatches"></div>
+
+            </div>
+
+            <div class="sub-card">
+
+                <h3>Social Media Elements</h3>
+
+                <div id="socialFeatures"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PIPELINE -->
+
+    <section class="card hidden" id="processPanel">
+
+        <h2 class="section-title">
+            07. NLP Processing Pipeline
+        </h2>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Processing Stage</th>
+                        <th>Operation</th>
+                        <th>System Output</th>
+                    </tr>
+                </thead>
+
+                <tbody id="processingRows"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- CLASSIFICATION GUIDE -->
+
+    <section class="card">
+
+        <h2 class="section-title">
+            08. Classification Categories
+        </h2>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Illustrative Example</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <strong style="color:#08743b">Normal</strong>
+                        </td>
+                        <td>
+                            Ordinary communication without listed harmful indicators.
+                        </td>
+                        <td>
+                            We should respect everyone's opinions.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong style="color:#995000">Offensive Language</strong>
+                        </td>
+                        <td>
+                            Insulting, abusive or personally attacking expressions.
+                        </td>
+                        <td>
+                            You are an idiot.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong style="color:#b4232c">Potential Hate Speech</strong>
+                        </td>
+                        <td>
+                            Expressions associated with hostility, exclusion or discrimination.
+                        </td>
+                        <td>
+                            People like them are inferior.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong style="color:#790c17">Threat / Violence</strong>
+                        </td>
+                        <td>
+                            Expressions that may communicate threats or violent intentions.
+                        </td>
+                        <td>
+                            I will hurt you.
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <strong style="color:#6335a5">Counter-Speech / Reporting</strong>
+                        </td>
+                        <td>
+                            Content that may condemn, report or discuss harmful language.
+                        </td>
+                        <td>
+                            We must reject hate and discrimination.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- DICTIONARIES -->
+
+    <section class="card">
+
+        <h2 class="section-title">
+            09. NLP Lexicons and Dictionaries
+        </h2>
+
+        <p class="description">
+            The following illustrative dictionaries are used by the
+            rule-based classification engine to identify language patterns.
+        </p>
+
+        <div class="dictionary-group">
+
+            <h3>Offensive Language</h3>
+
+            <div id="offensiveDictionary"></div>
+
+        </div>
+
+        <div class="dictionary-group">
+
+            <h3>Potential Hate Speech</h3>
+
+            <div id="hateDictionary"></div>
+
+        </div>
+
+        <div class="dictionary-group">
+
+            <h3>Threat and Violence</h3>
+
+            <div id="threatDictionary"></div>
+
+        </div>
+
+        <div class="dictionary-group">
+
+            <h3>Counter-Speech and Reporting</h3>
+
+            <div id="contextDictionary"></div>
+
+        </div>
+
+    </section>
+
+
+    <div class="footer">
+        Natural Language Processing Laboratory |
+        Social Media Hate Speech Detection
+    </div>
+
+</div>
+
+
+<script>
+
+// ==============================================
+// 1. NLP DICTIONARIES
+// ==============================================
+
+const offensiveWords = [
+    "idiot",
+    "stupid",
+    "moron",
+    "loser",
+    "fool",
+    "useless",
+    "disgusting",
+    "shut up",
+    "worthless",
+    "pathetic",
+    "foolish"
+];
+
+const hatePhrases = [
+    "inferior race",
+    "racially inferior",
+    "they do not belong",
+    "should be excluded",
+    "should be expelled",
+    "hate all immigrants",
+    "wipe them out",
+    "go back to your country",
+    "people like them are inferior",
+    "they are not welcome"
+];
+
+const threatPhrases = [
+    "i will kill you",
+    "i will hurt you",
+    "i will attack you",
+    "you will pay",
+    "i will destroy you",
+    "i am going to hurt you",
+    "i will beat you"
+];
+
+const groupTerms = [
+    "women",
+    "men",
+    "immigrants",
+    "foreigners",
+    "refugees",
+    "disabled people",
+    "people with disabilities",
+    "religious groups",
+    "ethnic groups",
+    "minorities",
+    "communities"
+];
+
+const counterTerms = [
+    "reject hate",
+    "oppose hate",
+    "stop discrimination",
+    "against discrimination",
+    "condemn hate",
+    "stand against hate",
+    "respect everyone",
+    "promote equality",
+    "hate speech is wrong",
+    "do not discriminate",
+    "should not discriminate"
+];
+
+const reportingTerms = [
+    "reported",
+    "reporting",
+    "condemned",
+    "criticised",
+    "criticized",
+    "condemns",
+    "discussing",
+    "explaining",
+    "researching",
+    "studying",
+    "someone said",
+    "the post said",
+    "the comment said",
+    "quoted",
+    "the article said"
+];
+
+const negationTerms = [
+    "not",
+    "never",
+    "no",
+    "cannot",
+    "can't",
+    "shouldn't",
+    "don't",
+    "doesn't",
+    "reject",
+    "oppose"
+];
+
+
+// ==============================================
+// 2. SAMPLE DATASET
+// ==============================================
+
+const samples = [
+
+    "I enjoyed attending the technology conference today. It was informative.",
+
+    "Thank you everyone for your support and kindness. We can achieve more together.",
+
+    "You are an idiot and a useless person.",
+
+    "That was a stupid and foolish decision.",
+
+    "People like them are inferior and they do not belong here.",
+
+    "They are not welcome in our community and should be excluded.",
+
+    "I will hurt you if you continue threatening me.",
+
+    "We must reject hate and promote equality for everyone.",
+
+    "The newspaper reported that the online comment contained discriminatory language.",
+
+    'Someone said "people like them are inferior", and I strongly disagree.',
+
+    "I disagree with your political opinion, but I respect your right to express it.",
+
+    "People should be free to practise their religion peacefully.",
+
+    "Visit our website today to learn more about our new products. #Business",
+
+    "You are worthless and pathetic. Nobody wants to listen to you.",
+
+    "We should promote equality and respect people from every background.",
+
+    "I will kill you if you come near me.",
+
+    "People with disabilities should be excluded from public activities.",
+
+    "Researchers are studying how hate speech affects online communities."
+
+];
+
+
+// ==============================================
+// 3. HELPER FUNCTIONS
+// ==============================================
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, char => {
+
+        const map = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return map[char];
+
+    });
+
+}
+
+
+function findMatches(text, dictionary) {
+
+    return dictionary.filter(term => {
+
+        const escaped = term.replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&"
+        );
+
+        const regex = new RegExp(
+            "(^|[^a-z0-9])" + escaped + "($|[^a-z0-9])",
+            "i"
+        );
+
+        return regex.test(text);
+
+    });
+
+}
+
+
+function uniqueWords(words) {
+
+    return [...new Set(words)];
+
+}
+
+
+function showTags(matches, className = "indicator") {
+
+    if (!matches.length) {
+
+        return '<span class="empty">No indicators detected</span>';
+
+    }
+
+    return matches.map(item =>
+
+        `<span class="${className}">${escapeHTML(item)}</span>`
+
+    ).join("");
+
+}
+
+
+// ==============================================
+// 4. TEXT PREPROCESSING
+// ==============================================
+
+function preprocessText(text) {
+
+    const lowercase = text.toLowerCase();
+
+    const hashtags = text.match(/#[a-z0-9_]+/gi) || [];
+
+    const mentions = text.match(/@[a-z0-9_]+/gi) || [];
+
+    const urls = text.match(
+        /https?:\/\/\S+|www\.\S+/gi
+    ) || [];
+
+    let cleaned = lowercase
+
+        .replace(/https?:\/\/\S+|www\.\S+/gi, " ")
+
+        .replace(/[@#][a-z0-9_]+/gi, " ")
+
+        .replace(/[^a-z0-9\s']/g, " ")
+
+        .replace(/\s+/g, " ")
+
+        .trim();
+
+    const tokens = cleaned
+        ? cleaned.split(" ").filter(Boolean)
+        : [];
+
+    return {
+        lowercase,
+        cleaned,
+        tokens,
+        hashtags,
+        mentions,
+        urls
+    };
+
+}
+
+
+// ==============================================
+// 5. CONTEXT ANALYSIS
+// ==============================================
+
+function analyseContext(text) {
+
+    return {
+
+        counter: findMatches(text, counterTerms),
+
+        reporting: findMatches(text, reportingTerms),
+
+        negation: findMatches(text, negationTerms)
+
+    };
+
+}
+
+
+// ==============================================
+// 6. CLASSIFICATION ENGINE
+// ==============================================
+
+function classifyPost(originalText) {
+
+    const data = preprocessText(originalText);
+
+    const text = data.cleaned;
+
+    const offensive = findMatches(text, offensiveWords);
+
+    const hate = findMatches(text, hatePhrases);
+
+    const threats = findMatches(text, threatPhrases);
+
+    const groups = findMatches(text, groupTerms);
+
+    const context = analyseContext(text);
+
+    let classification = "Normal";
+
+    let explanation = "";
+
+    let reason = "";
+
+    const hasCounter = context.counter.length > 0;
+
+    const hasReporting = context.reporting.length > 0;
+
+
+    if (
+        hasCounter &&
+        (hate.length > 0 || offensive.length > 0)
+    ) {
+
+        classification = "Counter-Speech / Reporting";
+
+        explanation =
+            "The post contains potentially harmful expressions " +
+            "together with indicators of rejection or criticism.";
+
+        reason =
+            "Counter-speech indicators were detected.";
+
+    }
+
+    else if (threats.length > 0) {
+
+        classification = "Threat / Violence";
+
+        explanation =
+            "Potential threatening or violent expressions were detected.";
+
+        reason =
+            "Threat-related phrases matched the detection dictionary.";
+
+    }
+
+    else if (hate.length > 0) {
+
+        classification = "Potential Hate Speech";
+
+        explanation =
+            "Expressions associated with discrimination, exclusion " +
+            "or hostility were detected.";
+
+        reason =
+            "Potential hate-related phrases matched the dictionary.";
+
+    }
+
+    else if (offensive.length > 0) {
+
+        classification = "Offensive Language";
+
+        explanation =
+            "Insulting or abusive expressions were detected.";
+
+        reason =
+            "Offensive expressions matched the detection dictionary.";
+
+    }
+
+    else if (hasReporting) {
+
+        classification = "Counter-Speech / Reporting";
+
+        explanation =
+            "Reporting, discussion or quotation indicators were detected.";
+
+        reason =
+            "The system identified possible reporting or educational context.";
+
+    }
+
+    else {
+
+        classification = "Normal";
+
+        explanation =
+            "No listed harmful language indicators were detected.";
+
+        reason =
+            "The post did not match the current detection dictionaries.";
+
+    }
+
+
+    return {
+        data,
+        classification,
+        explanation,
+        reason,
+        offensive,
+        hate,
+        threats,
+        groups,
+        context
+    };
+
+}
+
+
+// ==============================================
+// 7. MAIN ANALYSIS
+// ==============================================
+
+function analyzePost() {
+
+    const originalText = document
+        .getElementById("post")
+        .value
+        .trim();
+
+    if (!originalText) {
+
+        alert("Please enter a social media post.");
+
+        return;
+
+    }
+
+    const result = classifyPost(originalText);
+
+    const sections = [
+        "resultPanel",
+        "featurePanel",
+        "preprocessingPanel",
+        "indicatorsPanel",
+        "contextPanel",
+        "processPanel"
+    ];
+
+    sections.forEach(id => {
+
+        document.getElementById(id).classList.remove("hidden");
+
+    });
+
+    displayResult(result);
+
+    displayFeatures(originalText, result);
+
+    displayPreprocessing(result);
+
+    displayIndicators(result);
+
+    displayContext(result);
+
+    displayPipeline(result);
+
+}
+
+
+// ==============================================
+// 8. CLASSIFICATION RESULT
+// ==============================================
+
+function displayResult(result) {
+
+    const badge = document.getElementById("statusBadge");
+
+    const classMap = {
+
+        "Normal": "normal",
+
+        "Offensive Language": "offensive",
+
+        "Potential Hate Speech": "hate",
+
+        "Threat / Violence": "threat",
+
+        "Counter-Speech / Reporting": "counter"
+
+    };
+
+    badge.className = "status " + classMap[result.classification];
+
+    badge.textContent = result.classification;
+
+    document.getElementById("explanation").textContent =
+        result.explanation;
+
+    document.getElementById("classificationReason").innerHTML =
+
+        "<strong>Why was this classification assigned?</strong><br>" +
+
+        escapeHTML(result.reason);
+
+}
+
+
+// ==============================================
+// 9. FEATURE EXTRACTION
+// ==============================================
+
+function displayFeatures(originalText, result) {
+
+    const tokens = result.data.tokens;
+
+    const unique = uniqueWords(tokens);
+
+    document.getElementById("wordCount").textContent =
+        tokens.length;
+
+    document.getElementById("uniqueCount").textContent =
+        unique.length;
+
+    document.getElementById("charCount").textContent =
+        originalText.length;
+
+    document.getElementById("hashtagCount").textContent =
+        result.data.hashtags.length;
+
+    document.getElementById("mentionCount").textContent =
+        result.data.mentions.length;
+
+    document.getElementById("urlCount").textContent =
+        result.data.urls.length;
+
+}
+
+
+// ==============================================
+// 10. PREPROCESSING DISPLAY
+// ==============================================
+
+function displayPreprocessing(result) {
+
+    const tokens = result.data.tokens;
+
+    document.getElementById("tokens").innerHTML =
+
+        tokens.length
+
+        ? tokens.map(word =>
+            `<span class="token">${escapeHTML(word)}</span>`
+          ).join("")
+
+        : '<span class="empty">No tokens extracted</span>';
+
+
+    document.getElementById("cleanedText").textContent =
+
+        result.data.cleaned || "(No text remaining)";
+
+}
+
+
+// ==============================================
+// 11. DETECTED INDICATORS
+// ==============================================
+
+function displayIndicators(result) {
+
+    document.getElementById("hateMatches").innerHTML =
+        showTags(result.hate);
+
+    document.getElementById("offensiveMatches").innerHTML =
+        showTags(result.offensive);
+
+    document.getElementById("threatMatches").innerHTML =
+        showTags(result.threats);
+
+    document.getElementById("groupMatches").innerHTML =
+        showTags(result.groups, "neutral-tag");
+
+}
+
+
+// ==============================================
+// 12. CONTEXT ANALYSIS
+// ==============================================
+
+function displayContext(result) {
+
+    document.getElementById("counterMatches").innerHTML =
+        showTags(result.context.counter, "neutral-tag");
+
+    document.getElementById("reportMatches").innerHTML =
+        showTags(result.context.reporting, "neutral-tag");
+
+    document.getElementById("negationMatches").innerHTML =
+        showTags(result.context.negation, "neutral-tag");
+
+
+    let socialFeatures = [];
+
+    result.data.hashtags.forEach(item =>
+        socialFeatures.push(item)
+    );
+
+    result.data.mentions.forEach(item =>
+        socialFeatures.push(item)
+    );
+
+    result.data.urls.forEach(item =>
+        socialFeatures.push(item)
+    );
+
+    document.getElementById("socialFeatures").innerHTML =
+        showTags(socialFeatures, "neutral-tag");
+
+}
+
+
+// ==============================================
+// 13. PROCESSING PIPELINE
+// ==============================================
+
+function displayPipeline(result) {
+
+    const d = result.data;
+
+    const rows = [
+
+        [
+            "Lowercasing",
+            "Convert all characters to lowercase.",
+            d.lowercase
+        ],
+
+        [
+            "URL Removal",
+            "Identify and remove website links.",
+            d.urls.length + " URL(s) detected"
+        ],
+
+        [
+            "Text Cleaning",
+            "Remove punctuation and selected social media symbols.",
+            d.cleaned
+        ],
+
+        [
+            "Tokenization",
+            "Split text into individual words.",
+            d.tokens.length + " tokens extracted"
+        ],
+
+        [
+            "Feature Extraction",
+            "Calculate word and social media features.",
+            uniqueWords(d.tokens).length + " unique words"
+        ],
+
+        [
+            "Lexical Analysis",
+            "Match text against predefined dictionaries.",
+            result.hate.length + " hate, " +
+            result.offensive.length + " offensive, " +
+            result.threats.length + " threat indicators"
+        ],
+
+        [
+            "Context Analysis",
+            "Identify counter-speech, reporting and negation indicators.",
+            result.context.counter.length + " counter-speech, " +
+            result.context.reporting.length + " reporting, " +
+            result.context.negation.length + " negation indicators"
+        ],
+
+        [
+            "Text Classification",
+            "Apply decision rules and assign a category.",
+            result.classification
+        ]
+
+    ];
+
+    document.getElementById("processingRows").innerHTML =
+
+        rows.map(row => `
+
+            <tr>
+
+                <td><strong>${escapeHTML(row[0])}</strong></td>
+
+                <td>${escapeHTML(row[1])}</td>
+
+                <td>${escapeHTML(row[2])}</td>
+
+            </tr>
+
+        `).join("");
+
+}
+
+
+// ==============================================
+// 14. SAMPLE POSTS
+// ==============================================
+
+function loadSample(index) {
+
+    document.getElementById("post").value = samples[index];
+
+    updateCounter();
+
+    analyzePost();
+
+}
+
+
+function loadRandom() {
+
+    const index = Math.floor(
+        Math.random() * samples.length
+    );
+
+    loadSample(index);
+
+}
+
+
+// ==============================================
+// 15. CLEAR AND RESET
+// ==============================================
+
+function clearAll() {
+
+    document.getElementById("post").value = "";
+
+    updateCounter();
+
+    const sections = [
+        "resultPanel",
+        "featurePanel",
+        "preprocessingPanel",
+        "indicatorsPanel",
+        "contextPanel",
+        "processPanel"
+    ];
+
+    sections.forEach(id => {
+
+        document.getElementById(id).classList.add("hidden");
+
+    });
+
+}
+
+
+// ==============================================
+// 16. CHARACTER COUNTER
+// ==============================================
+
+function updateCounter() {
+
+    const text = document.getElementById("post").value;
+
+    document.getElementById("characterCounter").textContent =
+
+        text.length + " / 5000 characters";
+
+}
+
+document.getElementById("post").addEventListener(
+    "input",
+    updateCounter
+);
+
+
+// ==============================================
+// 17. DISPLAY DICTIONARIES
+// ==============================================
+
+function displayDictionary(id, dictionary) {
+
+    document.getElementById(id).innerHTML =
+
+        dictionary.map(item =>
+
+            `<span class="neutral-tag">${escapeHTML(item)}</span>`
+
+        ).join("");
+
+}
+
+displayDictionary("offensiveDictionary", offensiveWords);
+
+displayDictionary("hateDictionary", hatePhrases);
+
+displayDictionary("threatDictionary", threatPhrases);
+
+displayDictionary(
+    "contextDictionary",
+    [...counterTerms, ...reportingTerms]
+);
+
+</script>
+
+</body>
+</html>
