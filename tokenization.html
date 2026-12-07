@@ -1,0 +1,896 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NLP Text Preprocessing Laboratory</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 22px;
+    background: #eef2f7;
+    font-family: Arial, sans-serif;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0,0,0,.06);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.header h2 {
+    color: #172554;
+    margin: 0;
+    font-size: 27px;
+}
+
+.header p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 145px;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 15px 0 20px;
+}
+
+button, select {
+    padding: 11px 15px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+button {
+    border: none;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.secondary {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+select {
+    border: 1px solid #cbd5e1;
+    background: white;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.stat {
+    background: #f8fafc;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+.stat span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.stat strong {
+    font-size: 23px;
+    color: #1e3a8a;
+}
+
+.section {
+    margin: 20px 0;
+}
+
+.section h3 {
+    color: #1e3a8a;
+    font-size: 17px;
+}
+
+.output {
+    background: #f8fafc;
+    border: 1px solid #dbe3ee;
+    border-radius: 9px;
+    padding: 15px;
+    min-height: 70px;
+    line-height: 2;
+    overflow-wrap: anywhere;
+}
+
+.token {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 3px 9px;
+    margin: 3px;
+    border-radius: 5px;
+    font-family: Consolas, monospace;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #f1f5f9;
+}
+
+.note {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media(max-width:750px) {
+    body { padding: 8px; }
+    .container { padding: 14px; }
+    .stats { grid-template-columns: repeat(2,1fr); }
+    .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>NLP Text Preprocessing Laboratory</h2>
+        <p>Interactive demonstration of Natural Language Processing techniques</p>
+    </div>
+
+    <h3>1. Enter Text</h3>
+
+    <textarea id="sourceText">Natural Language Processing helps computers understand human language.
+
+Students are studying language processing, tokenization, stemming and lemmatization.
+
+The researchers were analysing texts and studying how words change their forms.
+
+The children are running, the mice were eating, and the better models learned quickly!
+
+NLP systems process large amounts of text. Processing text carefully improves language models.</textarea>
+
+    <div class="controls">
+
+        <button onclick="runAll()">Run All</button>
+
+        <button class="secondary" onclick="processText('sentence')">
+            Sentence Segmentation
+        </button>
+
+        <button class="secondary" onclick="processText('token')">
+            Tokenization
+        </button>
+
+        <button class="secondary" onclick="processText('lower')">
+            Lowercase
+        </button>
+
+        <button class="secondary" onclick="processText('punctuation')">
+            Remove Punctuation
+        </button>
+
+        <button class="secondary" onclick="processText('stop')">
+            Stop Words
+        </button>
+
+        <button class="secondary" onclick="processText('stem')">
+            Stemming
+        </button>
+
+        <button class="secondary" onclick="processText('lemma')">
+            Lemmatization
+        </button>
+
+        <button class="secondary" onclick="showNgrams()">
+            N-Grams
+        </button>
+
+        <button class="secondary" onclick="resetLab()">
+            Reset
+        </button>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <span>Sentences</span>
+            <strong id="sentences">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>Total Tokens</span>
+            <strong id="tokens">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>Unique Words</span>
+            <strong id="unique">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>Stop Words Removed</span>
+            <strong id="removed">0</strong>
+        </div>
+
+    </div>
+
+    <div class="section">
+        <h3>2. Processing Output</h3>
+        <div class="output" id="output">
+            Select an NLP operation to begin.
+        </div>
+    </div>
+
+    <div class="grid">
+
+        <div class="section">
+            <h3>3. Before and After Comparison</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Original</th>
+                        <th>Processed</th>
+                    </tr>
+                </thead>
+                <tbody id="comparison">
+                    <tr><td colspan="2">Results will appear here.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h3>4. Word Frequency</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Word</th>
+                        <th>Frequency</th>
+                    </tr>
+                </thead>
+                <tbody id="frequency">
+                    <tr><td colspan="2">Results will appear here.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="section">
+        <h3>5. N-Gram Analysis</h3>
+
+        <select id="ngramSize" onchange="showNgrams()">
+            <option value="1">Unigram</option>
+            <option value="2" selected>Bigram</option>
+            <option value="3">Trigram</option>
+        </select>
+
+        <div class="output" id="ngramOutput">
+            Select an N-gram size.
+        </div>
+    </div>
+
+    <div class="note">
+        <b>Teaching note:</b> Stemming removes word endings using rules,
+        while lemmatization attempts to return a valid dictionary form.
+        This demonstration uses simplified JavaScript algorithms.
+        For advanced linguistic processing, use NLTK or spaCy.
+    </div>
+
+</div>
+
+<script>
+
+// =====================================
+// 1. STOP WORDS
+// =====================================
+
+const stopWords = new Set(`
+a an the and or but if while is am are was were
+be been being have has had do does did of at by
+for with about into through before after to from
+in out on over under then here there when where
+why how all any both each few more most other
+some such no nor not only so than too very
+can will just should i me my we our you your
+he she it they them this that these those
+`.split(/\s+/));
+
+// =====================================
+// 2. IRREGULAR WORD DICTIONARY
+// =====================================
+
+const irregularWords = {
+    am: "be",
+    is: "be",
+    are: "be",
+    was: "be",
+    were: "be",
+    been: "be",
+    being: "be",
+    has: "have",
+    had: "have",
+    children: "child",
+    mice: "mouse",
+    men: "man",
+    women: "woman",
+    feet: "foot",
+    teeth: "tooth",
+    better: "good",
+    best: "good",
+    ran: "run",
+    running: "run",
+    went: "go",
+    gone: "go",
+    studying: "study",
+    studies: "study"
+};
+
+// =====================================
+// 3. SENTENCE SEGMENTATION
+// =====================================
+
+function sentenceSegmentation(text) {
+
+    return text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+        ?.map(s => s.trim())
+        .filter(Boolean) || [];
+
+}
+
+// =====================================
+// 4. TOKENIZATION
+// =====================================
+
+function tokenize(text) {
+
+    return text.match(/[A-Za-z]+(?:['’][A-Za-z]+)?|\d+/g) || [];
+
+}
+
+// =====================================
+// 5. LOWERCASE CONVERSION
+// =====================================
+
+function lowercase(tokens) {
+
+    return tokens.map(word => word.toLowerCase());
+
+}
+
+// =====================================
+// 6. REMOVE PUNCTUATION
+// =====================================
+
+function removePunctuation(tokens) {
+
+    return tokens.map(word =>
+        word.replace(/[^A-Za-z0-9']/g, "")
+    ).filter(Boolean);
+
+}
+
+// =====================================
+// 7. STOP WORD REMOVAL
+// =====================================
+
+function removeStopWords(tokens) {
+
+    return tokens.filter(word =>
+        !stopWords.has(word.toLowerCase())
+    );
+
+}
+
+// =====================================
+// 8. STEMMING
+// Simplified suffix stripping
+// =====================================
+
+function stemWord(word) {
+
+    let w = word.toLowerCase();
+
+    if(w.length <= 3) return w;
+
+    if(w.endsWith("ies") && w.length > 4) {
+        return w.slice(0, -3) + "i";
+    }
+
+    if(w.endsWith("sses")) {
+        return w.slice(0, -2);
+    }
+
+    if(w.endsWith("ing") && w.length > 5) {
+
+        w = w.slice(0, -3);
+
+        if(w.length > 2 &&
+           w[w.length-1] === w[w.length-2]) {
+            w = w.slice(0,-1);
+        }
+
+        return w;
+    }
+
+    if(w.endsWith("ed") && w.length > 4) {
+
+        w = w.slice(0,-2);
+
+        if(w.length > 2 &&
+           w[w.length-1] === w[w.length-2]) {
+            w = w.slice(0,-1);
+        }
+
+        return w;
+    }
+
+    if(w.endsWith("ly") && w.length > 4) {
+        return w.slice(0,-2);
+    }
+
+    if(w.endsWith("s") &&
+       !w.endsWith("ss") &&
+       w.length > 3) {
+        return w.slice(0,-1);
+    }
+
+    return w;
+}
+
+// =====================================
+// 9. LEMMATIZATION
+// Simplified educational version
+// =====================================
+
+function lemmatizeWord(word) {
+
+    const w = word.toLowerCase();
+
+    if(irregularWords[w]) {
+        return irregularWords[w];
+    }
+
+    if(w.length > 5 && w.endsWith("ies")) {
+        return w.slice(0,-3) + "y";
+    }
+
+    if(w.length > 5 && w.endsWith("ing")) {
+
+        let base = w.slice(0,-3);
+
+        if(base.length > 2 &&
+           base.at(-1) === base.at(-2)) {
+            base = base.slice(0,-1);
+        }
+
+        return base;
+    }
+
+    if(w.length > 4 && w.endsWith("ied")) {
+        return w.slice(0,-3) + "y";
+    }
+
+    if(w.length > 4 && w.endsWith("ed")) {
+
+        let base = w.slice(0,-2);
+
+        if(base.length > 2 &&
+           base.at(-1) === base.at(-2)) {
+            base = base.slice(0,-1);
+        }
+
+        return base;
+    }
+
+    if(w.length > 4 && w.endsWith("es")) {
+        return w.slice(0,-2);
+    }
+
+    if(w.length > 3 &&
+       w.endsWith("s") &&
+       !w.endsWith("ss")) {
+        return w.slice(0,-1);
+    }
+
+    return w;
+}
+
+// =====================================
+// 10. WORD FREQUENCY
+// =====================================
+
+function getFrequency(tokens) {
+
+    const frequency = {};
+
+    tokens.forEach(word => {
+
+        frequency[word] =
+            (frequency[word] || 0) + 1;
+
+    });
+
+    return Object.entries(frequency)
+        .sort((a,b) => b[1] - a[1]);
+
+}
+
+// =====================================
+// 11. DISPLAY TOKENS
+// =====================================
+
+function displayTokens(tokens) {
+
+    return tokens.map(word =>
+        `<span class="token">${escapeHTML(word)}</span>`
+    ).join("");
+
+}
+
+function escapeHTML(text) {
+
+    return String(text).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
+
+}
+
+// =====================================
+// 12. UPDATE STATISTICS
+// =====================================
+
+function updateStats(original, processed) {
+
+    document.getElementById("sentences").textContent =
+        sentenceSegmentation(original).length;
+
+    document.getElementById("tokens").textContent =
+        processed.length;
+
+    document.getElementById("unique").textContent =
+        new Set(processed).size;
+
+    const before = tokenize(original.toLowerCase())
+        .map(w => w.toLowerCase());
+
+    const after = new Set(processed);
+
+    const removed = before.length -
+        removeStopWords(before).length;
+
+    document.getElementById("removed").textContent =
+        removed;
+
+}
+
+// =====================================
+// 13. DISPLAY FREQUENCY TABLE
+// =====================================
+
+function displayFrequency(tokens) {
+
+    const data = getFrequency(tokens);
+
+    document.getElementById("frequency").innerHTML =
+        data.slice(0,15).map(item => `
+            <tr>
+                <td>${escapeHTML(item[0])}</td>
+                <td>${item[1]}</td>
+            </tr>
+        `).join("") ||
+        '<tr><td colspan="2">No words found.</td></tr>';
+
+}
+
+// =====================================
+// 14. COMPARISON TABLE
+// =====================================
+
+function comparisonTable(before, after) {
+
+    document.getElementById("comparison").innerHTML =
+        before.slice(0,20).map((word,index) => `
+            <tr>
+                <td>${escapeHTML(word)}</td>
+                <td>${escapeHTML(after[index] || "-")}</td>
+            </tr>
+        `).join("");
+
+}
+
+// =====================================
+// 15. MAIN PROCESSING FUNCTION
+// =====================================
+
+function processText(operation) {
+
+    const text =
+        document.getElementById("sourceText").value;
+
+    const original = tokenize(text);
+
+    let result = original.slice();
+
+    let description = "";
+
+    switch(operation) {
+
+        case "sentence":
+
+            const sentences = sentenceSegmentation(text);
+
+            result = sentences;
+
+            description =
+                "Sentence segmentation identifies individual sentences.";
+
+            document.getElementById("output").innerHTML =
+                sentences.map((s,i) =>
+                    `<p><b>${i+1}.</b> ${escapeHTML(s)}</p>`
+                ).join("");
+
+            updateStats(text, original);
+            displayFrequency(original);
+
+            return;
+
+        case "token":
+
+            description =
+                "Tokenization splits text into individual tokens.";
+
+            break;
+
+        case "lower":
+
+            result = lowercase(original);
+
+            description =
+                "Lowercase conversion standardizes all words.";
+
+            break;
+
+        case "punctuation":
+
+            result = removePunctuation(original);
+
+            description =
+                "Punctuation marks are removed.";
+
+            break;
+
+        case "stop":
+
+            result = removeStopWords(
+                lowercase(removePunctuation(original))
+            );
+
+            description =
+                "Common stop words are removed.";
+
+            break;
+
+        case "stem":
+
+            result = original.map(word =>
+                stemWord(word)
+            );
+
+            description =
+                "Stemming removes word suffixes using simple rules.";
+
+            break;
+
+        case "lemma":
+
+            result = original.map(word =>
+                lemmatizeWord(word)
+            );
+
+            description =
+                "Lemmatization maps words to approximate dictionary base forms.";
+
+            break;
+
+    }
+
+    document.getElementById("output").innerHTML =
+        displayTokens(result);
+
+    document.getElementById("comparison").innerHTML =
+        original.slice(0,20).map((word,index) => `
+            <tr>
+                <td>${escapeHTML(word)}</td>
+                <td>${escapeHTML(result[index] || "-")}</td>
+            </tr>
+        `).join("");
+
+    updateStats(text,result);
+
+    displayFrequency(result);
+
+}
+
+// =====================================
+// 16. RUN COMPLETE PIPELINE
+// =====================================
+
+function runAll() {
+
+    const text =
+        document.getElementById("sourceText").value;
+
+    let tokens = tokenize(text);
+
+    const original = tokens.slice();
+
+    let lower = lowercase(tokens);
+
+    let clean = removePunctuation(lower);
+
+    let filtered = removeStopWords(clean);
+
+    document.getElementById("output").innerHTML = `
+        <b>1. Original tokens</b><br>
+        ${displayTokens(original)}
+
+        <hr>
+
+        <b>2. Lowercase tokens</b><br>
+        ${displayTokens(lower)}
+
+        <hr>
+
+        <b>3. Punctuation removed</b><br>
+        ${displayTokens(clean)}
+
+        <hr>
+
+        <b>4. Stop words removed</b><br>
+        ${displayTokens(filtered)}
+    `;
+
+    updateStats(text,filtered);
+
+    displayFrequency(filtered);
+
+    comparisonTable(original,filtered);
+
+}
+
+// =====================================
+// 17. N-GRAM EXTRACTION
+// =====================================
+
+function showNgrams() {
+
+    const text =
+        document.getElementById("sourceText").value;
+
+    const n = Number(
+        document.getElementById("ngramSize").value
+    );
+
+    const tokens = removeStopWords(
+        lowercase(removePunctuation(tokenize(text)))
+    );
+
+    const ngrams = [];
+
+    for(let i = 0; i <= tokens.length - n; i++) {
+
+        ngrams.push(
+            tokens.slice(i,i+n).join(" ")
+        );
+
+    }
+
+    const frequency = getFrequency(ngrams);
+
+    document.getElementById("ngramOutput").innerHTML =
+        frequency.slice(0,20).map(([word,count]) =>
+            `<span class="token">
+                ${escapeHTML(word)} (${count})
+            </span>`
+        ).join("");
+
+}
+
+// =====================================
+// 18. RESET
+// =====================================
+
+function resetLab() {
+
+    document.getElementById("output").innerHTML =
+        "Select an NLP operation to begin.";
+
+    document.getElementById("comparison").innerHTML =
+        '<tr><td colspan="2">Results will appear here.</td></tr>';
+
+    document.getElementById("frequency").innerHTML =
+        '<tr><td colspan="2">Results will appear here.</td></tr>';
+
+    document.getElementById("ngramOutput").innerHTML =
+        "Select an N-gram size.";
+
+    ["sentences","tokens","unique","removed"].forEach(id => {
+        document.getElementById(id).textContent = "0";
+    });
+
+}
+
+// =====================================
+// 19. INITIALIZATION
+// =====================================
+
+runAll();
+
+</script>
+
+</body>
+</html>
