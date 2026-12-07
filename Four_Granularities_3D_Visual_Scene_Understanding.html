@@ -1,0 +1,1303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced 3D Computer Vision – Object Detection Lab</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+:root{
+  --bg:#07111f;--panel:#101e30;--panel2:#192c43;
+  --border:#304760;--text:#f3f7fc;--muted:#b1c2d6;
+  --blue:#42a5ff;--green:#37d6a0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif;font-size:14px}
+button{cursor:pointer;font:inherit}
+header{
+height:70px;padding:0 20px;background:#0c192a;
+border-bottom:1px solid var(--border);
+display:flex;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{background:linear-gradient(135deg,#1685df,#24b99a);
+width:42px;height:42px;border-radius:11px;
+display:grid;place-items:center;font-size:23px}
+.brand h1{font-size:17px;margin:0}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.live{color:#65e5b5;background:#103b30;padding:9px 13px;
+border-radius:20px;font-size:11px}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr)}
+.sidebar{background:#0c192a;padding:17px 12px;
+border-right:1px solid var(--border)}
+.section-label{font-size:10px;color:#9db2ca;
+letter-spacing:1.3px;font-weight:bold;margin:13px 8px}
+.mode{width:100%;display:flex;gap:10px;align-items:center;
+padding:12px 9px;margin-bottom:6px;background:transparent;
+color:white;border:1px solid transparent;border-radius:8px;
+text-align:left}
+.mode:hover{background:#1a3048}
+.mode.active{background:#173d60;border-color:#3289ce}
+.mode-number{background:#2a435c;padding:8px;border-radius:7px}
+.mode strong{font-size:12px;display:block}
+.mode small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.side-info{background:#172a40;border:1px solid var(--border);
+padding:12px;border-radius:8px;font-size:11px;
+color:#c6d5e6;line-height:1.7;margin-top:20px}
+main{padding:17px;min-width:0}
+.topbar{display:flex;justify-content:space-between;
+align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.topbar h2{font-size:22px;margin:0}
+.topbar p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:7px}
+.btn{background:#1b3049;border:1px solid var(--border);
+color:white;padding:9px 11px;border-radius:7px;font-size:11px}
+.btn:hover{background:#294b6d}
+.btn.primary{background:#126db4;border-color:#348ed0}
+.btn.active{border-color:#38d6a2;color:#62edbc}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:13px}
+.scene-panel,.dashboard{background:var(--panel);
+border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.scene-head{padding:12px 14px;border-bottom:1px solid var(--border);
+display:flex;justify-content:space-between;gap:10px}
+.scene-head strong{font-size:12px}
+.scene-head span{font-size:10px;color:var(--muted)}
+#scene{width:100%;height:650px;position:relative;background:#a5cce7}
+#scene canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;top:12px;left:12px;
+background:rgba(5,16,30,.93);border:1px solid #496782;
+padding:11px 13px;border-radius:8px;pointer-events:none}
+.overlay strong{display:block;color:#6fc6ff;font-size:11px;margin-bottom:5px}
+.overlay span{font-size:10px}
+.hints{position:absolute;bottom:12px;left:12px;right:12px;
+display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hint{background:rgba(5,16,30,.9);padding:8px 10px;
+border-radius:6px;font-size:10px}
+.dashboard{padding:13px}
+.dashboard h3{font-size:13px;margin:3px 0 11px}
+.metric{background:#192c42;padding:10px;border-radius:7px;margin-bottom:8px}
+.metric small{font-size:10px;color:var(--muted)}
+.metric strong{display:block;font-size:21px;margin-top:5px}
+.metric p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.description{background:#14283e;padding:11px;border-radius:7px;
+font-size:11px;line-height:1.7;color:#d7e5f3;margin-top:10px}
+.inventory{margin-top:15px}
+.inventory-list{max-height:235px;overflow:auto}
+.object-row{width:100%;display:flex;justify-content:space-between;
+gap:6px;padding:9px 5px;background:transparent;color:white;
+border:0;border-bottom:1px solid #2a4057;text-align:left;font-size:10px}
+.object-row:hover{background:#24415d}
+.object-row small{color:#a8c0d8;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.legend-item{font-size:10px;display:flex;align-items:center;gap:5px}
+.swatch{height:10px;width:10px;border-radius:3px}
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);
+gap:10px;margin-top:13px}
+.info-card{background:var(--panel);border:1px solid var(--border);
+padding:12px;border-radius:8px}
+.info-card strong{font-size:12px}
+.info-card p{font-size:10px;line-height:1.6;color:var(--muted)}
+footer{font-size:10px;color:#8fa4bc;margin:16px 0}
+@media(max-width:1150px){
+.workspace{grid-template-columns:1fr}
+.dashboard{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.dashboard h3,.inventory,.legend-wrap,.description{grid-column:1/-1}
+}
+@media(max-width:750px){
+.layout{grid-template-columns:1fr}
+.sidebar{border-right:0;border-bottom:1px solid var(--border)}
+.mode{display:inline-flex;width:auto}
+.mode small{display:none}
+#scene{height:500px}
+.info-grid{grid-template-columns:repeat(2,1fr)}
+main{padding:10px}
+}
+@media(max-width:480px){
+#scene{height:430px}
+.dashboard{display:block}
+.info-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="brand">
+  <div class="logo">◈</div>
+  <div>
+   <h1>Advanced 3D Computer Vision Laboratory</h1>
+   <p>Urban object detection, tracking and scene understanding</p>
+  </div>
+ </div>
+ <div class="live">● LIVE SIMULATION</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+ <div class="section-label">VISION TASKS</div>
+
+ <button class="mode" data-mode="classification">
+  <span class="mode-number">01</span>
+  <span><strong>Image Classification</strong><small>Classify entire scene</small></span>
+ </button>
+ <button class="mode active" data-mode="detection">
+  <span class="mode-number">02</span>
+  <span><strong>Object Detection</strong><small>Bounding boxes and labels</small></span>
+ </button>
+ <button class="mode" data-mode="semantic">
+  <span class="mode-number">03</span>
+  <span><strong>Semantic Segmentation</strong><small>Class-based visual masks</small></span>
+ </button>
+ <button class="mode" data-mode="instance">
+  <span class="mode-number">04</span>
+  <span><strong>Instance Segmentation</strong><small>Individual object identities</small></span>
+ </button>
+
+ <div class="side-info">
+  <strong style="color:white">Simulation instructions</strong><br>
+  Select a vision task. Watch the traffic and pedestrians move. In detection mode, observe how bounding boxes follow each object and how confidence scores and tracking IDs are displayed.
+  <br><br>
+  Drag to rotate the camera. Scroll to zoom. Select objects to inspect them.
+ </div>
+</aside>
+
+<main>
+ <div class="topbar">
+  <div>
+   <h2 id="modeTitle">Advanced Object Detection</h2>
+   <p id="modeSubtitle">Real-time object localisation and tracking in a busy street.</p>
+  </div>
+  <div class="controls">
+   <button class="btn" id="reset">Reset Camera</button>
+   <button class="btn" id="top">Top View</button>
+   <button class="btn" id="street">Street View</button>
+   <button class="btn active" id="pause">Pause</button>
+   <button class="btn" id="rotate">Auto Rotate: Off</button>
+   <button class="btn primary" id="boxes">Boxes: On</button>
+  </div>
+ </div>
+
+ <div class="workspace">
+  <section class="scene-panel">
+   <div class="scene-head">
+    <strong>BUSY URBAN STREET — 3D DETECTION ENVIRONMENT</strong>
+    <span>Live object tracking</span>
+   </div>
+   <div id="scene">
+    <div class="overlay">
+     <strong id="overlayTitle">OBJECT DETECTION ACTIVE</strong>
+     <span id="overlayText">Scanning urban environment...</span>
+     <div style="margin-top:7px;font-size:10px;color:#70e7b7" id="scanInfo">TRACKING ACTIVE</div>
+    </div>
+    <div class="hints">
+     <div class="hint">Drag: Rotate · Scroll: Zoom · Click: Inspect object</div>
+     <div class="hint" id="animationStatus">Animation running</div>
+    </div>
+   </div>
+  </section>
+
+  <aside class="dashboard">
+   <h3>Live Detection Dashboard</h3>
+
+   <div class="metric">
+    <small>Detected objects</small>
+    <strong id="total">0</strong>
+    <p>Tracked objects in the environment</p>
+   </div>
+   <div class="metric">
+    <small>Vehicles</small>
+    <strong id="vehicles">0</strong>
+    <p>Cars, buses, matatus and trucks</p>
+   </div>
+   <div class="metric">
+    <small>People and cyclists</small>
+    <strong id="people">0</strong>
+    <p>Pedestrians, cyclists and riders</p>
+   </div>
+   <div class="metric">
+    <small>Mean detection confidence</small>
+    <strong id="confidence">0%</strong>
+    <p>Illustrative detection scores</p>
+   </div>
+
+   <div class="description" id="description">
+    Object detection identifies objects, predicts their classes and localises them using bounding boxes.
+   </div>
+
+   <div class="inventory">
+    <h3>Detected Object Inventory</h3>
+    <div class="inventory-list" id="inventory"></div>
+   </div>
+
+   <div class="legend-wrap">
+    <h3>Detection Legend</h3>
+    <div class="legend" id="legend"></div>
+   </div>
+  </aside>
+ </div>
+
+ <div class="info-grid">
+  <div class="info-card"><strong>Image Classification</strong>
+   <p>Assigns a semantic category to the entire image, such as an urban street.</p></div>
+  <div class="info-card"><strong>Object Detection</strong>
+   <p>Identifies objects and localises each using bounding boxes, class labels and confidence scores.</p></div>
+  <div class="info-card"><strong>Semantic Segmentation</strong>
+   <p>Assigns semantic categories to pixels, such as road, vehicle and pedestrian.</p></div>
+  <div class="info-card"><strong>Instance Segmentation</strong>
+   <p>Separates individual object instances, even when they belong to the same category.</p></div>
+ </div>
+
+ <footer>
+  Educational 3D simulation · Three.js · Synthetic detection annotations · Not a trained AI inference model.
+ </footer>
+</main>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+
+/* ==================================================
+   1. THREE.JS INITIALISATION
+================================================== */
+
+const mount=document.getElementById("scene");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bc9e8);
+scene.fog=new THREE.Fog(0x9bc9e8,65,125);
+
+const camera=new THREE.PerspectiveCamera(
+ 48,mount.clientWidth/mount.clientHeight,.1,250
+);
+camera.position.set(23,20,29);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(mount.clientWidth,mount.clientHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.2;
+mount.prepend(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,2,0);
+controls.enableDamping=true;
+controls.maxPolarAngle=Math.PI*.48;
+controls.minDistance=8;
+controls.maxDistance=90;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x61775c,2));
+
+const sunlight=new THREE.DirectionalLight(0xffffff,2.2);
+sunlight.position.set(-25,35,20);
+sunlight.castShadow=true;
+sunlight.shadow.mapSize.set(2048,2048);
+sunlight.shadow.camera.left=-45;
+sunlight.shadow.camera.right=45;
+sunlight.shadow.camera.top=50;
+sunlight.shadow.camera.bottom=-50;
+scene.add(sunlight);
+
+/* ==================================================
+   2. MATERIALS AND HELPERS
+================================================== */
+
+const material=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({
+ color:c,roughness:r,metalness:m
+});
+
+const M={
+ road:material(0x333b45,.98),
+ pavement:material(0xb7b9b6),
+ grass:material(0x648b54),
+ white:material(0xffffff),
+ yellow:material(0xf5cf40),
+ black:material(0x202832),
+ glass:material(0x5799b8,.25,.2),
+ tyre:material(0x11151a),
+ skin:material(0xd7a17e),
+ red:material(0xd83f42),
+ green:material(0x329c61),
+ blue:material(0x2385d1),
+ orange:material(0xe89532),
+ purple:material(0x8654b2),
+ brown:material(0x79523a)
+};
+
+function group(parent=scene){
+ const g=new THREE.Group();
+ parent.add(g);
+ return g;
+}
+
+function cube(parent,w,h,d,mat,x,y,z){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ o.position.set(x,y,z);
+ o.castShadow=true;
+ o.receiveShadow=true;
+ parent.add(o);
+ return o;
+}
+
+function sphere(parent,r,mat,x,y,z){
+ const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),mat);
+ o.position.set(x,y,z);
+ o.castShadow=true;
+ parent.add(o);
+ return o;
+}
+
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(180,180),M.grass
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.15;
+ground.receiveShadow=true;
+scene.add(ground);
+
+/* ==================================================
+   3. ROAD NETWORK
+================================================== */
+
+// Main road
+cube(scene,15,.12,105,M.road,0,0,0);
+
+// Pavements
+cube(scene,3,.2,105,M.pavement,-9,0,0);
+cube(scene,3,.2,105,M.pavement,9,0,0);
+
+// Side road crossing
+cube(scene,70,.12,11,M.road,0,.01,12);
+
+for(let z=-50;z<52;z+=5){
+ cube(scene,.15,.035,2.5,M.yellow,0,.09,z);
+}
+for(const x of [-5.2,5.2]){
+ cube(scene,.1,.035,105,M.white,x,.09,0);
+}
+
+// Pedestrian crossings
+function crossing(z){
+ for(let i=0;i<10;i++)
+  cube(scene,.8,.04,.8,M.white,-4.1+i*.9,.12,z);
+}
+crossing(7);
+crossing(-29);
+
+// Side-road lane markings
+for(let x=-30;x<35;x+=5){
+ cube(scene,2,.035,.12,M.yellow,x,.1,12);
+}
+
+/* ==================================================
+   4. BUILDINGS
+================================================== */
+
+function building(x,z,w,h,d,color){
+ const g=group();
+ cube(g,w,h,d,material(color),0,h/2,0);
+
+ const floors=Math.max(2,Math.floor(h/2.4));
+ const cols=Math.max(2,Math.floor(w/1.5));
+
+ for(let f=0;f<floors;f++){
+  for(let c=0;c<cols;c++){
+   const wx=-w/2+.65+c*(w-1.2)/Math.max(cols-1,1);
+   cube(g,.6,.85,.06,M.glass,wx,1.3+f*2.1,-d/2-.04);
+  }
+ }
+
+ cube(g,w+.25,.25,d+.25,M.black,0,h+.1,0);
+ cube(g,1.2,2,.1,M.black,0,1,-d/2-.08);
+ g.position.set(x,0,z);
+ return g;
+}
+
+building(-15,-25,10,17,12,0xd2c9ba);
+building(-15,-5,10,13,12,0xb9cbd0);
+building(-15,19,10,16,12,0xd6c2ae);
+building(-15,43,10,14,12,0xc2c9d0);
+
+building(15,-25,10,19,12,0xcab9a8);
+building(15,-4,10,14,12,0xd2d5d0);
+building(15,20,10,18,12,0xc5d0d5);
+building(15,43,10,13,12,0xd5c3b4);
+
+/* ==================================================
+   5. TREES, STREETLIGHTS AND INFRASTRUCTURE
+================================================== */
+
+const entities=[];
+const moving=[];
+const pedestrians=[];
+let nextTrack=1;
+
+const colors={
+ Vehicle:0xffa52d,
+ Pedestrian:0x21baff,
+ Motorcycle:0xe85bd5,
+ Cyclist:0x40d99d,
+ Infrastructure:0xb18aff,
+ StreetActivity:0xffdf58
+};
+
+function register(g,name,category,confidence=.94){
+ g.userData.name=name;
+ g.userData.category=category;
+ g.userData.confidence=confidence;
+ g.userData.trackId=nextTrack++;
+ g.userData.originalMaterials=[];
+ g.traverse(o=>{
+  if(o.isMesh)g.userData.originalMaterials.push([o,o.material]);
+ });
+ entities.push(g);
+ return g;
+}
+
+function tree(x,z){
+ const g=group();
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.2,.3,2.7,10),M.brown
+ );
+ trunk.position.y=1.35;
+ g.add(trunk);
+ const leaves=sphere(g,1.5,M.green,0,3.2,0);
+ leaves.scale.set(1.1,1.2,1);
+ g.position.set(x,0,z);
+ register(g,"Street Tree","Infrastructure",.99);
+}
+
+function lamp(x,z){
+ const g=group();
+ const pole=new THREE.Mesh(
+  new THREE.CylinderGeometry(.08,.13,5.5,10),M.black
+ );
+ pole.position.y=2.75;
+ g.add(pole);
+ cube(g,1.3,.12,.15,M.black,.55,5.3,0);
+ sphere(g,.2,M.yellow,1.1,5.2,0);
+ g.position.set(x,0,z);
+ register(g,"Street Light","Infrastructure",.99);
+}
+
+function sign(x,z,label){
+ const g=group();
+ const pole=new THREE.Mesh(
+  new THREE.CylinderGeometry(.06,.08,3,8),M.black
+ );
+ pole.position.y=1.5;
+ g.add(pole);
+ cube(g,1.4,.85,.12,M.blue,0,3.1,0);
+ const text=makeLabel(label,"#ffffff");
+ text.position.set(0,3.1,.1);
+ text.scale.set(1.2,.45,1);
+ g.add(text);
+ g.position.set(x,0,z);
+ register(g,"Traffic Sign: "+label,"Infrastructure",.98);
+}
+
+[-35,-15,5,26,45].forEach(z=>{
+ tree(-9.4,z);
+ tree(9.4,z);
+});
+[-28,-3,23,44].forEach(z=>{
+ lamp(-7.3,z);
+ lamp(7.3,z);
+});
+sign(-7,4,"SLOW");
+sign(7,-20,"BUS STOP");
+
+/* ==================================================
+   6. SPRITE LABELS
+================================================== */
+
+function makeLabel(text,color="#ffffff"){
+ const canvas=document.createElement("canvas");
+ canvas.width=512;
+ canvas.height=128;
+ const ctx=canvas.getContext("2d");
+
+ ctx.fillStyle="rgba(5,14,27,.94)";
+ ctx.strokeStyle=color;
+ ctx.lineWidth=5;
+ ctx.beginPath();
+ ctx.roundRect(4,4,504,120,15);
+ ctx.fill();
+ ctx.stroke();
+
+ ctx.fillStyle=color;
+ ctx.font="bold 31px Arial";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText(text,256,64);
+
+ const texture=new THREE.CanvasTexture(canvas);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({
+  map:texture,depthTest:false,transparent:true
+ }));
+ sprite.scale.set(4.7,1.15,1);
+ return sprite;
+}
+
+/* ==================================================
+   7. VEHICLES: CARS, MATATUS, BUS AND TRUCKS
+================================================== */
+
+function carModel(name,color){
+ const g=group();
+ const body=material(color,.4,.15);
+
+ cube(g,2.1,.75,4.2,body,0,1,0);
+ cube(g,1.72,.85,2.05,M.glass,0,1.75,-.15);
+ cube(g,1.95,.35,1.05,body,0,1.43,1.55);
+
+ for(const side of [-1,1]){
+  cube(g,.32,.17,.08,M.white,side*.7,1.2,2.12);
+  cube(g,.32,.17,.08,M.red,side*.7,1.2,-2.12);
+ }
+
+ const wheels=[];
+ for(const side of [-1,1]){
+  for(const z of [-1.35,1.35]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.42,.42,.25,18),M.tyre
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(side*1.05,.52,z);
+   g.add(wheel);
+   wheels.push(wheel);
+  }
+ }
+ return {g,wheels};
+}
+
+function busModel(name,color,matatu=false){
+ const g=group();
+ const body=material(color,.4);
+ cube(g,2.7,2.7,7,body,0,1.65,0);
+ cube(g,2.73,.22,6.9,M.black,0,3.05,0);
+
+ for(let i=0;i<6;i++)
+  cube(g,2.76,1.0,.82,M.glass,0,2.05,-2.65+i*1.05);
+
+ if(matatu){
+  for(let i=0;i<5;i++)
+   cube(g,2.78,.13,.55,M.purple,0,.9,-2.4+i*1.15);
+ }
+
+ const wheels=[];
+ for(const side of [-1,1]){
+  for(const z of [-2.4,2.4]){
+   const w=new THREE.Mesh(
+    new THREE.CylinderGeometry(.48,.48,.3,18),M.tyre
+   );
+   w.rotation.z=Math.PI/2;
+   w.position.set(side*1.38,.5,z);
+   g.add(w);
+   wheels.push(w);
+  }
+ }
+ return {g,wheels};
+}
+
+function truckModel(){
+ const g=group();
+ cube(g,2.4,1.5,3.1,M.blue,0,1.1,1.6);
+ cube(g,2.6,2.7,4.2,material(0xd4dce1),0,1.65,-2);
+ cube(g,2.2,1.1,2,M.glass,0,2.1,3.2);
+ const wheels=[];
+ for(const side of [-1,1]){
+  for(const z of [-2.7,1.5]){
+   const w=new THREE.Mesh(
+    new THREE.CylinderGeometry(.5,.5,.3,16),M.tyre
+   );
+   w.rotation.z=Math.PI/2;
+   w.position.set(side*1.25,.5,z);
+   g.add(w);
+   wheels.push(w);
+  }
+ }
+ return {g,wheels};
+}
+
+function addVehicle(name,type,color,x,z,speed,direction){
+ let model;
+ if(type==="bus")model=busModel(name,color);
+ else if(type==="matatu")model=busModel(name,color,true);
+ else if(type==="truck")model=truckModel();
+ else model=carModel(name,color);
+
+ model.g.position.set(x,0,z);
+ if(direction<0)model.g.rotation.y=Math.PI;
+
+ const entity=register(model.g,name,"Vehicle",
+  .88+Math.random()*.11);
+
+ moving.push({
+  group:model.g,wheels:model.wheels,speed,direction,
+  axis:"z",name
+ });
+ return entity;
+}
+
+addVehicle("Blue Sedan","car",0x2389d1,-2.3,-39,7,1);
+addVehicle("Red Sedan","car",0xd94343,2.3,33,6,-1);
+addVehicle("White SUV","car",0xe7e9e9,-2.3,-15,5.5,1);
+addVehicle("Green Saloon","car",0x269c65,2.3,-5,6,-1);
+addVehicle("Yellow Taxi","car",0xf0c536,-2.3,13,7,1);
+addVehicle("Public Bus","bus",0xe7ad34,2.3,-43,4.5,-1);
+addVehicle("City Matatu","matatu",0x1f9b94,-2.3,45,6.2,1);
+addVehicle("Delivery Truck","truck",0xb7c2ce,2.3,5,4.2,-1);
+addVehicle("Black SUV","car",0x262c34,-2.3,26,5.7,1);
+addVehicle("Orange Taxi","car",0xe78a32,2.3,-26,5.3,-1);
+
+/* ==================================================
+   8. MOTORCYCLES AND BODA BODA
+================================================== */
+
+function motorcycle(name,color){
+ const g=group();
+ const wheels=[];
+
+ for(const z of [-.8,.8]){
+  const w=new THREE.Mesh(
+   new THREE.TorusGeometry(.35,.07,9,20),M.tyre
+  );
+  w.position.set(0,.42,z);
+  g.add(w);
+  wheels.push(w);
+ }
+
+ cube(g,.38,.45,.8,material(color),0,.95,0);
+ sphere(g,.2,M.skin,0,1.65,-.1);
+ cube(g,.48,.13,.5,M.blue,0,1.38,0);
+
+ const entity=register(g,name,"Motorcycle",.92);
+ return {g,wheels,entity};
+}
+
+function addMotorcycle(name,x,z,speed,direction){
+ const m=motorcycle(name,0xd94d45);
+ m.g.position.set(x,0,z);
+ if(direction<0)m.g.rotation.y=Math.PI;
+ moving.push({
+  group:m.g,wheels:m.wheels,speed,direction,axis:"z",name
+ });
+ return m.entity;
+}
+
+addMotorcycle("Boda Boda 01",4.5,-32,8,1);
+addMotorcycle("Boda Boda 02",-4.5,24,7,-1);
+addMotorcycle("Motorcycle 03",4.5,5,7.5,1);
+
+/* ==================================================
+   9. PEDESTRIANS
+================================================== */
+
+function limb(parent,length,radius,mat,x,y){
+ const pivot=group(parent);
+ const part=new THREE.Mesh(
+  new THREE.CylinderGeometry(radius*.8,radius,length,9),mat
+ );
+ part.position.y=-length/2;
+ pivot.position.set(x,y,0);
+ pivot.add(part);
+ return pivot;
+}
+
+function person(name,shirtColor,x,z,direction="z",speed=1){
+ const g=group();
+ const shirt=material(shirtColor);
+ const trousers=material(0x273950);
+ const shoes=M.black;
+
+ const torso=new THREE.Mesh(
+  new THREE.CapsuleGeometry(.28,.6,4,9),shirt
+ );
+ torso.position.y=1.3;
+ g.add(torso);
+
+ sphere(g,.23,M.skin,0,1.95,0);
+ sphere(g,.24,M.black,0,2.07,0).scale.set(1,.5,1);
+
+ const leftArm=limb(g,.7,.1,shirt,-.37,1.6);
+ const rightArm=limb(g,.7,.1,shirt,.37,1.6);
+ const leftLeg=limb(g,.82,.12,trousers,-.15,.9);
+ const rightLeg=limb(g,.82,.12,trousers,.15,.9);
+
+ cube(g,.2,.12,.34,shoes,-.15,.08,.08);
+ cube(g,.2,.12,.34,shoes,.15,.08,.08);
+
+ if(direction==="x")g.rotation.y=Math.PI/2;
+
+ g.position.set(x,0,z);
+
+ const entity=register(g,name,"Pedestrian",
+  .89+Math.random()*.1);
+
+ pedestrians.push({
+  group:g,leftArm,rightArm,leftLeg,rightLeg,
+  speed,direction,phase:Math.random()*6.28,
+  axis:direction,originX:x,originZ:z
+ });
+ return entity;
+}
+
+person("Pedestrian 01",0x2359a4,-8.9,-31,"z",1.0);
+person("Pedestrian 02",0xd74743,-8.9,-16,"z",1.2);
+person("Pedestrian 03",0xe6a02e,-8.9,2,"z",.9);
+person("Pedestrian 04",0x8752bd,8.9,-30,"z",1.1);
+person("Pedestrian 05",0x299e79,8.9,-12,"z",.95);
+person("Pedestrian 06",0x2387cb,8.9,10,"z",1.2);
+person("Pedestrian 07",0xdf7c37,8.9,32,"z",1.0);
+person("Pedestrian 08",0xc84d72,-8.9,34,"z",.85);
+
+// Pedestrians crossing
+person("Crossing Person 01",0x2a9b88,-5,7,"x",.9);
+person("Crossing Person 02",0xd9a22c,-6.5,8.3,"x",1);
+person("Crossing Person 03",0x8752bd,5,-29,"x",.9);
+person("Crossing Person 04",0x2789cc,-5,8.7,"x",.8);
+
+/* ==================================================
+   10. STREET VENDORS AND STREET ACTIVITIES
+================================================== */
+
+function vendor(name,x,z,color){
+ const g=group();
+ cube(g,.9,1.1,.75,material(color),0,.8,0);
+ cube(g,1.3,.12,1,M.red,0,1.45,0);
+ cube(g,.55,.65,.45,M.skin,0,2,0);
+ cube(g,.7,.1,.65,M.blue,0,1.3,.1);
+ g.position.set(x,0,z);
+ return register(g,name,"StreetActivity",.93);
+}
+
+function bin(x,z){
+ const g=group();
+ cube(g,.7,1,.7,material(0x287b63),0,.5,0);
+ cube(g,.8,.12,.8,M.black,0,1.06,0);
+ g.position.set(x,0,z);
+ return register(g,"Public Waste Bin","Infrastructure",.98);
+}
+
+vendor("Street Vendor 01",-10.5,-10,0xd7a02c);
+vendor("Street Vendor 02",10.5,18,0x2588bd);
+vendor("Street Food Stall",-10.5,28,0x2a9b72);
+bin(-10.5,4);
+bin(10.5,-10);
+
+/* ==================================================
+   11. TRAFFIC LIGHTS
+================================================== */
+
+const trafficLights=[];
+
+function trafficLight(x,z){
+ const g=group();
+ const pole=new THREE.Mesh(
+  new THREE.CylinderGeometry(.09,.13,5,10),M.black
+ );
+ pole.position.y=2.5;
+ g.add(pole);
+ cube(g,.8,1.8,.5,M.black,0,4.3,0);
+
+ const bulbs=[];
+ [0xe93f3f,0xf3c52e,0x2bc878].forEach((c,i)=>{
+  const b=sphere(g,.22,material(c,.3),0,4.85-i*.55,.28);
+  bulbs.push(b);
+ });
+
+ g.position.set(x,0,z);
+ trafficLights.push({bulbs,phase:Math.random()*12});
+ register(g,"Traffic Light","Infrastructure",.99);
+}
+
+trafficLight(-7,7);
+trafficLight(7,-29);
+trafficLight(-30,12);
+trafficLight(30,12);
+
+/* ==================================================
+   12. ADVANCED DETECTION OVERLAYS
+================================================== */
+
+const detectionGroup=group();
+const detectionRecords=[];
+let showBoxes=true;
+let mode="detection";
+let selected=null;
+
+function makeBoxLines(entity){
+ const bounds=new THREE.Box3();
+ bounds.setFromObject(entity);
+
+ const color=colors[entity.userData.category]||0xffffff;
+ const helper=new THREE.Box3Helper(bounds,color);
+ helper.material.depthTest=false;
+ helper.material.transparent=true;
+ helper.material.opacity=.95;
+ helper.renderOrder=10;
+ detectionGroup.add(helper);
+
+ const label=makeLabel(
+  `${entity.userData.name} | ${entity.userData.confidence.toFixed(2)}`
+ ,"#ffffff");
+ label.renderOrder=11;
+ detectionGroup.add(label);
+
+ const record={entity,bounds,helper,label,color};
+ detectionRecords.push(record);
+ return record;
+}
+
+function buildDetections(){
+ detectionGroup.clear();
+ detectionRecords.length=0;
+
+ entities.forEach(entity=>makeBoxLines(entity));
+ updateDetectionBoxes();
+}
+
+function updateDetectionBoxes(){
+ if(!showBoxes || mode!=="detection")return;
+
+ detectionRecords.forEach(record=>{
+  const {entity,bounds,helper,label}=record;
+
+  bounds.setFromObject(entity);
+  helper.box.copy(bounds);
+  helper.updateMatrixWorld(true);
+
+  const center=bounds.getCenter(new THREE.Vector3());
+  label.position.set(
+   center.x,bounds.max.y+.75,center.z
+  );
+
+  // Keep label facing the camera.
+  label.quaternion.copy(camera.quaternion);
+
+  if(selected===entity){
+   helper.material.color.set(0xffffff);
+   helper.material.opacity=1;
+  }else{
+   helper.material.color.set(record.color);
+   helper.material.opacity=.95;
+  }
+
+  label.visible=showBoxes;
+  helper.visible=showBoxes;
+ });
+}
+
+/* ==================================================
+   13. ANIMATION
+================================================== */
+
+let elapsed=0;
+let paused=false;
+let autoRotate=false;
+
+function animateVehicles(dt){
+ moving.forEach(v=>{
+  if(v.axis==="z"){
+   v.group.position.z+=v.speed*v.direction*dt;
+
+   if(v.direction>0 && v.group.position.z>55)
+    v.group.position.z=-55;
+   if(v.direction<0 && v.group.position.z< -55)
+    v.group.position.z=55;
+  }
+
+  v.wheels.forEach(w=>{
+   w.rotation.x+=v.speed*dt*v.direction*2;
+   w.rotation.z+=v.speed*dt*2;
+  });
+ });
+}
+
+function animatePeople(dt,time){
+ pedestrians.forEach(p=>{
+  const step=Math.sin(time*p.speed*5+p.phase);
+
+  if(p.direction==="x"){
+   p.group.position.x+=p.speed*dt;
+   if(p.group.position.x>7.5)p.group.position.x=-7.5;
+  }else{
+   p.group.position.z+=p.speed*dt;
+   if(p.group.position.z>48)p.group.position.z=-48;
+  }
+
+  p.leftLeg.rotation.x=step*.55;
+  p.rightLeg.rotation.x=-step*.55;
+  p.leftArm.rotation.x=-step*.45;
+  p.rightArm.rotation.x=step*.45;
+ });
+}
+
+function animateTraffic(time){
+ trafficLights.forEach(t=>{
+  const phase=(time+t.phase)%12;
+  const active=phase<7?0:phase<9?1:2;
+
+  t.bulbs.forEach((b,i)=>{
+   b.material.emissive.setHex(
+    i===active?0xffffff:0x000000
+   );
+   b.material.emissiveIntensity=i===active?.6:0;
+  });
+ });
+}
+
+/* ==================================================
+   14. SEMANTIC AND INSTANCE MODES
+================================================== */
+
+function restoreMaterials(){
+ entities.forEach(entity=>{
+  entity.userData.originalMaterials.forEach(([obj,mat])=>{
+   obj.material=mat;
+  });
+ });
+}
+
+function semanticMode(){
+ entities.forEach(entity=>{
+  const color=colors[entity.userData.category]||0xb18aff;
+  const mat=material(color,.65);
+  entity.traverse(o=>{
+   if(o.isMesh)o.material=mat;
+  });
+ });
+
+ detectionGroup.visible=false;
+}
+
+function instanceMode(){
+ entities.forEach((entity,index)=>{
+  const color=new THREE.Color().setHSL(
+   (index*.61803398875)%1,.85,.58
+  );
+  const mat=material(color);
+  entity.traverse(o=>{
+   if(o.isMesh)o.material=mat;
+  });
+ });
+
+ detectionGroup.visible=false;
+}
+
+/* ==================================================
+   15. DASHBOARD AND INVENTORY
+================================================== */
+
+const inventory=document.getElementById("inventory");
+
+function updateDashboard(){
+ const vehicles=entities.filter(e=>
+  e.userData.category==="Vehicle").length;
+
+ const people=entities.filter(e=>
+  ["Pedestrian","Motorcycle","Cyclist"].includes(e.userData.category)
+ ).length;
+
+ const avg=entities.reduce((sum,e)=>
+  sum+e.userData.confidence,0)/entities.length;
+
+ document.getElementById("total").textContent=entities.length;
+ document.getElementById("vehicles").textContent=vehicles;
+ document.getElementById("people").textContent=people;
+ document.getElementById("confidence").textContent=
+  (avg*100).toFixed(1)+"%";
+
+ document.getElementById("overlayText").textContent=
+  `${entities.length} objects | ${vehicles} vehicles | ${people} moving people/riders`;
+
+ document.getElementById("scanInfo").textContent=
+  `TRACKING ${entities.length} OBJECTS`;
+}
+
+function updateInventory(){
+ inventory.innerHTML="";
+
+ entities.forEach(entity=>{
+  const button=document.createElement("button");
+  button.className="object-row";
+
+  const name=document.createElement("span");
+  name.textContent=entity.userData.name;
+
+  const detail=document.createElement("small");
+  detail.textContent=
+   `${entity.userData.confidence.toFixed(2)} · ID ${entity.userData.trackId}`;
+
+  button.append(name,detail);
+
+  button.onclick=()=>selectEntity(entity);
+  inventory.appendChild(button);
+ });
+}
+
+function selectEntity(entity){
+ selected=entity;
+
+ const b=new THREE.Box3().setFromObject(entity);
+ const center=b.getCenter(new THREE.Vector3());
+
+ controls.target.copy(center);
+
+ document.getElementById("description").innerHTML=
+  `<strong>${entity.userData.name}</strong><br>
+  Class: ${entity.userData.category}<br>
+  Confidence: ${entity.userData.confidence.toFixed(3)}<br>
+  Tracking ID: ${entity.userData.trackId}<br>
+  Location: X ${entity.position.x.toFixed(1)},
+  Y ${entity.position.y.toFixed(1)},
+  Z ${entity.position.z.toFixed(1)}<br>
+  Detection: Bounding box localisation and object classification.`;
+
+ updateDetectionBoxes();
+}
+
+/* ==================================================
+   16. MODE SWITCHING
+================================================== */
+
+const descriptions={
+ classification:{
+  title:"Image Classification",
+  subtitle:"Understanding the entire urban environment.",
+  overlay:"GLOBAL SCENE CLASSIFICATION",
+  text:"The complete scene is classified as a busy urban street.",
+  description:"Image classification assigns one or more semantic labels to an entire image. It answers: What is shown in the image? It does not independently localise individual objects."
+ },
+ detection:{
+  title:"Advanced Object Detection",
+  subtitle:"Real-time object localisation, confidence scoring and tracking.",
+  overlay:"OBJECT DETECTION ACTIVE",
+  text:"Bounding boxes · Class labels · Confidence scores · Tracking IDs",
+  description:"Object detection predicts an object's class and location. Each bounding box represents a detected object. The label shows its class, confidence score and tracking identity. In this demonstration, the annotations are predefined rather than generated by a trained detector."
+ },
+ semantic:{
+  title:"Semantic Segmentation",
+  subtitle:"Colour-coded semantic categories.",
+  overlay:"SEMANTIC SEGMENTATION",
+  text:"Objects coloured according to their semantic classes.",
+  description:"Semantic segmentation assigns a class to every pixel. Objects belonging to the same category share the same colour. This simulation recolours the surfaces of the 3D objects to demonstrate semantic grouping."
+ },
+ instance:{
+  title:"Instance Segmentation",
+  subtitle:"Distinguishing individual object instances.",
+  overlay:"INSTANCE SEGMENTATION",
+  text:"Each individual object receives a unique colour.",
+  description:"Instance segmentation separates individual objects. Two cars receive separate identities even though they belong to the same class. Real segmentation models generate individual pixel masks."
+ }
+};
+
+function setMode(next){
+ mode=next;
+ selected=null;
+ restoreMaterials();
+
+ detectionGroup.visible=false;
+
+ const d=descriptions[next];
+ document.getElementById("modeTitle").textContent=d.title;
+ document.getElementById("modeSubtitle").textContent=d.subtitle;
+ document.getElementById("overlayTitle").textContent=d.overlay;
+ document.getElementById("overlayText").textContent=d.text;
+ document.getElementById("description").textContent=d.description;
+
+ document.querySelectorAll(".mode").forEach(b=>{
+  b.classList.toggle("active",b.dataset.mode===next);
+ });
+
+ if(next==="detection"){
+  detectionGroup.visible=showBoxes;
+  if(!detectionRecords.length)buildDetections();
+ }
+ if(next==="semantic")semanticMode();
+ if(next==="instance")instanceMode();
+
+ if(next==="classification"){
+  detectionGroup.visible=false;
+ }
+
+ const legend=document.getElementById("legend");
+ legend.innerHTML="";
+
+ const items=[
+  ["#ffa52d","Vehicles"],
+  ["#21baff","Pedestrians"],
+  ["#e85bd5","Motorcycles"],
+  ["#40d99d","Cyclists"],
+  ["#b18aff","Infrastructure"],
+  ["#ffdf58","Street activities"]
+ ];
+
+ items.forEach(([c,t])=>{
+  const el=document.createElement("div");
+  el.className="legend-item";
+  const sw=document.createElement("span");
+  sw.className="swatch";
+  sw.style.background=c;
+  const label=document.createElement("span");
+  label.textContent=t;
+  el.append(sw,label);
+  legend.append(el);
+ });
+
+ updateInventory();
+}
+
+/* ==================================================
+   17. CAMERA AND SIMULATION CONTROLS
+================================================== */
+
+document.querySelectorAll(".mode").forEach(b=>{
+ b.addEventListener("click",()=>setMode(b.dataset.mode));
+});
+
+document.getElementById("reset").onclick=()=>{
+ camera.position.set(23,20,29);
+ controls.target.set(0,2,0);
+ controls.update();
+};
+
+document.getElementById("top").onclick=()=>{
+ camera.position.set(0,60,.1);
+ controls.target.set(0,0,0);
+ controls.update();
+};
+
+document.getElementById("street").onclick=()=>{
+ camera.position.set(0,8,39);
+ controls.target.set(0,2,-5);
+ controls.update();
+};
+
+document.getElementById("pause").onclick=()=>{
+ paused=!paused;
+ document.getElementById("pause").textContent=
+  paused?"Resume":"Pause";
+ document.getElementById("animationStatus").textContent=
+  paused?"Animation paused":"Animation running";
+};
+
+document.getElementById("rotate").onclick=()=>{
+ autoRotate=!autoRotate;
+ controls.autoRotate=autoRotate;
+ controls.autoRotateSpeed=1;
+ document.getElementById("rotate").textContent=
+  "Auto Rotate: "+(autoRotate?"On":"Off");
+ document.getElementById("rotate").classList.toggle("active",autoRotate);
+};
+
+document.getElementById("boxes").onclick=()=>{
+ showBoxes=!showBoxes;
+ document.getElementById("boxes").textContent=
+  "Boxes: "+(showBoxes?"On":"Off");
+ document.getElementById("boxes").classList.toggle("active",showBoxes);
+ detectionGroup.visible=showBoxes && mode==="detection";
+};
+
+/* ==================================================
+   18. RAYCASTING: CLICK OBJECT TO INSPECT
+================================================== */
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+let down=null;
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ down={x:e.clientX,y:e.clientY};
+});
+
+renderer.domElement.addEventListener("pointerup",e=>{
+ if(!down)return;
+
+ const distance=Math.hypot(e.clientX-down.x,e.clientY-down.y);
+ down=null;
+ if(distance>5)return;
+
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+
+ raycaster.setFromCamera(pointer,camera);
+
+ const meshes=[];
+ entities.forEach(entity=>{
+  entity.traverse(o=>{
+   if(o.isMesh)meshes.push(o);
+  });
+ });
+
+ const hits=raycaster.intersectObjects(meshes,false);
+
+ if(hits.length){
+  let object=hits[0].object;
+  while(object.parent && !object.userData.name){
+   object=object.parent;
+  }
+  if(object.userData.name)selectEntity(object);
+ }
+});
+
+/* ==================================================
+   19. RESIZE AND MAIN ANIMATION LOOP
+================================================== */
+
+function resize(){
+ const w=mount.clientWidth;
+ const h=mount.clientHeight;
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h);
+}
+window.addEventListener("resize",resize);
+
+const clock=new THREE.Clock();
+
+function animate(){
+ requestAnimationFrame(animate);
+
+ const dt=Math.min(clock.getDelta(),.04);
+
+ if(!paused){
+  elapsed+=dt;
+  animateVehicles(dt);
+  animatePeople(dt,elapsed);
+  animateTraffic(elapsed);
+ }
+
+ controls.update();
+
+ if(mode==="detection" && showBoxes){
+  updateDetectionBoxes();
+ }
+
+ renderer.render(scene,camera);
+}
+
+setMode("detection");
+buildDetections();
+updateDashboard();
+updateInventory();
+animate();
+
+</script>
+</body>
+</html>
