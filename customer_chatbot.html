@@ -1,0 +1,1601 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classic AI Customer Assistant</title>
+
+<style>
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --background: #f4f7fb;
+    --sidebar: #111827;
+    --surface: #ffffff;
+    --text: #172033;
+    --muted: #718096;
+    --border: #e2e8f0;
+    --bot: #f1f5f9;
+    --green: #16a34a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+button, input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* APPLICATION LAYOUT */
+
+.app {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 270px;
+    background: var(--sidebar);
+    color: white;
+    padding: 22px 16px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 25px;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.brand h2 {
+    font-size: 18px;
+    margin: 0;
+}
+
+.brand small {
+    display: block;
+    color: #9ca3af;
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+.new-chat {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: left;
+    margin-bottom: 25px;
+}
+
+.new-chat:hover {
+    background: #1d4ed8;
+}
+
+.side-label {
+    color: #9ca3af;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 5px 8px 12px;
+    font-weight: bold;
+}
+
+.history-search {
+    width: 100%;
+    padding: 10px;
+    background: #1f2937;
+    color: white;
+    border: 1px solid #374151;
+    border-radius: 7px;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.history-list {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    border-radius: 8px;
+    color: #d1d5db;
+    font-size: 13px;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.history-item:hover {
+    background: #1f2937;
+}
+
+.history-item.active {
+    background: #263449;
+    color: white;
+}
+
+.history-item span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-bottom {
+    border-top: 1px solid #374151;
+    padding-top: 17px;
+    margin-top: 15px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px;
+}
+
+.profile-avatar {
+    background: #374151;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+}
+
+.profile strong {
+    font-size: 13px;
+}
+
+.profile small {
+    display: block;
+    color: #9ca3af;
+    margin-top: 3px;
+    font-size: 11px;
+}
+
+/* MAIN AREA */
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--surface);
+}
+
+/* TOP HEADER */
+
+.topbar {
+    height: 76px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    flex-shrink: 0;
+}
+
+.bot-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bot-avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    background: #e0edff;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.bot-identity h3 {
+    font-size: 16px;
+    margin: 0 0 5px;
+}
+
+.bot-identity p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.online-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 5px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.header-btn {
+    border: 1px solid var(--border);
+    background: white;
+    color: #344054;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.header-btn:hover {
+    background: #f1f5f9;
+}
+
+/* CHAT AREA */
+
+.chat-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px 20px 20px;
+    background: #ffffff;
+}
+
+.chat-content {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.welcome {
+    text-align: center;
+    padding: 45px 15px 28px;
+}
+
+.welcome-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #dbeafe, #cffafe);
+    font-size: 34px;
+}
+
+.welcome h1 {
+    font-size: 30px;
+    margin: 0 0 12px;
+    color: #172033;
+    letter-spacing: -0.8px;
+}
+
+.welcome p {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 15px;
+    max-width: 520px;
+    margin: auto;
+}
+
+/* SUGGESTIONS */
+
+.suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    max-width: 680px;
+    margin: 25px auto 40px;
+}
+
+.suggestion {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.suggestion:hover {
+    border-color: #60a5fa;
+    background: #f8fbff;
+    transform: translateY(-2px);
+}
+
+.suggestion .emoji {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 9px;
+}
+
+.suggestion strong {
+    font-size: 13px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.suggestion small {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+/* MESSAGES */
+
+.message-row {
+    display: flex;
+    gap: 12px;
+    margin: 25px 0;
+    align-items: flex-start;
+}
+
+.message-row.user {
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+}
+
+.bot .message-avatar {
+    background: #e0edff;
+}
+
+.user .message-avatar {
+    background: #dbeafe;
+}
+
+.message-body {
+    max-width: 78%;
+    min-width: 0;
+}
+
+.message-meta {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    margin-bottom: 7px;
+    font-size: 12px;
+}
+
+.message-meta strong {
+    color: #263449;
+}
+
+.message-meta span {
+    color: #94a3b8;
+}
+
+.bubble {
+    padding: 13px 16px;
+    border-radius: 4px 14px 14px 14px;
+    font-size: 14px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.bot .bubble {
+    background: var(--bot);
+    color: #243247;
+}
+
+.user .bubble {
+    background: var(--primary);
+    color: white;
+    border-radius: 14px 4px 14px 14px;
+}
+
+.message-actions {
+    display: flex;
+    gap: 13px;
+    margin-top: 8px;
+}
+
+.message-actions button {
+    background: transparent;
+    border: none;
+    color: #8793a5;
+    font-size: 11px;
+    padding: 2px;
+}
+
+.message-actions button:hover {
+    color: var(--primary);
+}
+
+/* TYPING ANIMATION */
+
+.typing-row {
+    display: none;
+    gap: 12px;
+    align-items: center;
+    margin: 20px 0;
+}
+
+.typing-bubble {
+    background: var(--bot);
+    border-radius: 12px;
+    padding: 14px 17px;
+    display: flex;
+    gap: 5px;
+}
+
+.typing-bubble span {
+    width: 7px;
+    height: 7px;
+    background: #64748b;
+    border-radius: 50%;
+    animation: bounce 1.1s infinite;
+}
+
+.typing-bubble span:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.typing-bubble span:nth-child(3) {
+    animation-delay: .3s;
+}
+
+@keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+}
+
+/* QUICK REPLIES */
+
+.quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 5px 0 25px 47px;
+}
+
+.quick-replies button {
+    border: 1px solid #cbdcf5;
+    background: #f4f8ff;
+    color: #1d4ed8;
+    padding: 9px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.quick-replies button:hover {
+    background: #e2edff;
+}
+
+/* INPUT AREA */
+
+.composer-area {
+    border-top: 1px solid var(--border);
+    padding: 17px 20px 13px;
+    background: white;
+}
+
+.composer {
+    max-width: 850px;
+    margin: auto;
+}
+
+.input-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    padding: 7px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+}
+
+.input-box:focus-within {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
+}
+
+.input-box input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    padding: 12px 13px;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.input-box input::placeholder {
+    color: #94a3b8;
+}
+
+.send-button {
+    width: 43px;
+    height: 43px;
+    border: none;
+    border-radius: 11px;
+    background: var(--primary);
+    color: white;
+    font-size: 19px;
+    display: grid;
+    place-items: center;
+}
+
+.send-button:hover {
+    background: var(--primary-dark);
+}
+
+.composer-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 5px 0;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+/* NLP PANEL */
+
+.nlp-panel {
+    position: fixed;
+    right: 20px;
+    top: 90px;
+    width: 290px;
+    background: white;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 35px rgba(0,0,0,0.13);
+    border-radius: 13px;
+    padding: 18px;
+    z-index: 10;
+    display: none;
+}
+
+.nlp-panel.open {
+    display: block;
+}
+
+.nlp-panel h3 {
+    margin: 0 0 15px;
+    font-size: 16px;
+}
+
+.nlp-item {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.nlp-item span {
+    color: var(--muted);
+}
+
+.nlp-item strong {
+    color: var(--primary-dark);
+    text-align: right;
+}
+
+.confidence-track {
+    height: 7px;
+    background: #e5eaf2;
+    border-radius: 10px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+.confidence-fill {
+    height: 100%;
+    width: 0;
+    background: #2563eb;
+    transition: width .4s;
+}
+
+/* MOBILE */
+
+@media(max-width: 850px) {
+    .sidebar {
+        width: 220px;
+    }
+
+    .nlp-panel {
+        right: 10px;
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        display: none;
+    }
+
+    .topbar {
+        padding: 0 13px;
+        height: 67px;
+    }
+
+    .header-btn {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .chat-scroll {
+        padding: 15px 12px;
+    }
+
+    .welcome {
+        padding-top: 30px;
+    }
+
+    .welcome h1 {
+        font-size: 24px;
+    }
+
+    .suggestions {
+        grid-template-columns: 1fr;
+        margin-top: 20px;
+    }
+
+    .message-body {
+        max-width: 88%;
+    }
+
+    .composer-area {
+        padding: 12px;
+    }
+
+    .composer-footer {
+        font-size: 10px;
+    }
+
+    .nlp-panel {
+        width: calc(100% - 24px);
+        right: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">✦</div>
+            <div>
+                <h2>Classic AI</h2>
+                <small>Customer Intelligence</small>
+            </div>
+        </div>
+
+        <button class="new-chat" onclick="newChat()">
+            ＋ &nbsp; New conversation
+        </button>
+
+        <div class="side-label">Conversation history</div>
+
+        <input
+            class="history-search"
+            id="historySearch"
+            placeholder="Search conversations..."
+            oninput="filterHistory()"
+        >
+
+        <div class="history-list" id="historyList"></div>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="profile-avatar">👤</div>
+                <div>
+                    <strong>Customer Support</strong>
+                    <small>Virtual assistant</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CHAT -->
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="bot-identity">
+                <div class="bot-avatar">🤖</div>
+                <div>
+                    <h3>Classic Virtual Assistant</h3>
+                    <p><span class="online-dot"></span>Online and ready to help</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="header-btn" onclick="toggleNLP()">
+                    ⚙ NLP Analysis
+                </button>
+                <button class="header-btn" onclick="clearCurrentChat()">
+                    Clear
+                </button>
+            </div>
+
+        </header>
+
+        <section class="chat-scroll" id="chatScroll">
+
+            <div class="chat-content">
+
+                <div class="welcome" id="welcome">
+
+                    <div class="welcome-icon">🤖</div>
+
+                    <h1>How can I help you today?</h1>
+
+                    <p>
+                        Welcome to Classic Customer Support.
+                        Ask me about our products, orders, payments,
+                        delivery services or anything else you need.
+                    </p>
+
+                </div>
+
+                <div class="suggestions" id="suggestions">
+
+                    <button class="suggestion"
+                        onclick="quickAsk('What products do you offer?')">
+                        <span class="emoji">📦</span>
+                        <strong>Products and services</strong>
+                        <small>Find out about available products and services.</small>
+                    </button>
+
+                    <button class="suggestion"
+                        onclick="quickAsk('How much do your products cost?')">
+                        <span class="emoji">💰</span>
+                        <strong>Pricing and quotations</strong>
+                        <small>Ask about prices and product quotations.</small>
+                    </button>
+
+                    <button class="suggestion"
+                        onclick="quickAsk('How can I track my order?')">
+                        <span class="emoji">🚚</span>
+                        <strong>Orders and delivery</strong>
+                        <small>Get assistance with your order and delivery.</small>
+                    </button>
+
+                    <button class="suggestion"
+                        onclick="quickAsk('I have a complaint')">
+                        <span class="emoji">🎧</span>
+                        <strong>Customer support</strong>
+                        <small>Report an issue or request assistance.</small>
+                    </button>
+
+                </div>
+
+                <div id="messages"></div>
+
+                <div class="typing-row" id="typing">
+                    <div class="message-avatar">🤖</div>
+                    <div class="typing-bubble">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+
+                <div class="quick-replies" id="quickReplies"></div>
+
+            </div>
+
+        </section>
+
+        <footer class="composer-area">
+
+            <div class="composer">
+
+                <div class="input-box">
+
+                    <input
+                        type="text"
+                        id="userInput"
+                        placeholder="Message Classic AI..."
+                        autocomplete="off"
+                    >
+
+                    <button class="send-button"
+                        onclick="sendMessage()"
+                        title="Send message">
+                        ↑
+                    </button>
+
+                </div>
+
+                <div class="composer-footer">
+                    <span>Powered by NLP-based customer support</span>
+                    <span>Press Enter to send</span>
+                </div>
+
+            </div>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- NLP ANALYSIS PANEL -->
+
+<div class="nlp-panel" id="nlpPanel">
+
+    <h3>🔬 NLP Analysis</h3>
+
+    <div class="nlp-item">
+        <span>Original message</span>
+        <strong id="originalText">None</strong>
+    </div>
+
+    <div class="nlp-item">
+        <span>Preprocessed text</span>
+        <strong id="cleanedText">None</strong>
+    </div>
+
+    <div class="nlp-item">
+        <span>Tokens</span>
+        <strong id="tokenCount">0</strong>
+    </div>
+
+    <div class="nlp-item">
+        <span>Detected intent</span>
+        <strong id="detectedIntent">None</strong>
+    </div>
+
+    <div class="nlp-item">
+        <span>Matching score</span>
+        <strong id="matchScore">0</strong>
+    </div>
+
+    <div class="nlp-item">
+        <span>Estimated confidence</span>
+        <strong id="confidenceText">0%</strong>
+    </div>
+
+    <div class="confidence-track">
+        <div class="confidence-fill" id="confidenceBar"></div>
+    </div>
+
+    <p style="font-size:11px;color:#718096;line-height:1.6;margin-bottom:0">
+        Confidence is a demonstration score based on keyword matching.
+        It is not a statistically calibrated model probability.
+    </p>
+
+</div>
+
+
+<script>
+
+// ========================================
+// 1. CHATBOT KNOWLEDGE BASE
+// ========================================
+
+const knowledgeBase = {
+
+    greeting: {
+        keywords: ["hello", "hi", "hey", "good morning", "good afternoon", "good evening"],
+        responses: [
+            "Hello! 👋 Welcome to Classic Customer Support. How can I assist you today?",
+            "Hi there! It is great to hear from you. What would you like to know?",
+            "Welcome! I am your virtual assistant. How may I help you?"
+        ],
+        suggestions: ["What products do you offer?", "What are your prices?", "How do I place an order?"]
+    },
+
+    products: {
+        keywords: ["product", "products", "sell", "available", "stock", "catalogue", "services"],
+        responses: [
+            "We offer a variety of products and services. Could you specify the product or category you are interested in?",
+            "Thank you for your interest! Please tell me which product you would like to know more about."
+        ],
+        suggestions: ["Show me your products", "What are your prices?", "How do I order?"]
+    },
+
+    pricing: {
+        keywords: ["price", "prices", "cost", "how much", "quotation", "quote", "expensive", "cheap"],
+        responses: [
+            "I would be happy to assist with pricing. Please specify the product and package size so that I can guide you.",
+            "Our prices depend on the product and quantity. Which item would you like a quotation for?"
+        ],
+        suggestions: ["How can I make payment?", "Can I get a quotation?", "How do I place an order?"]
+    },
+
+    payment: {
+        keywords: ["payment", "pay", "mpesa", "m-pesa", "bank", "cash", "invoice", "transaction"],
+        responses: [
+            "We can assist with payment enquiries. Are you interested in M-Pesa, bank transfer or another payment method?",
+            "For payment assistance, please specify the payment method you would like to use."
+        ],
+        suggestions: ["M-Pesa payment", "Bank transfer", "I need an invoice"]
+    },
+
+    orders: {
+        keywords: ["order", "orders", "place order", "purchase", "buy", "ordered"],
+        responses: [
+            "Thank you for choosing us! To help you place an order, please provide the product and quantity required.",
+            "You can place an order through our sales team. What product and quantity are you interested in?"
+        ],
+        suggestions: ["Track my order", "Payment methods", "Delivery information"]
+    },
+
+    tracking: {
+        keywords: ["track", "tracking", "where is my order", "order status", "delivery status"],
+        responses: [
+            "I can help with order tracking. Please provide your order reference number so that our support team can check its status.",
+            "To locate your order, we need your order number. Please share your reference number."
+        ],
+        suggestions: ["Delivery charges", "Report a missing order", "Speak to an agent"]
+    },
+
+    delivery: {
+        keywords: ["delivery", "deliver", "shipping", "transport", "dispatch", "when will"],
+        responses: [
+            "Delivery arrangements depend on your location and order size. Which town or location should we deliver to?",
+            "We can assist with delivery enquiries. Please share your delivery location."
+        ],
+        suggestions: ["Delivery charges", "Track my order", "Place an order"]
+    },
+
+    returns: {
+        keywords: ["return", "refund", "exchange", "replace", "damaged", "wrong product"],
+        responses: [
+            "We are sorry about the inconvenience. Please provide your order number and explain the issue. Our support team can assist with the next steps.",
+            "We can help with returns and replacement requests. Could you describe the problem with your purchase?"
+        ],
+        suggestions: ["Report damaged goods", "Speak to an agent", "Track my order"]
+    },
+
+    complaint: {
+        keywords: ["complaint", "unhappy", "bad service", "poor service", "problem", "issue", "disappointed"],
+        responses: [
+            "We sincerely apologise for the inconvenience. Your feedback is important to us. Please explain what happened so we can direct your complaint appropriately.",
+            "I am sorry to hear about your experience. Please share some details about the issue."
+        ],
+        suggestions: ["Speak to an agent", "Report a delivery issue", "Return a product"]
+    },
+
+    opening: {
+        keywords: ["open", "opening hours", "working hours", "close", "closing time", "when are you open"],
+        responses: [
+            "Our demonstration business operates Monday to Friday, 8:00 AM to 5:00 PM, and Saturday, 9:00 AM to 1:00 PM.",
+            "Our sample business hours are Monday to Friday, 8:00 AM to 5:00 PM."
+        ],
+        suggestions: ["Where are you located?", "Contact support", "Products"]
+    },
+
+    location: {
+        keywords: ["location", "address", "where are you", "located", "directions", "branch"],
+        responses: [
+            "Please contact our customer support team for information about our nearest branch or business location.",
+            "We can assist with location information. Which town or area are you enquiring about?"
+        ],
+        suggestions: ["Opening hours", "Contact support", "Products"]
+    },
+
+    human: {
+        keywords: ["human", "agent", "representative", "staff", "person", "talk to someone", "speak to someone"],
+        responses: [
+            "I understand you would like to speak to a human representative. Please contact our customer service team for personalised assistance. This demonstration does not have a live-agent connection.",
+            "I can help prepare your enquiry for a support representative. Please describe the assistance you need."
+        ],
+        suggestions: ["Make a complaint", "Order assistance", "Delivery problem"]
+    },
+
+    thanks: {
+        keywords: ["thank you", "thanks", "appreciate"],
+        responses: [
+            "You are most welcome! 😊 Is there anything else I can help you with?",
+            "It is our pleasure to assist you. Thank you for contacting Classic Customer Support."
+        ],
+        suggestions: ["Products", "Pricing", "Delivery"]
+    },
+
+    goodbye: {
+        keywords: ["bye", "goodbye", "see you", "that is all", "no more questions"],
+        responses: [
+            "Thank you for contacting Classic Customer Support. Have a wonderful day! 👋",
+            "Goodbye! We appreciate your enquiry and look forward to assisting you again."
+        ],
+        suggestions: ["Start a new enquiry"]
+    }
+
+};
+
+
+// ========================================
+// 2. APPLICATION STATE
+// ========================================
+
+let totalMessages = 0;
+let recognisedIntents = 0;
+let fallbackCount = 0;
+let conversations = [];
+let currentConversation = null;
+
+
+// ========================================
+// 3. NLP TEXT PREPROCESSING
+// ========================================
+
+function preprocessText(text) {
+
+    return text
+        .toLowerCase()
+        .replace(/[^\w\s'-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+}
+
+
+// ========================================
+// 4. TOKENIZATION
+// ========================================
+
+function tokenize(text) {
+
+    return preprocessText(text)
+        .split(" ")
+        .filter(Boolean);
+
+}
+
+
+// ========================================
+// 5. KEYWORD MATCHING AND INTENT
+// ========================================
+
+function recogniseIntent(message) {
+
+    const cleaned = preprocessText(message);
+
+    let bestIntent = "unknown";
+    let highestScore = 0;
+
+    for (const intent in knowledgeBase) {
+
+        let score = 0;
+
+        knowledgeBase[intent].keywords.forEach(keyword => {
+
+            const cleanKeyword = preprocessText(keyword);
+
+            const escaped = cleanKeyword.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&"
+            );
+
+            const pattern = new RegExp(
+                "(^|\\s)" + escaped.replace(/\s+/g, "\\s+") + "($|\\s)"
+            );
+
+            if (pattern.test(cleaned)) {
+                score += cleanKeyword.includes(" ") ? 2 : 1;
+            }
+
+        });
+
+        if (score > highestScore) {
+            highestScore = score;
+            bestIntent = intent;
+        }
+
+    }
+
+    const tokens = tokenize(message);
+
+    // A display-only heuristic, not a trained probability.
+    const confidence = highestScore === 0
+        ? 0
+        : Math.min(95, Math.round(45 + highestScore * 12));
+
+    return {
+        intent: bestIntent,
+        score: highestScore,
+        confidence: confidence,
+        cleaned: cleaned,
+        tokens: tokens
+    };
+
+}
+
+
+// ========================================
+// 6. RESPONSE GENERATION
+// ========================================
+
+function generateResponse(result) {
+
+    if (result.intent === "unknown") {
+
+        fallbackCount++;
+
+        return {
+            text:
+                "I am sorry, I could not fully understand your enquiry. " +
+                "Could you rephrase your question? You can ask me about products, " +
+                "prices, payments, orders, tracking, delivery, returns or complaints.",
+            intent: "Unknown",
+            suggestions: ["Products", "Pricing", "Order tracking", "Delivery"]
+        };
+
+    }
+
+    recognisedIntents++;
+
+    const data = knowledgeBase[result.intent];
+
+    const response = data.responses[
+        Math.floor(Math.random() * data.responses.length)
+    ];
+
+    return {
+        text: response,
+        intent: result.intent,
+        suggestions: data.suggestions
+    };
+
+}
+
+
+// ========================================
+// 7. CREATE MESSAGE ELEMENT
+// ========================================
+
+function addMessage(text, sender, save = true) {
+
+    const messages = document.getElementById("messages");
+
+    const row = document.createElement("div");
+
+    row.className = "message-row " +
+        (sender === "user" ? "user" : "bot");
+
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = sender === "user" ? "👤" : "🤖";
+
+    const body = document.createElement("div");
+    body.className = "message-body";
+
+    const meta = document.createElement("div");
+    meta.className = "message-meta";
+
+    const name = document.createElement("strong");
+    name.textContent = sender === "user" ? "You" : "Classic AI";
+
+    const time = document.createElement("span");
+    time.textContent = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+    meta.appendChild(name);
+    meta.appendChild(time);
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+
+    body.appendChild(meta);
+    body.appendChild(bubble);
+
+    if (sender === "bot") {
+
+        const actions = document.createElement("div");
+        actions.className = "message-actions";
+
+        const copy = document.createElement("button");
+        copy.textContent = "Copy response";
+
+        copy.onclick = () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => {
+                        copy.textContent = "Copied!";
+                        setTimeout(() => copy.textContent = "Copy response", 1500);
+                    })
+                    .catch(() => alert("Unable to copy this response."));
+            } else {
+                alert("Clipboard access is unavailable in this browser.");
+            }
+        };
+
+        actions.appendChild(copy);
+        body.appendChild(actions);
+    }
+
+    row.appendChild(avatar);
+    row.appendChild(body);
+
+    messages.appendChild(row);
+
+    if (save && currentConversation) {
+        currentConversation.messages.push({text, sender});
+    }
+
+    scrollToBottom();
+
+}
+
+
+// ========================================
+// 8. QUICK REPLIES
+// ========================================
+
+function showQuickReplies(items) {
+
+    const container = document.getElementById("quickReplies");
+
+    container.innerHTML = "";
+
+    items.forEach(item => {
+
+        const button = document.createElement("button");
+
+        button.textContent = item;
+
+        button.onclick = () => quickAsk(item);
+
+        container.appendChild(button);
+
+    });
+
+}
+
+
+// ========================================
+// 9. NLP PANEL UPDATE
+// ========================================
+
+function updateNLP(message, result) {
+
+    document.getElementById("originalText").textContent =
+        message.slice(0, 50);
+
+    document.getElementById("cleanedText").textContent =
+        result.cleaned.slice(0, 50);
+
+    document.getElementById("tokenCount").textContent =
+        result.tokens.length;
+
+    document.getElementById("detectedIntent").textContent =
+        result.intent;
+
+    document.getElementById("matchScore").textContent =
+        result.score;
+
+    document.getElementById("confidenceText").textContent =
+        result.confidence + "%";
+
+    document.getElementById("confidenceBar").style.width =
+        result.confidence + "%";
+
+}
+
+
+// ========================================
+// 10. CONVERSATION STATISTICS
+// ========================================
+
+function updateHistory() {
+
+    const history = document.getElementById("historyList");
+
+    history.innerHTML = "";
+
+    conversations.forEach(conversation => {
+
+        const item = document.createElement("div");
+
+        item.className = "history-item" +
+            (conversation === currentConversation ? " active" : "");
+
+        const icon = document.createElement("span");
+        icon.textContent = "▤";
+
+        const label = document.createElement("span");
+        label.textContent = conversation.title;
+
+        item.appendChild(icon);
+        item.appendChild(label);
+
+        item.onclick = () => loadConversation(conversation.id);
+
+        history.appendChild(item);
+
+    });
+
+    filterHistory();
+
+}
+
+
+function filterHistory() {
+
+    const search = document.getElementById("historySearch")
+        .value.toLowerCase();
+
+    document.querySelectorAll(".history-item").forEach(item => {
+
+        item.style.display =
+            item.textContent.toLowerCase().includes(search)
+                ? "flex"
+                : "none";
+
+    });
+
+}
+
+
+// ========================================
+// 11. CREATE A NEW CONVERSATION
+// ========================================
+
+function newChat() {
+
+    currentConversation = {
+        id: Date.now(),
+        title: "New conversation",
+        messages: []
+    };
+
+    conversations.unshift(currentConversation);
+
+    document.getElementById("messages").innerHTML = "";
+
+    document.getElementById("welcome").style.display = "block";
+    document.getElementById("suggestions").style.display = "grid";
+
+    showQuickReplies([]);
+
+    updateHistory();
+
+    welcome();
+
+}
+
+
+function loadConversation(id) {
+
+    const conversation = conversations.find(c => c.id === id);
+
+    if (!conversation) return;
+
+    currentConversation = conversation;
+
+    document.getElementById("messages").innerHTML = "";
+
+    document.getElementById("welcome").style.display = "none";
+    document.getElementById("suggestions").style.display = "none";
+
+    conversation.messages.forEach(message => {
+        addMessage(message.text, message.sender, false);
+    });
+
+    updateHistory();
+
+}
+
+
+// ========================================
+// 12. WELCOME MESSAGE
+// ========================================
+
+function welcome() {
+
+    // The initial greeting is shown in the welcome screen.
+    // No extra message is necessary until the customer asks a question.
+
+}
+
+
+// ========================================
+// 13. SEND MESSAGE
+// ========================================
+
+let isProcessing = false;
+
+function sendMessage() {
+
+    if (isProcessing) return;
+
+    const input = document.getElementById("userInput");
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    if (!currentConversation) {
+        newChat();
+    }
+
+    document.getElementById("welcome").style.display = "none";
+    document.getElementById("suggestions").style.display = "none";
+
+    addMessage(message, "user");
+
+    if (currentConversation.title === "New conversation") {
+        currentConversation.title =
+            message.length > 28
+                ? message.substring(0, 28) + "..."
+                : message;
+    }
+
+    input.value = "";
+
+    totalMessages++;
+
+    isProcessing = true;
+
+    document.getElementById("typing").style.display = "flex";
+
+    showQuickReplies([]);
+
+    scrollToBottom();
+
+    setTimeout(() => {
+
+        const result = recogniseIntent(message);
+
+        const generated = generateResponse(result);
+
+        updateNLP(message, result);
+
+        document.getElementById("typing").style.display = "none";
+
+        addMessage(generated.text, "bot");
+
+        showQuickReplies(generated.suggestions);
+
+        updateHistory();
+
+        isProcessing = false;
+
+        console.log("Customer message:", message);
+        console.log("Preprocessed text:", result.cleaned);
+        console.log("Tokens:", result.tokens);
+        console.log("Intent:", result.intent);
+        console.log("Matching score:", result.score);
+        console.log("Confidence estimate:", result.confidence);
+        console.log("Response:", generated.text);
+
+    }, 800);
+
+}
+
+
+// ========================================
+// 14. QUICK QUESTION
+// ========================================
+
+function quickAsk(question) {
+
+    document.getElementById("userInput").value = question;
+
+    sendMessage();
+
+}
+
+
+// ========================================
+// 15. CLEAR CURRENT CHAT
+// ========================================
+
+function clearCurrentChat() {
+
+    if (!currentConversation) return;
+
+    currentConversation.messages = [];
+    currentConversation.title = "New conversation";
+
+    document.getElementById("messages").innerHTML = "";
+
+    document.getElementById("welcome").style.display = "block";
+    document.getElementById("suggestions").style.display = "grid";
+
+    showQuickReplies([]);
+
+    updateHistory();
+
+}
+
+
+// ========================================
+// 16. NLP PANEL TOGGLE
+// ========================================
+
+function toggleNLP() {
+
+    document.getElementById("nlpPanel")
+        .classList.toggle("open");
+
+}
+
+
+// ========================================
+// 17. SCROLL TO LATEST MESSAGE
+// ========================================
+
+function scrollToBottom() {
+
+    const area = document.getElementById("chatScroll");
+
+    setTimeout(() => {
+        area.scrollTop = area.scrollHeight;
+    }, 50);
+
+}
+
+
+// ========================================
+// 18. INITIALISE CHATBOT
+// ========================================
+
+currentConversation = {
+    id: Date.now(),
+    title: "New conversation",
+    messages: []
+};
+
+conversations.push(currentConversation);
+
+updateHistory();
+
+document.getElementById("userInput")
+    .addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+
+    });
+
+welcome();
+
+</script>
+
+</body>
+</html>
