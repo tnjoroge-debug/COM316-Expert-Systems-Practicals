@@ -1,0 +1,1006 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classic AI Lab | RAG Conversational Agent</title>
+<style>
+:root{
+ --primary:#2563eb;--dark:#101b35;--background:#eef3f9;
+ --surface:#fff;--text:#172033;--muted:#58677d;
+ --border:#d8e1ec;--green:#15803d;--purple:#7547c8;
+ --soft:#f5f8fc;--cyan:#0891b2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--text);
+ font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:14px}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+ width:255px;background:var(--dark);color:white;padding:23px 16px;
+ display:flex;flex-direction:column;flex-shrink:0
+}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 27px}
+.brand-icon{
+ width:44px;height:44px;border-radius:13px;
+ background:linear-gradient(135deg,#3b82f6,#06b6d4);
+ display:grid;place-items:center;font-size:24px
+}
+.brand h2{font-size:18px;margin:0}
+.brand small{display:block;color:#c2cee0;margin-top:4px;font-size:11px}
+.side-heading{
+ font-size:10px;letter-spacing:1.2px;text-transform:uppercase;
+ color:#aebbd0;font-weight:800;margin:15px 8px 10px
+}
+.nav-item{
+ display:flex;align-items:center;gap:11px;padding:12px 11px;
+ color:#d3ddec;border-radius:9px;margin-bottom:5px;
+ font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent
+}
+.nav-item:hover,.nav-item.active{background:#20385f;color:white;border-color:#3b5681}
+.nav-icon{width:22px;text-align:center;font-size:16px}
+.side-card{
+ padding:13px;border:1px solid #3a4b68;border-radius:11px;
+ margin:8px 0;background:#172744
+}
+.side-card strong{display:block;font-size:12px;margin-bottom:6px}
+.side-card p{margin:0;color:#c6d1e1;font-size:11px;line-height:1.55}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;
+ background:#34d399;margin-right:7px}
+.sidebar-note{
+ margin-top:auto;border-top:1px solid #35445e;padding:16px 8px 0;
+ color:#bdc9da;font-size:11px;line-height:1.6
+}
+
+/* MAIN */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+ min-height:74px;background:white;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:12px 25px;gap:14px
+}
+.identity{display:flex;align-items:center;gap:12px}
+.avatar{
+ width:43px;height:43px;border-radius:13px;background:#e0edff;
+ display:grid;place-items:center;font-size:22px
+}
+.identity h3{font-size:15px;margin:0 0 5px}
+.identity p{font-size:11px;color:var(--muted);margin:0}
+.online{display:inline-block;width:8px;height:8px;border-radius:50%;
+ background:#16a34a;margin-right:6px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{
+ border:1px solid var(--border);background:white;color:#263449;
+ border-radius:8px;padding:9px 12px;font-size:11px;font-weight:800
+}
+.btn:hover{background:#f1f5f9}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:white}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* WORKSPACE */
+.workspace{
+ display:grid;grid-template-columns:minmax(0,1fr) 330px;
+ gap:17px;padding:18px;flex:1;min-height:0
+}
+.chat-panel{
+ background:white;border:1px solid var(--border);border-radius:15px;
+ display:flex;flex-direction:column;min-height:calc(100vh - 110px);
+ overflow:hidden
+}
+.chat-header{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:14px 19px;border-bottom:1px solid var(--border);gap:10px
+}
+.chat-header strong{font-size:13px}
+.chat-header small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.rag-badge{
+ background:#e8f7ef;color:#087a4e;border-radius:20px;
+ padding:6px 10px;font-size:10px;font-weight:900;white-space:nowrap
+}
+.chat-scroll{flex:1;overflow:auto;padding:20px 24px}
+.welcome{text-align:center;padding:24px 10px 20px}
+.welcome-icon{
+ width:65px;height:65px;border-radius:20px;
+ background:linear-gradient(135deg,#dbeafe,#cffafe);
+ display:grid;place-items:center;margin:0 auto 14px;font-size:30px
+}
+.welcome h1{font-size:25px;letter-spacing:-.5px;margin:0 0 10px}
+.welcome p{max-width:620px;margin:auto;color:var(--muted);
+ line-height:1.65;font-size:13px}
+.demo-label{
+ display:inline-block;margin-top:12px;background:#eff6ff;color:#1d4ed8;
+ padding:6px 10px;border-radius:20px;font-size:10px;font-weight:900
+}
+.suggestions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;max-width:700px;margin:20px auto 25px
+}
+.suggestion{
+ border:1px solid var(--border);background:white;border-radius:11px;
+ padding:13px;text-align:left;transition:.15s
+}
+.suggestion:hover{border-color:#60a5fa;background:#f8fbff;transform:translateY(-1px)}
+.suggestion .emoji{font-size:19px;display:block;margin-bottom:7px}
+.suggestion strong{display:block;font-size:12px;margin-bottom:4px}
+.suggestion small{color:var(--muted);font-size:11px;line-height:1.4}
+.messages{max-width:850px;margin:auto}
+.message{display:flex;gap:10px;margin:18px 0;align-items:flex-start}
+.message.user{flex-direction:row-reverse}
+.msg-avatar{
+ width:34px;height:34px;flex-shrink:0;border-radius:10px;
+ background:#e0edff;display:grid;place-items:center
+}
+.message.user .msg-avatar{background:#dbeafe}
+.msg-body{max-width:88%;min-width:0}
+.meta{font-size:10px;color:#718096;margin-bottom:6px;display:flex;gap:8px}
+.meta strong{color:#25334a}
+.bubble{
+ padding:12px 15px;border-radius:4px 13px 13px 13px;
+ background:#f0f4f9;color:#1e293b;line-height:1.65;
+ font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere
+}
+.message.user .bubble{background:var(--primary);color:white;border-radius:13px 4px 13px 13px}
+.citations{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.citation{
+ border:1px solid #b9dfce;background:#effaf4;color:#087a4e;
+ border-radius:7px;padding:5px 8px;font-size:10px;font-weight:800
+}
+.answer-note{font-size:10px;color:#718096;margin-top:7px}
+.typing{display:none;align-items:center;gap:10px;margin:15px 0}
+.typing-bubble{background:#f0f4f9;padding:12px 15px;border-radius:12px;display:flex;gap:5px}
+.typing-bubble i{width:7px;height:7px;border-radius:50%;background:#64748b;animation:bounce 1s infinite}
+.typing-bubble i:nth-child(2){animation-delay:.15s}
+.typing-bubble i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.quick-replies{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px 44px}
+.quick-replies button{
+ border:1px solid #c7d9f4;background:#f4f8ff;color:#1d4ed8;
+ border-radius:20px;padding:7px 10px;font-size:10px;font-weight:800
+}
+
+/* COMPOSER */
+.composer-area{border-top:1px solid var(--border);padding:14px 19px;background:white}
+.composer{max-width:850px;margin:auto}
+.input-wrap{
+ display:flex;align-items:center;border:1px solid #c5d1e0;
+ border-radius:13px;padding:5px;box-shadow:0 2px 9px #0f172a0b
+}
+.input-wrap:focus-within{border-color:#60a5fa;box-shadow:0 0 0 3px #2563eb12}
+.input-wrap input{flex:1;min-width:0;border:0;outline:0;padding:11px;font-size:13px}
+.send{
+ width:40px;height:40px;border:0;border-radius:10px;
+ background:var(--primary);color:white;font-size:19px;font-weight:800
+}
+.composer-foot{display:flex;justify-content:space-between;color:#78869a;
+ font-size:10px;padding:8px 4px 0;gap:8px}
+
+/* RIGHT DIAGNOSTICS */
+.right-column{display:flex;flex-direction:column;gap:13px;min-width:0}
+.info-card{background:white;border:1px solid var(--border);border-radius:14px;padding:15px}
+.info-card h3{font-size:13px;margin:0 0 12px}
+.system-status{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:10px;border-radius:9px;background:#effaf4;border:1px solid #ccebd9;
+ margin-bottom:11px
+}
+.system-status strong{font-size:11px;color:#087a4e}
+.system-status span{font-size:10px;color:#087a4e}
+.metric{
+ display:flex;justify-content:space-between;gap:10px;
+ padding:8px 0;border-bottom:1px solid #edf1f6;font-size:11px
+}
+.metric:last-child{border:0}
+.metric span{color:var(--muted)}
+.metric strong{color:#1d4ed8;text-align:right}
+.pipeline{display:flex;flex-direction:column;gap:7px}
+.pipeline-step{
+ display:flex;align-items:center;gap:9px;padding:8px 9px;
+ border:1px solid #e6ebf2;border-radius:8px;background:#f8fafc
+}
+.pipeline-step .num{
+ width:23px;height:23px;border-radius:7px;background:#e7edf7;
+ display:grid;place-items:center;font-size:10px;font-weight:900;color:#52627a
+}
+.pipeline-step strong{font-size:10px;display:block}
+.pipeline-step small{font-size:9px;color:var(--muted)}
+.pipeline-step.active{border-color:#93b5ff;background:#eff5ff}
+.pipeline-step.active .num{background:#2563eb;color:white}
+.pipeline-step.done{border-color:#a8ddc3;background:#f0faf5}
+.pipeline-step.done .num{background:#168b68;color:white}
+.doc-result{
+ border:1px solid var(--border);border-radius:9px;padding:10px;margin-bottom:8px
+}
+.doc-result strong{display:block;font-size:10px;margin-bottom:5px;line-height:1.4}
+.doc-result p{font-size:10px;color:var(--muted);line-height:1.5;margin:0}
+.score-line{height:6px;background:#e8edf5;border-radius:9px;margin-top:8px;overflow:hidden}
+.score-line div{height:100%;background:#168b68}
+.score-caption{font-size:9px;color:var(--muted);margin-top:5px}
+.empty{font-size:11px;color:#8793a5;line-height:1.55}
+.tabs{display:flex;gap:5px;margin-bottom:10px}
+.tab{
+ border:1px solid var(--border);background:white;color:#52627a;
+ border-radius:7px;padding:7px 9px;font-size:10px;font-weight:800
+}
+.tab.active{background:#eff6ff;color:#1d4ed8;border-color:#bfd5ff}
+.panel-content{display:none}
+.panel-content.active{display:block}
+pre{
+ white-space:pre-wrap;overflow-wrap:anywhere;background:#14233d;
+ color:#e4edff;padding:11px;border-radius:8px;font-size:10px;
+ line-height:1.55;max-height:260px;overflow:auto;margin:0
+}
+.kb-doc{
+ padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:7px
+}
+.kb-doc strong{font-size:10px;display:block;margin-bottom:5px}
+.kb-doc p{font-size:10px;color:var(--muted);line-height:1.45;margin:0}
+.small-muted{font-size:10px;color:var(--muted);line-height:1.5}
+.footer-note{font-size:9px;color:#8995a7;line-height:1.5;margin-top:10px}
+@media(max-width:1150px){
+ .workspace{grid-template-columns:minmax(0,1fr) 290px}
+ .sidebar{width:220px}
+}
+@media(max-width:900px){
+ .sidebar{display:none}
+ .workspace{grid-template-columns:1fr}
+ .right-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chat-panel{min-height:650px}
+}
+@media(max-width:620px){
+ .topbar{align-items:flex-start;flex-direction:column;padding:13px}
+ .workspace{padding:9px}
+ .right-column{display:flex}
+ .chat-scroll{padding:14px 11px}
+ .welcome h1{font-size:21px}
+ .suggestions{grid-template-columns:1fr}
+ .composer-area{padding:10px}
+ .msg-body{max-width:88%}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+ <div class="brand">
+  <div class="brand-icon">✦</div>
+  <div>
+   <h2>Classic AI Lab</h2>
+   <small>Retrieval-Augmented Generation</small>
+  </div>
+ </div>
+
+ <div class="side-heading">Workspace</div>
+ <div class="nav-item active" onclick="showSection('chat')"><span class="nav-icon">▣</span> RAG Assistant</div>
+ <div class="nav-item" onclick="showSection('retrieval')"><span class="nav-icon">⌕</span> Retrieval Explorer</div>
+ <div class="nav-item" onclick="showSection('prompt')"><span class="nav-icon">⌘</span> Prompt Inspector</div>
+ <div class="nav-item" onclick="showSection('knowledge')"><span class="nav-icon">▤</span> Knowledge Base</div>
+
+ <div class="side-heading">System configuration</div>
+ <div class="side-card">
+  <strong><span class="status-dot"></span>Retrieval engine active</strong>
+  <p>TF-IDF vector representation and cosine similarity search.</p>
+ </div>
+ <div class="side-card">
+  <strong>Grounding strategy</strong>
+  <p>Retrieve relevant document chunks and inject them into the answer-generation prompt.</p>
+ </div>
+
+ <div class="side-heading">Learning objective</div>
+ <div class="side-card">
+  <strong>Explore the RAG workflow</strong>
+  <p>Observe how a question is transformed into a search, how supporting evidence is retrieved and how the prompt is constructed.</p>
+ </div>
+
+ <div class="sidebar-note">
+  <span class="status-dot"></span> Local demonstration environment<br>
+  No external API connection required.<br>
+  <br>Classic AI Laboratory
+ </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<header class="topbar">
+ <div class="identity">
+  <div class="avatar">🤖</div>
+  <div>
+   <h3>RAG Conversational Assistant</h3>
+   <p><span class="online"></span>Knowledge-grounded AI demonstration</p>
+  </div>
+ </div>
+ <div class="top-actions">
+  <button class="btn" onclick="toggleKnowledge()">Knowledge documents</button>
+  <button class="btn" onclick="showPrompt()">View prompt</button>
+  <button class="btn primary" onclick="resetDemo()">↻ Reset session</button>
+ </div>
+</header>
+
+<section class="workspace">
+
+<!-- CHAT -->
+<div class="chat-panel" id="chatSection">
+ <div class="chat-header">
+  <div>
+   <strong>Classic Customer Knowledge Assistant</strong>
+   <small>Ask questions and receive answers supported by retrieved documents</small>
+  </div>
+  <span class="rag-badge">● RAG ACTIVE</span>
+ </div>
+
+ <div class="chat-scroll" id="chatScroll">
+  <div class="welcome" id="welcome">
+   <div class="welcome-icon">✧</div>
+   <h1>Ask. Retrieve. Generate.</h1>
+   <p>
+    This conversational agent searches its knowledge base before answering.
+    It retrieves relevant information, constructs a context-aware prompt and
+    generates an answer using the available evidence.
+   </p>
+   <span class="demo-label">RETRIEVAL-AUGMENTED GENERATION</span>
+  </div>
+
+  <div class="suggestions" id="suggestions">
+   <button class="suggestion" onclick="quickAsk('What types of animal feeds are available?')">
+    <span class="emoji">🐄</span>
+    <strong>Available products</strong>
+    <small>Retrieve the animal feed product catalogue.</small>
+   </button>
+   <button class="suggestion" onclick="quickAsk('How much does chick mash cost per 70 kg bag?')">
+    <span class="emoji">💰</span>
+    <strong>Product pricing</strong>
+    <small>Find the relevant price information.</small>
+   </button>
+   <button class="suggestion" onclick="quickAsk('How does your delivery service work?')">
+    <span class="emoji">🚚</span>
+    <strong>Delivery information</strong>
+    <small>Retrieve delivery and collection guidelines.</small>
+   </button>
+   <button class="suggestion" onclick="quickAsk('What should I do if I receive damaged animal feed?')">
+    <span class="emoji">📋</span>
+    <strong>Customer complaints</strong>
+    <small>Search the customer complaints policy.</small>
+   </button>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="typing" id="typing">
+   <div class="msg-avatar">🤖</div>
+   <div>
+    <div class="typing-bubble"><i></i><i></i><i></i></div>
+    <div class="small-muted" id="typingLabel" style="margin-top:5px">Searching knowledge base...</div>
+   </div>
+  </div>
+
+  <div class="quick-replies" id="quickReplies"></div>
+ </div>
+
+ <div class="composer-area">
+  <div class="composer">
+   <div class="input-wrap">
+    <input id="userInput" type="text" placeholder="Ask anything about products, prices, orders or policies..." autocomplete="off">
+    <button class="send" id="sendButton" onclick="sendMessage()">↑</button>
+   </div>
+   <div class="composer-foot">
+    <span id="engineLabel">TF-IDF retrieval · Cosine similarity · Grounded response</span>
+    <span>Press Enter to send</span>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- RIGHT COLUMN -->
+<aside class="right-column">
+
+ <div class="info-card">
+  <h3>RAG system status</h3>
+  <div class="system-status">
+   <strong><span class="status-dot"></span>System operational</strong>
+   <span id="statusText">Waiting</span>
+  </div>
+  <div class="metric"><span>Retrieval engine</span><strong>TF-IDF vectors</strong></div>
+  <div class="metric"><span>Similarity measure</span><strong>Cosine similarity</strong></div>
+  <div class="metric"><span>Knowledge documents</span><strong id="docCount">6</strong></div>
+  <div class="metric"><span>Conversation turns</span><strong id="turnCount">0</strong></div>
+  <div class="metric"><span>Retrieved chunks</span><strong id="chunkCount">0</strong></div>
+  <div class="metric"><span>Top similarity</span><strong id="topScore">—</strong></div>
+ </div>
+
+ <div class="info-card">
+  <h3>RAG processing pipeline</h3>
+  <div class="pipeline">
+   <div class="pipeline-step" id="step1"><div class="num">1</div><div><strong>Receive user query</strong><small>Capture the question</small></div></div>
+   <div class="pipeline-step" id="step2"><div class="num">2</div><div><strong>Vectorise query</strong><small>Convert text into a vector representation</small></div></div>
+   <div class="pipeline-step" id="step3"><div class="num">3</div><div><strong>Similarity search</strong><small>Compare query with document vectors</small></div></div>
+   <div class="pipeline-step" id="step4"><div class="num">4</div><div><strong>Retrieve context</strong><small>Select relevant document chunks</small></div></div>
+   <div class="pipeline-step" id="step5"><div class="num">5</div><div><strong>Construct prompt</strong><small>Inject evidence into the prompt</small></div></div>
+   <div class="pipeline-step" id="step6"><div class="num">6</div><div><strong>Generate response</strong><small>Produce a grounded answer</small></div></div>
+  </div>
+ </div>
+
+ <div class="info-card" id="diagnosticsCard">
+  <h3>Retrieval intelligence</h3>
+  <div class="tabs">
+   <button class="tab active" onclick="switchTab('retrieved',this)">Sources</button>
+   <button class="tab" onclick="switchTab('promptPanel',this)">Prompt</button>
+   <button class="tab" onclick="switchTab('knowledgePanel',this)">Documents</button>
+  </div>
+
+  <div class="panel-content active" id="retrieved">
+   <p class="empty">Retrieved source documents will appear here after you submit a question.</p>
+  </div>
+
+  <div class="panel-content" id="promptPanel">
+   <p class="small-muted" style="margin-bottom:8px">The constructed prompt supplied to the answer-generation stage.</p>
+   <pre id="promptText">The prompt will appear here after retrieval.</pre>
+   <button class="btn" style="margin-top:9px" onclick="copyPrompt()">Copy prompt</button>
+  </div>
+
+  <div class="panel-content" id="knowledgePanel">
+   <p class="small-muted">Documents currently available to the retrieval engine.</p>
+   <div id="knowledgeList"></div>
+  </div>
+ </div>
+
+ <div class="info-card">
+  <h3>Learning insight</h3>
+  <p class="small-muted" id="learningInsight">
+   RAG combines information retrieval with language generation. The retrieved documents provide additional context that can help the model answer questions using an organisation's own information.
+  </p>
+  <p class="footer-note">
+   This version uses a local TF-IDF retrieval engine and simulated answer generation. It does not connect to a real LLM or external vector database.
+  </p>
+ </div>
+
+</aside>
+</section>
+</main>
+</div>
+
+<script>
+// =====================================================
+// 1. KNOWLEDGE BASE: DOCUMENTS AND DOCUMENT CHUNKS
+// =====================================================
+
+const documents = [
+{
+ id:"DOC-001",
+ title:"Animal Feed Product Catalogue",
+ chunks:[
+  "Classic Feeds manufactures animal feeds for poultry and livestock. Products include chick mash, growers mash, layers mash, broiler starter, broiler finisher and dairy meal.",
+  "Chick mash is intended for young chicks. Growers mash supports the development of growing birds. Layers mash is formulated for laying birds.",
+  "Broiler starter is intended for young broiler chickens while broiler finisher supports broilers during the finishing stage. Dairy meal is formulated for dairy livestock."
+ ]
+},
+{
+ id:"DOC-002",
+ title:"Product Price List",
+ chunks:[
+  "The indicative retail price of chick mash is KSh 4,050 per 70 kg bag.",
+  "The indicative retail price of layers mash is KSh 3,700 per 70 kg bag. Kienyeji mash costs KSh 2,300 per 70 kg bag.",
+  "Prices may change depending on ingredient costs and market conditions. Customers should confirm the current price before placing an order."
+ ]
+},
+{
+ id:"DOC-003",
+ title:"Delivery and Collection Policy",
+ chunks:[
+  "Customers can collect orders directly from the mill.",
+  "Delivery can be arranged for bulk purchases subject to location, transport availability and delivery charges.",
+  "Customers should provide their location and quantity when requesting delivery. The sales team confirms the delivery arrangements before an order is dispatched."
+ ]
+},
+{
+ id:"DOC-004",
+ title:"Orders and Payment Procedure",
+ chunks:[
+  "To place an order, customers should specify the feed type, number of bags, bag size and delivery or collection preference.",
+  "The sales team confirms stock availability and the total order value. Payment instructions are provided during order confirmation.",
+  "Customers should retain their payment confirmation for reference."
+ ]
+},
+{
+ id:"DOC-005",
+ title:"Customer Complaints Policy",
+ chunks:[
+  "Customers who receive damaged or incorrect products should contact customer support and provide their order reference, product details and a description of the issue.",
+  "The support team reviews the complaint and advises on the next steps.",
+  "A refund or replacement is not automatic and is subject to verification and approval."
+ ]
+},
+{
+ id:"DOC-006",
+ title:"Product Storage Guidelines",
+ chunks:[
+  "Animal feeds should be stored in a cool, dry and well-ventilated place.",
+  "Bags should be kept off the floor and protected from moisture, direct sunlight, pests and contamination. Opened bags should be properly sealed.",
+  "Customers should observe the recommended product shelf life and use older stock first."
+ ]
+}
+];
+
+const STOPWORDS = new Set([
+ "the","and","for","are","how","what","when","where","which","who",
+ "does","do","is","a","an","of","to","in","on","at","with","my",
+ "your","our","can","i","we","you","it","this","that","should",
+ "would","could","about","please","tell","me","give","from","be",
+ "per","if","there","their","they","have","has","had","was","were",
+ "will","shall","than","then","also","into","through"
+]);
+
+function tokenize(text){
+ return text.toLowerCase()
+  .replace(/[^a-z0-9\s]/g," ")
+  .split(/\s+/)
+  .filter(w=>w.length>1 && !STOPWORDS.has(w));
+}
+
+function allChunks(){
+ return documents.flatMap(doc=>doc.chunks.map((text,index)=>({
+  id:doc.id+"-C"+(index+1),
+  docId:doc.id,
+  title:doc.title,
+  text
+ })));
+}
+
+// =====================================================
+// 2. TF-IDF VECTOR REPRESENTATION
+// =====================================================
+
+function buildVocabulary(texts){
+ return [...new Set(texts.flatMap(tokenize))];
+}
+
+function vectorise(text,vocabulary,corpus){
+ const words=tokenize(text);
+ const vector={};
+ const total=words.length||1;
+
+ vocabulary.forEach(term=>{
+  const tf=words.filter(w=>w===term).length/total;
+  const df=corpus.filter(item=>tokenize(item).includes(term)).length;
+  const idf=Math.log((corpus.length+1)/(df+1))+1;
+  vector[term]=tf*idf;
+ });
+ return vector;
+}
+
+function cosineSimilarity(a,b){
+ let dot=0,magA=0,magB=0;
+ for(const term in a){
+  dot+=a[term]*(b[term]||0);
+  magA+=a[term]*a[term];
+ }
+ for(const term in b)magB+=b[term]*b[term];
+ if(!magA||!magB)return 0;
+ return dot/(Math.sqrt(magA)*Math.sqrt(magB));
+}
+
+// =====================================================
+// 3. RETRIEVAL ENGINE
+// =====================================================
+
+function retrieve(question){
+ const chunks=allChunks();
+ const corpus=chunks.map(c=>c.text);
+ const vocabulary=buildVocabulary([question,...corpus]);
+ const queryVector=vectorise(question,vocabulary,corpus);
+
+ const ranked=chunks.map(chunk=>{
+  const docVector=vectorise(chunk.text,vocabulary,corpus);
+  return {...chunk,score:cosineSimilarity(queryVector,docVector)};
+ }).sort((a,b)=>b.score-a.score);
+
+ return ranked.slice(0,4);
+}
+
+// =====================================================
+// 4. GROUNDED ANSWER GENERATION SIMULATION
+// Selects supporting sentences from retrieved chunks.
+// A real implementation would call an LLM here.
+// =====================================================
+
+function generateAnswer(question,retrieved){
+ const queryTerms=[...new Set(tokenize(question))];
+
+ const candidates=retrieved
+  .filter(c=>c.score>=0.055)
+  .flatMap(c=>c.text.split(/(?<=[.!?])\s+/).map(sentence=>{
+   const terms=tokenize(sentence);
+   const overlap=terms.filter(w=>queryTerms.includes(w)).length;
+   return {sentence,source:c,overlap};
+  }))
+  .filter(x=>x.overlap>0)
+  .sort((a,b)=>b.overlap-a.overlap);
+
+ if(!candidates.length){
+  return {
+   answer:"I could not find sufficiently relevant supporting information in the available knowledge base to answer that question reliably. I do not want to invent an answer. Please contact the appropriate support team for confirmation.",
+   sources:[],
+   confidence:"Insufficient evidence"
+  };
+ }
+
+ const selected=[];
+ candidates.forEach(item=>{
+  if(!selected.some(x=>x.sentence===item.sentence)&&selected.length<4){
+   selected.push(item);
+  }
+ });
+
+ const answer=selected.map(x=>x.sentence).join(" ");
+
+ return {
+  answer,
+  sources:[...new Map(selected.map(x=>[x.source.docId,x.source])).values()],
+  confidence:selected.length>=2?"Evidence retrieved":"Limited evidence"
+ };
+}
+
+// =====================================================
+// 5. PROMPT CONSTRUCTION
+// =====================================================
+
+function constructPrompt(question,retrieved){
+ const usable=retrieved.filter(c=>c.score>=0.055);
+
+ const context=usable.length
+  ?usable.map(c=>`[${c.id}] ${c.title}\n${c.text}`).join("\n\n")
+  :"No sufficiently relevant supporting documents were retrieved.";
+
+ return `SYSTEM ROLE:
+You are the Classic Feeds customer support assistant.
+
+INSTRUCTIONS:
+1. Answer the user's question using the retrieved reference context.
+2. Do not invent prices, policies or product information.
+3. If the context does not contain enough information, clearly state that.
+4. Keep the response clear and relevant.
+5. Identify the source documents supporting your answer.
+
+RETRIEVED REFERENCE CONTEXT:
+${context}
+
+USER QUESTION:
+${question}
+
+RESPONSE:
+Generate an accurate answer grounded in the supplied context.`;
+}
+
+// =====================================================
+// 6. USER INTERFACE AND APPLICATION STATE
+// =====================================================
+
+let turns=0;
+let busy=false;
+let lastPrompt="";
+let lastRetrieved=[];
+
+function addMessage(text,sender,sources=[]){
+ const row=document.createElement("div");
+ row.className="message "+sender;
+
+ const avatar=document.createElement("div");
+ avatar.className="msg-avatar";
+ avatar.textContent=sender==="user"?"👤":"🤖";
+
+ const body=document.createElement("div");
+ body.className="msg-body";
+
+ const meta=document.createElement("div");
+ meta.className="meta";
+
+ const name=document.createElement("strong");
+ name.textContent=sender==="user"?"You":"RAG Knowledge Assistant";
+
+ const time=document.createElement("span");
+ time.textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ meta.append(name,time);
+
+ const bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.textContent=text;
+ body.append(meta,bubble);
+
+ if(sources.length){
+  const citationBox=document.createElement("div");
+  citationBox.className="citations";
+  sources.forEach(source=>{
+   const citation=document.createElement("span");
+   citation.className="citation";
+   citation.textContent="▤ "+source.id;
+   citation.title=source.title;
+   citationBox.appendChild(citation);
+  });
+  body.appendChild(citationBox);
+
+  const note=document.createElement("div");
+  note.className="answer-note";
+  note.textContent="Reference documents retrieved from the knowledge base. Answer generation is simulated in this demonstration.";
+  body.appendChild(note);
+ }
+
+ row.append(avatar,body);
+ document.getElementById("messages").appendChild(row);
+ scrollBottom();
+}
+
+function updateStep(active){
+ for(let i=1;i<=6;i++){
+  const el=document.getElementById("step"+i);
+  el.classList.remove("active","done");
+  if(i<active)el.classList.add("done");
+  if(i===active)el.classList.add("active");
+ }
+}
+
+function finishSteps(){
+ for(let i=1;i<=6;i++){
+  const el=document.getElementById("step"+i);
+  el.classList.remove("active");
+  el.classList.add("done");
+ }
+}
+
+function updateMetrics(results){
+ const usable=results.filter(x=>x.score>=0.055);
+ document.getElementById("turnCount").textContent=turns;
+ document.getElementById("chunkCount").textContent=usable.length;
+ document.getElementById("topScore").textContent=
+  usable.length?(usable[0].score*100).toFixed(1)+"%":"No match";
+}
+
+function showRetrieved(results){
+ const box=document.getElementById("retrieved");
+ box.innerHTML="";
+
+ const usable=results.filter(x=>x.score>=0.055);
+ if(!usable.length){
+  box.innerHTML='<p class="empty">No chunks passed the retrieval relevance threshold. The assistant should avoid unsupported answers.</p>';
+  return;
+ }
+
+ usable.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="doc-result";
+
+  const title=document.createElement("strong");
+  title.textContent=item.id+" · "+item.title;
+
+  const content=document.createElement("p");
+  content.textContent=item.text;
+
+  const bar=document.createElement("div");
+  bar.className="score-line";
+  const fill=document.createElement("div");
+  fill.style.width=Math.min(item.score*100,100)+"%";
+  bar.appendChild(fill);
+
+  const score=document.createElement("div");
+  score.className="score-caption";
+  score.textContent="Cosine similarity: "+item.score.toFixed(4);
+
+  card.append(title,content,bar,score);
+  box.appendChild(card);
+ });
+}
+
+function renderKnowledge(){
+ const box=document.getElementById("knowledgeList");
+ box.innerHTML="";
+
+ documents.forEach(doc=>{
+  const card=document.createElement("div");
+  card.className="kb-doc";
+
+  const title=document.createElement("strong");
+  title.textContent=doc.id+" · "+doc.title;
+
+  const detail=document.createElement("p");
+  detail.textContent=doc.chunks.length+" document chunks indexed";
+
+  card.append(title,detail);
+  box.appendChild(card);
+ });
+ document.getElementById("docCount").textContent=documents.length;
+}
+
+// =====================================================
+// 7. MAIN RAG PROCESS
+// =====================================================
+
+function sendMessage(){
+ if(busy)return;
+
+ const input=document.getElementById("userInput");
+ const question=input.value.trim();
+ if(!question)return;
+
+ busy=true;
+ document.getElementById("sendButton").disabled=true;
+ document.getElementById("welcome").style.display="none";
+ document.getElementById("suggestions").style.display="none";
+
+ addMessage(question,"user");
+ input.value="";
+ turns++;
+ document.getElementById("turnCount").textContent=turns;
+
+ const typing=document.getElementById("typing");
+ typing.style.display="flex";
+ const label=document.getElementById("typingLabel");
+ const status=document.getElementById("statusText");
+
+ updateStep(1);
+ status.textContent="Query received";
+ label.textContent="Receiving and analysing user query...";
+
+ setTimeout(()=>{
+  // Step 2: query vectorisation
+  updateStep(2);
+  label.textContent="Converting query into a vector representation...";
+
+  setTimeout(()=>{
+   // Step 3: similarity search
+   updateStep(3);
+   status.textContent="Searching";
+   label.textContent="Comparing query vector with document vectors...";
+
+   const results=retrieve(question);
+   lastRetrieved=results;
+
+   setTimeout(()=>{
+    // Step 4: retrieve context
+    updateStep(4);
+    label.textContent="Selecting relevant document chunks...";
+    showRetrieved(results);
+    updateMetrics(results);
+
+    setTimeout(()=>{
+     // Step 5: construct prompt
+     updateStep(5);
+     label.textContent="Injecting retrieved context into the prompt...";
+     lastPrompt=constructPrompt(question,results);
+     document.getElementById("promptText").textContent=lastPrompt;
+
+     setTimeout(()=>{
+      // Step 6: generate response
+      updateStep(6);
+      status.textContent="Generating response";
+      label.textContent="Generating a grounded answer...";
+
+      const result=generateAnswer(question,results);
+
+      setTimeout(()=>{
+       typing.style.display="none";
+       finishSteps();
+
+       addMessage(result.answer,"bot",result.sources);
+
+       status.textContent=result.sources.length?"Grounded response":"No supporting evidence";
+       document.getElementById("learningInsight").textContent=
+        result.sources.length
+        ?"The assistant retrieved "+result.sources.length+" supporting source document(s). The answer is based on retrieved text rather than an unsupported response."
+        :"The retrieval process did not find sufficient supporting evidence. A reliable RAG system should acknowledge this rather than invent information.";
+
+       document.getElementById("sendButton").disabled=false;
+       busy=false;
+       scrollBottom();
+      },450);
+     },400);
+    },400);
+   },400);
+  },350);
+ },250);
+}
+
+// =====================================================
+// 8. NAVIGATION AND TABS
+// =====================================================
+
+function switchTab(panel,button){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel-content").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+ document.getElementById(panel).classList.add("active");
+}
+
+function showSection(section){
+ const navItems=document.querySelectorAll(".nav-item");
+ navItems.forEach(x=>x.classList.remove("active"));
+
+ if(section==="retrieval"){
+  switchTab("retrieved",document.querySelectorAll(".tab")[0]);
+  document.getElementById("diagnosticsCard").scrollIntoView({behavior:"smooth",block:"center"});
+ }else if(section==="prompt"){
+  switchTab("promptPanel",document.querySelectorAll(".tab")[1]);
+  document.getElementById("diagnosticsCard").scrollIntoView({behavior:"smooth",block:"center"});
+ }else if(section==="knowledge"){
+  switchTab("knowledgePanel",document.querySelectorAll(".tab")[2]);
+  document.getElementById("diagnosticsCard").scrollIntoView({behavior:"smooth",block:"center"});
+ }else{
+  document.getElementById("chatSection").scrollIntoView({behavior:"smooth"});
+ }
+ event.currentTarget.classList.add("active");
+}
+
+function toggleKnowledge(){
+ switchTab("knowledgePanel",document.querySelectorAll(".tab")[2]);
+ document.getElementById("diagnosticsCard").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function showPrompt(){
+ switchTab("promptPanel",document.querySelectorAll(".tab")[1]);
+ document.getElementById("diagnosticsCard").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function quickAsk(question){
+ if(busy)return;
+ document.getElementById("userInput").value=question;
+ sendMessage();
+}
+
+function copyPrompt(){
+ if(!lastPrompt){
+  alert("Submit a question first to construct a prompt.");
+  return;
+ }
+ navigator.clipboard?.writeText(lastPrompt)
+  .then(()=>alert("Prompt copied."))
+  .catch(()=>alert("Clipboard access is unavailable in this browser."));
+}
+
+function resetDemo(){
+ if(busy)return;
+
+ document.getElementById("messages").innerHTML="";
+ document.getElementById("quickReplies").innerHTML="";
+ document.getElementById("welcome").style.display="block";
+ document.getElementById("suggestions").style.display="grid";
+ document.getElementById("retrieved").innerHTML=
+  '<p class="empty">Retrieved source documents will appear here after you submit a question.</p>';
+ document.getElementById("promptText").textContent="The prompt will appear here after retrieval.";
+ document.getElementById("userInput").value="";
+ document.getElementById("typing").style.display="none";
+
+ turns=0;
+ lastPrompt="";
+ lastRetrieved=[];
+
+ document.getElementById("turnCount").textContent="0";
+ document.getElementById("chunkCount").textContent="0";
+ document.getElementById("topScore").textContent="—";
+ document.getElementById("statusText").textContent="Waiting";
+
+ for(let i=1;i<=6;i++){
+  document.getElementById("step"+i).classList.remove("active","done");
+ }
+ document.getElementById("learningInsight").textContent=
+  "RAG combines information retrieval with language generation. The retrieved documents provide additional context that can help the model answer questions using an organisation's own information.";
+
+ switchTab("retrieved",document.querySelectorAll(".tab")[0]);
+}
+
+function scrollBottom(){
+ const area=document.getElementById("chatScroll");
+ setTimeout(()=>area.scrollTop=area.scrollHeight,50);
+}
+
+document.getElementById("userInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+
+renderKnowledge();
+</script>
+</body>
+</html>
