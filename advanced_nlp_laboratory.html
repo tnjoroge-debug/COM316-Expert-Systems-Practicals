@@ -1,0 +1,1184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advanced NLP Intelligence Laboratory</title>
+
+<style>
+:root{
+--bg:#081321;--panel:#112137;--panel2:#192e46;
+--border:#304963;--text:#f4f7fc;--muted:#a8bbd0;
+--blue:#43a5ff;--green:#38d6a0;--red:#ff6679;
+--yellow:#f3c65e;--purple:#b99aff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Arial,Helvetica,sans-serif;font-size:14px}
+button,textarea{font:inherit}
+button{cursor:pointer}
+header{height:72px;background:#0c1a2b;border-bottom:1px solid var(--border);
+display:flex;justify-content:space-between;align-items:center;padding:0 22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:43px;height:43px;border-radius:11px;
+display:grid;place-items:center;background:linear-gradient(135deg,#1682dc,#19bba4);
+font-size:23px}
+.brand h1{font-size:17px;margin:0}
+.brand p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.status{font-size:10px;color:#72edbd;background:#123c32;
+padding:9px 12px;border-radius:20px}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);
+min-height:calc(100vh - 72px)}
+.sidebar{background:#0c1a2b;border-right:1px solid var(--border);padding:18px 12px}
+.side-label{font-size:10px;letter-spacing:1.4px;color:#8ca6c0;
+font-weight:bold;margin:12px 9px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;
+background:transparent;color:white;border:1px solid transparent;
+padding:12px 9px;border-radius:8px;text-align:left;margin-bottom:7px}
+.nav:hover{background:#1a3048}
+.nav.active{background:#173f62;border-color:#3688c6}
+.nav-icon{width:34px;height:34px;background:#29415d;
+border-radius:8px;display:grid;place-items:center;font-size:17px}
+.nav strong{font-size:12px;display:block}
+.nav small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.side-note{margin-top:24px;background:#152a41;border:1px solid var(--border);
+padding:13px;border-radius:8px;color:var(--muted);font-size:10px;line-height:1.8}
+.side-note strong{color:white}
+main{padding:22px;max-width:1700px;width:100%;margin:auto;min-width:0}
+.page-head{display:flex;justify-content:space-between;align-items:center;
+gap:12px;flex-wrap:wrap;margin-bottom:17px}
+.page-head h2{font-size:22px;margin:0}
+.page-head p{font-size:11px;color:var(--muted);margin:6px 0 0}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap}
+.btn{background:#203952;border:1px solid #3a5672;color:white;
+padding:9px 12px;border-radius:7px;font-size:10px;font-weight:bold}
+.btn:hover{background:#2b4d6d}
+.btn.primary{background:#176eb6;border-color:#388ed0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--border);
+border-radius:9px;padding:13px}
+.stat label{font-size:10px;color:var(--muted)}
+.stat strong{display:block;font-size:23px;margin-top:8px}
+.stat small{font-size:10px;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:1.05fr .95fr;gap:13px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);
+border-radius:9px;overflow:hidden;min-width:0}
+.panel-head{padding:13px 15px;border-bottom:1px solid var(--border);
+display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel-head strong{font-size:11px;letter-spacing:.4px}
+.panel-head small{font-size:10px;color:var(--muted)}
+.panel-body{padding:14px}
+.label{display:block;font-size:11px;font-weight:bold;margin-bottom:8px}
+textarea{width:100%;height:245px;background:#091625;color:white;
+border:1px solid #3a526d;border-radius:8px;padding:13px;
+font-size:13px;line-height:1.8;resize:vertical;outline:none}
+textarea:focus{border-color:var(--blue)}
+textarea::placeholder{color:#788fa8}
+.input-meta{display:flex;justify-content:space-between;
+font-size:10px;color:var(--muted);margin-top:7px}
+.sample-title{font-size:10px;color:var(--muted);margin:15px 0 8px;font-weight:bold}
+.samples{display:flex;gap:7px;flex-wrap:wrap}
+.sample{background:#203951;border:1px solid #3a5773;color:#e1edfb;
+padding:8px 10px;border-radius:6px;font-size:10px}
+.sample:hover{background:#2b5274}
+.analyse{width:100%;margin-top:14px;padding:14px;border:0;
+border-radius:7px;background:linear-gradient(100deg,#1679c5,#159b9c);
+color:white;font-weight:bold;font-size:12px}
+.analyse:disabled{opacity:.65;cursor:wait}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:15px}
+.stage{background:#172b40;border:1px solid #314a64;
+border-radius:7px;padding:10px 3px;text-align:center;transition:.2s}
+.stage .symbol{font-size:17px}
+.stage strong{font-size:9px;display:block;margin-top:5px}
+.stage small{font-size:8px;color:var(--muted);display:block;margin-top:4px}
+.stage.active{border-color:#47a7ff;background:#163a59}
+.stage.done{border-color:#239d77;background:#123a30}
+.stage.done strong{color:#78edbf}
+.result-status{font-size:10px;color:var(--muted)}
+.progress-track{height:5px;background:#263b51;border-radius:10px;overflow:hidden;margin-top:9px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#42a5ff,#38d6a0);transition:width .3s}
+.results{min-height:370px}
+.empty{padding:35px 16px;text-align:center;border:1px dashed #3b5672;
+border-radius:8px;background:#15283e;color:var(--muted);font-size:12px;line-height:1.8}
+.empty strong{color:white}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.metric{padding:12px;background:#1b3047;border:1px solid #314963;border-radius:7px}
+.metric label{font-size:10px;color:var(--muted)}
+.metric strong{display:block;font-size:21px;margin-top:7px;overflow-wrap:anywhere}
+.metric small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.section{margin-top:17px}
+.section h3{font-size:11px;margin:0 0 9px}
+.row-item{display:flex;justify-content:space-between;align-items:center;
+gap:10px;background:#1a3047;border:1px solid #2c455f;
+padding:10px;border-radius:7px;margin-bottom:6px}
+.row-item strong{font-size:11px;display:block}
+.row-item small{font-size:10px;color:var(--muted);display:block;
+margin-top:4px;line-height:1.5}
+.tag{font-size:9px;padding:5px 8px;border-radius:5px;
+background:#244966;color:#b5ddff;white-space:nowrap}
+.tag.green{background:#104633;color:#78e8bb}
+.tag.red{background:#4c202e;color:#ff9dab}
+.tag.yellow{background:#4a3d1d;color:#ffdc8a}
+.tag.purple{background:#382b52;color:#d6bdff}
+.tag.gray{background:#36465b;color:#d5e0ed}
+.note{background:#172b40;border:1px solid #354c66;
+padding:11px;border-radius:7px;color:#bdcee0;font-size:10px;line-height:1.7;margin-top:11px}
+.subpanel{margin-top:13px}
+.highlight{background:#091625;border:1px solid #344b64;border-radius:7px;
+padding:13px;min-height:90px;font-size:12px;line-height:2.2;overflow-wrap:anywhere}
+mark{padding:3px 4px;border-radius:4px;color:white}
+mark.symptom{background:#176c9d}
+mark.medication{background:#147451}
+mark.dosage{background:#74519c}
+mark.diagnosis{background:#8e622f}
+mark.positive{background:#117a50}
+mark.negative{background:#9c3448}
+mark.uncertain{background:#80651e}
+mark.suspicious{background:#a42d45}
+mark.negated{background:#704c31;text-decoration:line-through}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.legend span{font-size:10px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lower{display:grid;grid-template-columns:1.2fr .8fr;gap:13px;margin-top:13px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:10px}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #2c4056}
+th{color:var(--muted)}
+td{line-height:1.5}
+.token-cloud{display:flex;gap:6px;flex-wrap:wrap}
+.token{background:#203951;border:1px solid #35526e;border-radius:5px;
+padding:6px 8px;font-size:10px}
+.token.hit{background:#174b70;border-color:#398bc3}
+.bar{height:9px;background:#2b4057;border-radius:10px;overflow:hidden}
+.bar div{height:100%;transition:width .4s}
+.bar-label{display:flex;justify-content:space-between;font-size:10px;
+color:var(--muted);margin:10px 0 5px}
+.distribution{display:flex;height:12px;border-radius:10px;overflow:hidden;margin:12px 0}
+.footer{font-size:10px;color:#8298b1;line-height:1.7;margin-top:16px}
+@media(max-width:1050px){.workspace,.lower{grid-template-columns:1fr}}
+@media(max-width:700px){
+header{padding:0 11px}.brand h1{font-size:13px}
+.layout{grid-template-columns:1fr}
+.sidebar{border-right:0;border-bottom:1px solid var(--border);padding:9px}
+.side-label,.side-note{display:none}
+.nav{display:inline-flex;width:auto;margin:0 2px 4px 0;padding:8px}
+.nav small{display:none}
+main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}
+.pipeline{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">✦</div>
+  <div>
+   <h1>Advanced NLP Intelligence Laboratory</h1>
+   <p>Clinical NLP · Financial Sentiment · Phishing Detection</p>
+  </div>
+ </div>
+ <div class="status">● NLP ENGINE READY</div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+ <div class="side-label">INTELLIGENCE MODULES</div>
+
+ <button class="nav active" data-mode="clinical">
+  <span class="nav-icon">⚕</span>
+  <span><strong>Clinical NLP</strong><small>Medical document extraction</small></span>
+ </button>
+
+ <button class="nav" data-mode="financial">
+  <span class="nav-icon">📊</span>
+  <span><strong>Financial NLP</strong><small>Earnings call intelligence</small></span>
+ </button>
+
+ <button class="nav" data-mode="phishing">
+  <span class="nav-icon">🛡</span>
+  <span><strong>Phishing Detection</strong><small>Security language analysis</small></span>
+ </button>
+
+ <div class="side-note">
+  <strong>Advanced NLP pipeline</strong><br>
+  Document input → Preprocessing → Tokenisation → Entity extraction → Classification → Structured output.
+  <br><br>
+  This application runs locally in the browser and requires no API key.
+ </div>
+</aside>
+
+<main>
+
+<div class="page-head">
+ <div>
+  <h2 id="pageTitle">Clinical NLP Intelligence</h2>
+  <p id="pageDescription">Extract structured clinical information from discharge summaries.</p>
+ </div>
+ <div class="toolbar">
+  <button class="btn" id="resetBtn">↺ Reset</button>
+  <button class="btn" id="copyBtn">Copy JSON</button>
+  <button class="btn primary" id="exportBtn">↓ Export JSON</button>
+ </div>
+</div>
+
+<div class="stats">
+ <div class="stat"><label>WORDS PROCESSED</label><strong id="wordsMetric">0</strong><small>Document words</small></div>
+ <div class="stat"><label>ENTITIES FOUND</label><strong id="entitiesMetric">0</strong><small>Recognised mentions</small></div>
+ <div class="stat"><label>SENTENCES</label><strong id="sentencesMetric">0</strong><small>Sentence segments</small></div>
+ <div class="stat"><label>PROCESSING TIME</label><strong id="timeMetric">0 ms</strong><small>Actual browser execution time</small></div>
+</div>
+
+<div class="workspace">
+
+<section class="panel">
+ <div class="panel-head">
+  <strong id="inputHeading">CLINICAL DOCUMENT INPUT</strong>
+  <small id="inputType">Medical text</small>
+ </div>
+ <div class="panel-body">
+
+  <label class="label" id="inputLabel" for="inputText">Enter discharge summary</label>
+  <textarea id="inputText" placeholder="Paste your document here..."></textarea>
+
+  <div class="input-meta">
+   <span id="charCount">0 characters</span>
+   <span id="wordCount">0 words</span>
+  </div>
+
+  <div class="sample-title">LOAD A SAMPLE DOCUMENT</div>
+  <div class="samples" id="samples"></div>
+
+  <button class="analyse" id="analyseBtn">⚡ RUN NLP ANALYSIS</button>
+
+  <div id="progressArea" class="hidden" style="margin-top:13px">
+   <div class="input-meta">
+    <strong id="progressText">Preparing analysis...</strong>
+    <span id="progressPercent">0%</span>
+   </div>
+   <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="pipeline" id="pipeline">
+   <div class="stage"><span class="symbol">▤</span><strong>PREPROCESS</strong><small>Clean text</small></div>
+   <div class="stage"><span class="symbol">✂</span><strong>TOKENISE</strong><small>Split text</small></div>
+   <div class="stage"><span class="symbol">⌕</span><strong>EXTRACT</strong><small>Find entities</small></div>
+   <div class="stage"><span class="symbol">◈</span><strong>CLASSIFY</strong><small>Assign labels</small></div>
+   <div class="stage"><span class="symbol">▦</span><strong>STRUCTURE</strong><small>Generate output</small></div>
+  </div>
+
+ </div>
+</section>
+
+<section class="panel">
+ <div class="panel-head">
+  <strong id="resultHeading">ANALYSIS RESULTS</strong>
+  <small id="resultStatus">Awaiting input</small>
+ </div>
+ <div class="panel-body results" id="results">
+  <div class="empty">
+   <div style="font-size:30px">⌕</div>
+   <strong>NLP engine ready</strong><br>
+   Load a sample or enter text, then click Run NLP Analysis.
+   <br><br>Detailed analysis results will appear here.
+  </div>
+ </div>
+</section>
+
+</div>
+
+<section class="panel subpanel">
+ <div class="panel-head">
+  <strong>DOCUMENT ANNOTATION & ENTITY RECOGNITION</strong>
+  <small>Highlighted linguistic patterns</small>
+ </div>
+ <div class="panel-body">
+  <div class="highlight" id="highlightedText">Annotated text appears here after analysis.</div>
+  <div class="legend" id="legend"></div>
+ </div>
+</section>
+
+<div class="lower">
+
+<section class="panel">
+ <div class="panel-head"><strong>EXTRACTED ENTITY REGISTER</strong><small>Structured output</small></div>
+ <div class="panel-body table-wrap">
+  <table>
+   <thead><tr><th>ENTITY</th><th>TYPE</th><th>CONTEXT</th></tr></thead>
+   <tbody id="entityTable"><tr><td colspan="3">Awaiting analysis.</td></tr></tbody>
+  </table>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="panel-head"><strong>TOKEN INSPECTOR</strong><small>Tokenisation</small></div>
+ <div class="panel-body">
+  <div class="token-cloud" id="tokenCloud">No tokens available.</div>
+  <div class="note">Tokens are the smaller text units processed by an NLP system. This demonstration uses word and punctuation tokenisation.</div>
+ </div>
+</section>
+
+</div>
+
+<div class="footer">
+ Educational demonstration using browser-based NLP rules and linguistic dictionaries. It is not a trained transformer model or a validated medical, financial or cybersecurity decision system. Verify all clinical codes and medication information independently.
+</div>
+
+</main>
+</div>
+
+<script>
+"use strict";
+
+/* ====================================================
+   1. APPLICATION DATA
+==================================================== */
+
+const $ = id => document.getElementById(id);
+
+let mode = "clinical";
+let busy = false;
+let latestOutput = null;
+let latestEntities = [];
+let latestAnnotations = [];
+
+const configs = {
+ clinical:{
+  title:"Clinical NLP Intelligence",
+  description:"Extract symptoms, medication information, dosages and candidate diagnosis codes.",
+  heading:"CLINICAL DISCHARGE SUMMARY",
+  inputType:"Medical text",
+  label:"Enter doctor discharge summary",
+  result:"CLINICAL INFORMATION EXTRACTION",
+  legend:[
+   ["Symptoms","symptom"],["Medication","medication"],
+   ["Dosage","dosage"],["Diagnosis","diagnosis"],
+   ["Negated finding","negated"]
+  ]
+ },
+ financial:{
+  title:"Financial NLP Intelligence",
+  description:"Score earnings call sentiment and identify management uncertainty.",
+  heading:"EARNINGS CALL TRANSCRIPT",
+  inputType:"Financial text",
+  label:"Enter financial transcript",
+  result:"FINANCIAL SENTIMENT ANALYSIS",
+  legend:[
+   ["Positive","positive"],["Negative","negative"],
+   ["Uncertainty","uncertain"]
+  ]
+ },
+ phishing:{
+  title:"Phishing & Linguistic Anomaly Detection",
+  description:"Identify suspicious messages, social engineering and phishing indicators.",
+  heading:"EMAIL / MESSAGE INPUT",
+  inputType:"Communication text",
+  label:"Enter email or message",
+  result:"PHISHING RISK ANALYSIS",
+  legend:[
+   ["Suspicious language","suspicious"],
+   ["Credential request","dosage"],
+   ["Suspicious URL","negative"]
+  ]
+ }
+};
+
+const examples = {
+ clinical:[
+  {
+   name:"Malaria",
+   text:"Patient presented with persistent headache, fever, chills and nausea. Clinical examination confirmed acute malaria. Prescribed Artemether-Lumefantrine 20/120 mg, four tablets initially, followed by four tablets after eight hours, then four tablets twice daily for two days. Patient advised to return for review if symptoms persist."
+  },
+  {
+   name:"Diabetes",
+   text:"Patient presented with excessive thirst, frequent urination, fatigue and blurred vision. Diagnosis: Type 2 diabetes mellitus. Metformin 500 mg twice daily was documented in the discharge medication list. Patient advised to attend follow-up clinic and monitor blood glucose."
+  },
+  {
+   name:"Pneumonia",
+   text:"Patient reported persistent cough, fever, chest pain and shortness of breath. Examination suggested pneumonia. Amoxicillin 500 mg three times daily for seven days was documented in the treatment plan. Follow-up review recommended."
+  },
+  {
+   name:"Negation",
+   text:"Patient reported headache and fever. No chest pain, no vomiting and no shortness of breath. The patient was diagnosed with hypertension. Amlodipine 5 mg once daily was documented."
+  }
+ ],
+ financial:[
+  {
+   name:"Positive earnings",
+   text:"Our revenue increased by 18% this quarter. Customer retention remains strong and operating efficiency has improved significantly. We are optimistic about the coming financial year and expect sustainable growth. Our margins are healthy."
+  },
+  {
+   name:"Negative earnings",
+   text:"Revenue declined by 12% this quarter. Rising operational costs, weak demand and declining customer confidence have negatively affected our performance. We face significant challenges and remain concerned about the outlook. Profitability has fallen."
+  },
+  {
+   name:"Mixed earnings",
+   text:"Our revenue increased by 18% this quarter. Customer retention remains strong. However, rising operational costs and market uncertainty may affect our margins. We remain cautiously optimistic about the next financial year."
+  },
+  {
+   name:"Negation example",
+   text:"We are not disappointed with our results. Revenue did not decline and customer retention remains strong. However, we are not yet confident that the recovery will continue."
+  }
+ ],
+ phishing:[
+  {
+   name:"Bank impersonation",
+   text:"URGENT! Your bank account will be suspended today. Verify your account immediately using the link below. Failure to comply will result in permanent account closure. Confirm your password and account details now."
+  },
+  {
+   name:"Legitimate email",
+   text:"Dear customer, your monthly account statement is now available. You can review it by signing in through your bank's official application. Please contact customer support if you need assistance."
+  },
+  {
+   name:"Suspicious invoice",
+   text:"Immediate action required! Your invoice payment has failed. Download the attached file and enable macros to view the payment details. Your account will be blocked if you do not respond immediately."
+  },
+  {
+   name:"Credential theft",
+   text:"Your account requires immediate verification. Click here to confirm your login details and password. Failure to complete verification within 24 hours may result in account suspension."
+  }
+ ]
+};
+
+/* ====================================================
+   2. GENERAL NLP UTILITIES
+==================================================== */
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[c]);
+}
+
+function wordList(text){
+ return text.match(/\b[\w'-]+\b/g)||[];
+}
+
+function sentenceList(text){
+ return text.match(/[^.!?]+(?:[.!?]+|$)/g)||[];
+}
+
+function tokens(text){
+ return text.match(/https?:\/\/[^\s]+|www\.[^\s]+|\b[\w'-]+\b|[^\s]/gi)||[];
+}
+
+function matches(text,terms){
+ const output=[];
+ for(const term of terms){
+  const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const re=new RegExp("(^|[^\\w])("+escaped+")(?=$|[^\\w])","gi");
+  let m;
+  while((m=re.exec(text))!==null){
+   const start=m.index+m[1].length;
+   output.push({term:m[2],start,end:start+m[2].length});
+  }
+ }
+ return output.sort((a,b)=>a.start-b.start);
+}
+
+function uniqueBy(items,key){
+ const seen=new Set();
+ return items.filter(item=>{
+  const k=key(item);
+  if(seen.has(k))return false;
+  seen.add(k);
+  return true;
+ });
+}
+
+function addEntity(text,type,start,end,context){
+ return {text:text.slice(start,end),type,start,end,context};
+}
+
+function contextOf(text,start,end){
+ return text.slice(Math.max(0,start-55),Math.min(text.length,end+75))
+  .replace(/\s+/g," ").trim();
+}
+
+function annotate(text,items){
+ const sorted=[...items].sort((a,b)=>a.start-b.start || b.end-a.end);
+ let output="",cursor=0;
+ for(const item of sorted){
+  if(item.start<cursor || item.end>text.length)continue;
+  output+=escapeHTML(text.slice(cursor,item.start));
+  output+=`<mark class="${item.type}">${escapeHTML(text.slice(item.start,item.end))}</mark>`;
+  cursor=item.end;
+ }
+ output+=escapeHTML(text.slice(cursor));
+ return output;
+}
+
+function row(title,detail,tag=""){
+ return `<div class="row-item">
+ <div><strong>${escapeHTML(title)}</strong><small>${escapeHTML(detail)}</small></div>
+ ${tag?`<span class="tag ${tag}">${escapeHTML(tag)}</span>`:""}
+ </div>`;
+}
+
+function section(title,items){
+ return `<div class="section"><h3>${title}</h3>
+ ${items.length?items.join(""):'<div class="note">No matching information detected.</div>'}
+ </div>`;
+}
+
+function metric(label,value,description){
+ return `<div class="metric"><label>${label}</label>
+ <strong>${escapeHTML(value)}</strong><small>${description}</small></div>`;
+}
+
+function updateCounters(){
+ const text=$("inputText").value;
+ $("charCount").textContent=text.length+" characters";
+ $("wordCount").textContent=wordList(text).length+" words";
+}
+
+function showResults(html,text,entities,annotations,elapsed){
+ $("results").innerHTML=html;
+ $("highlightedText").innerHTML=annotate(text,annotations);
+
+ latestEntities=entities;
+ latestAnnotations=annotations;
+
+ $("entityTable").innerHTML=entities.length?
+ entities.slice(0,100).map(e=>`
+ <tr><td><strong>${escapeHTML(e.text)}</strong></td>
+ <td>${escapeHTML(e.type)}</td>
+ <td>${escapeHTML(e.context||"Identified span")}</td></tr>
+ `).join(""):'<tr><td colspan="3">No entities extracted.</td></tr>';
+
+ const tokenList=tokens(text);
+ const highlightedWords=new Set(annotations.map(a=>a.text?.toLowerCase()));
+ $("tokenCloud").innerHTML=tokenList.slice(0,120).map(t=>
+ `<span class="token ${highlightedWords.has(t.toLowerCase())?"hit":""}">${escapeHTML(t)}</span>`
+ ).join("");
+
+ $("wordsMetric").textContent=wordList(text).length;
+ $("entitiesMetric").textContent=entities.length;
+ $("sentencesMetric").textContent=sentenceList(text).length;
+ $("timeMetric").textContent=elapsed.toFixed(2)+" ms";
+}
+
+/* ====================================================
+   3. CLINICAL NLP
+==================================================== */
+
+const symptoms=[
+ "headache","fever","chills","nausea","vomiting","cough",
+ "chest pain","shortness of breath","fatigue","blurred vision",
+ "excessive thirst","frequent urination","abdominal pain",
+ "diarrhoea","dizziness","sore throat","weakness","rash",
+ "joint pain","difficulty breathing","loss of appetite",
+ "muscle pain","back pain","sweating","weight loss"
+];
+
+const medicines=[
+ "artemether-lumefantrine","artemether","lumefantrine",
+ "metformin","amoxicillin","paracetamol","ibuprofen",
+ "azithromycin","ceftriaxone","insulin","omeprazole",
+ "amlodipine","losartan","ciprofloxacin","doxycycline",
+ "salbutamol","hydrochlorothiazide"
+];
+
+const diagnoses=[
+ {terms:["acute malaria","malaria"],name:"Malaria, unspecified",code:"B54"},
+ {terms:["type 2 diabetes mellitus","type 2 diabetes"],name:"Type 2 diabetes mellitus without complications",code:"E11.9"},
+ {terms:["pneumonia"],name:"Pneumonia, unspecified organism",code:"J18.9"},
+ {terms:["hypertension","essential hypertension"],name:"Essential hypertension",code:"I10"},
+ {terms:["asthma"],name:"Asthma, unspecified",code:"J45.909"}
+];
+
+const negations=["no","not","without","denies","denied","negative for","absence of"];
+
+function isNegated(text,start){
+ const before=text.slice(Math.max(0,start-55),start).toLowerCase();
+ const local=(before.split(/[.!?;]/).pop()||"");
+ return negations.some(n=>{
+  const re=new RegExp("\\b"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b");
+  return re.test(local);
+ });
+}
+
+function clinicalNLP(text){
+ const entities=[],annotations=[];
+ const symptomRows=[],medicineRows=[],dosageRows=[],frequencyRows=[],durationRows=[],diagnosisRows=[];
+
+ matches(text,symptoms).forEach(s=>{
+  const negated=isNegated(text,s.start);
+  const type=negated?"negated":"symptom";
+  annotations.push({...s,type});
+  entities.push(addEntity(text,negated?"Negated symptom":"Symptom",s.start,s.end,
+   negated?"Mentioned as absent or denied":"Reported symptom"));
+  symptomRows.push(row(s.term,negated?"Negated / absent finding":"Symptom mention",negated?"yellow":"green"));
+ });
+
+ matches(text,medicines).forEach(m=>{
+  annotations.push({...m,type:"medication"});
+  entities.push(addEntity(text,"Medication",m.start,m.end,contextOf(text,m.start,m.end)));
+  medicineRows.push(row(m.term,contextOf(text,m.start,m.end),"green"));
+ });
+
+ const dosageRe=/\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|mL|units?|IU)(?:\s*\/\s*\d+(?:\.\d+)?\s*(?:mg|mcg|ml|mL))?\b/gi;
+ let m;
+ while((m=dosageRe.exec(text))!==null){
+  const item={term:m[0],start:m.index,end:m.index+m[0].length};
+  annotations.push({...item,type:"dosage"});
+  entities.push(addEntity(text,"Dosage",item.start,item.end,contextOf(text,item.start,item.end)));
+  dosageRows.push(row("Dosage / strength",item.term,"purple"));
+ }
+
+ const quantityRe=/\b\d+\s*(?:tablets?|capsules?|puffs?|drops?)\b/gi;
+ while((m=quantityRe.exec(text))!==null){
+  const item={term:m[0],start:m.index,end:m.index+m[0].length};
+  annotations.push({...item,type:"dosage"});
+  entities.push(addEntity(text,"Quantity",item.start,item.end,contextOf(text,item.start,item.end)));
+  dosageRows.push(row("Quantity",item.term,"purple"));
+ }
+
+ const frequencies=["once daily","once a day","twice daily","twice a day",
+ "three times daily","three times a day","four times daily",
+ "every 6 hours","every 8 hours","every 12 hours","at bedtime",
+ "as needed","daily","weekly","after eight hours","after 8 hours"];
+
+ matches(text,frequencies).forEach(f=>{
+  annotations.push({...f,type:"dosage"});
+  entities.push(addEntity(text,"Frequency",f.start,f.end,contextOf(text,f.start,f.end)));
+  frequencyRows.push(row("Frequency",f.term,"purple"));
+ });
+
+ const durations=["for one day","for two days","for three days","for five days",
+ "for seven days","for fourteen days","for 2 days","for 3 days",
+ "for 5 days","for 7 days","for 14 days","for one week","for two weeks"];
+
+ matches(text,durations).forEach(d=>{
+  annotations.push({...d,type:"dosage"});
+  entities.push(addEntity(text,"Duration",d.start,d.end,contextOf(text,d.start,d.end)));
+  durationRows.push(row("Duration",d.term,"purple"));
+ });
+
+ const diagnosisMatches=[];
+ diagnoses.forEach(d=>{
+  matches(text,d.terms).forEach(found=>{
+   diagnosisMatches.push({...found,...d});
+  });
+ });
+
+ uniqueBy(diagnosisMatches,d=>d.code).forEach(d=>{
+  annotations.push({...d,type:"diagnosis"});
+  entities.push(addEntity(text,"Diagnosis",d.start,d.end,d.name+" / "+d.code));
+  diagnosisRows.push(`<div class="row-item">
+   <div><strong>${escapeHTML(d.name)}</strong>
+   <small>Candidate ICD-10-CM code: ${escapeHTML(d.code)}</small></div>
+   <span class="tag yellow">VERIFY</span></div>`);
+ });
+
+ const html=`
+ <div class="grid2">
+ ${metric("Words",wordList(text).length,"Document word count")}
+ ${metric("Symptom mentions",symptomRows.length,"Including negated findings")}
+ ${metric("Medication matches",medicineRows.length,"Recognised medicine names")}
+ ${metric("Diagnosis matches",diagnosisMatches.length,"Candidate coding matches")}
+ </div>
+ ${section("01 · Symptoms and clinical findings",symptomRows)}
+ ${section("02 · Medication entities",medicineRows)}
+ ${section("03 · Dosages and quantities",dosageRows)}
+ ${section("04 · Medication frequency",frequencyRows)}
+ ${section("05 · Treatment duration",durationRows)}
+ ${section("06 · Candidate ICD-10-CM codes",diagnosisRows)}
+ <div class="note"><strong>Clinical validation:</strong> This is educational information extraction. The system does not confirm diagnoses, determine whether a medicine is prescribed, associate every dosage with a particular medicine or verify treatment safety. Candidate codes require qualified coding validation.</div>`;
+
+ return {html,entities,annotations};
+}
+
+/* ====================================================
+   4. FINANCIAL SENTIMENT NLP
+==================================================== */
+
+const positiveWords=[
+ "increase","increased","growth","strong","improved","improvement",
+ "profit","profitable","success","successful","optimistic","excellent",
+ "positive","record","expand","expansion","efficient","efficiency",
+ "resilient","opportunity","recovery","outperform","exceed","higher",
+ "impressive","healthy","confidence","sustainable","innovation","robust"
+];
+
+const negativeWords=[
+ "decline","declined","loss","losses","weak","weakened","failure",
+ "failed","poor","negative","crisis","challenge","challenges",
+ "concern","concerns","risk","risks","decrease","decreased","reduced",
+ "reduction","uncertain","uncertainty","debt","pressure","difficult",
+ "inflation","shortfall","lower","fall","falling","disappointing",
+ "deteriorated","underperform","volatile","contraction"
+];
+
+const uncertainWords=[
+ "may","might","could","possibly","perhaps","uncertain","uncertainty",
+ "potentially","cautious","cautiously","expect","outlook","forecast",
+ "believe","approximately","estimate","assuming","depending"
+];
+
+const negators=["not","no","never","without","hardly","cannot","can't","don't","doesn't","didn't"];
+const intensifiers=["significantly","strongly","substantially","dramatically","materially","very","extremely"];
+
+function sentenceSentiment(sentence,wholeText){
+ let pos=0,neg=0;
+ const hits=[];
+ const p=matches(sentence,positiveWords);
+ const n=matches(sentence,negativeWords);
+
+ p.forEach(x=>{
+  const before=sentence.slice(Math.max(0,x.start-30),x.start);
+  const reversed=negators.some(word=>new RegExp("\\b"+word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b[^,;]{0,20}$","i").test(before));
+  if(reversed){neg++;hits.push({...x,type:"negative"});}
+  else{pos++;hits.push({...x,type:"positive"});}
+ });
+
+ n.forEach(x=>{
+  const before=sentence.slice(Math.max(0,x.start-30),x.start);
+  const reversed=negators.some(word=>new RegExp("\\b"+word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b[^,;]{0,20}$","i").test(before));
+  if(reversed){pos++;hits.push({...x,type:"positive"});}
+  else{neg++;hits.push({...x,type:"negative"});}
+ });
+
+ const boost=matches(sentence,intensifiers).length;
+ if(pos>0)pos+=Math.min(2,boost)*.5;
+ if(neg>0)neg+=Math.min(2,boost)*.5;
+
+ const uncertainty=matches(sentence,uncertainWords);
+ return {
+  pos,neg,uncertainty,hits,
+  label:pos>neg?"Positive":neg>pos?"Negative":"Neutral"
+ };
+}
+
+function financialNLP(text){
+ const entities=[],annotations=[];
+ const sentences=sentenceList(text);
+ const sentenceRows=[];
+ let pos=0,neg=0,neutral=0,uncertain=0;
+
+ sentences.forEach((sentence,index)=>{
+  const result=sentenceSentiment(sentence,text);
+  pos+=result.pos;
+  neg+=result.neg;
+  if(result.label==="Neutral")neutral++;
+  uncertain+=result.uncertainty.length;
+
+  const offset=text.indexOf(sentence);
+  result.hits.forEach(h=>{
+   const start=offset+h.start;
+   const end=offset+h.end;
+   annotations.push({start,end,type:h.type});
+   entities.push(addEntity(text,h.type==="positive"?"Positive expression":"Negative expression",
+    start,end,sentence.trim()));
+  });
+
+  result.uncertainty.forEach(u=>{
+   const start=offset+u.start;
+   const end=offset+u.end;
+   annotations.push({start,end,type:"uncertain"});
+   entities.push(addEntity(text,"Uncertainty",start,end,sentence.trim()));
+  });
+
+  const cls=result.label==="Positive"?"green":result.label==="Negative"?"red":"gray";
+  sentenceRows.push(row("Sentence "+(index+1),sentence.trim(),cls));
+ });
+
+ const total=pos+neg;
+ const score=total?Math.round((pos-neg)/total*100):0;
+ const label=score>15?"Positive":score< -15?"Negative":"Neutral / Mixed";
+ const distribution=pos+neg+neutral||1;
+ const positivePct=Math.round(pos/distribution*100);
+ const negativePct=Math.round(neg/distribution*100);
+ const neutralPct=Math.max(0,100-positivePct-negativePct);
+
+ const uncertaintyRows=matches(text,uncertainWords).map(x=>
+  row(x.term,"Forward-looking or uncertain expression","yellow")
+ );
+
+ const html=`
+ <div class="grid2">
+ ${metric("Overall sentiment",label,"Sentence-level aggregation")}
+ ${metric("Sentiment score",(score>0?"+":"")+score,"Illustrative scale -100 to +100")}
+ ${metric("Positive signals",pos,"Positive linguistic indicators")}
+ ${metric("Negative signals",neg,"Negative linguistic indicators")}
+ </div>
+ ${section("SENTIMENT DISTRIBUTION",[
+  `<div class="distribution">
+  <span style="width:${negativePct}%;background:#ff6479"></span>
+  <span style="width:${neutralPct}%;background:#758ba3"></span>
+  <span style="width:${positivePct}%;background:#38d6a0"></span>
+  </div>
+  <div class="bar-label"><span>Negative ${negativePct}%</span><span>Neutral ${neutralPct}%</span><span>Positive ${positivePct}%</span></div>`
+ ])}
+ ${section("SENTENCE-LEVEL CLASSIFICATION",sentenceRows)}
+ ${section("UNCERTAINTY AND MANAGEMENT LANGUAGE",uncertaintyRows)}
+ <div class="grid2" style="margin-top:12px">
+ ${metric("Uncertainty expressions",uncertain,"Forward-looking statements")}
+ ${metric("Neutral sentences",neutral,"No clear polarity found")}
+ </div>
+ <div class="note">This demonstration uses a sentiment lexicon, sentence segmentation, limited negation handling and intensifier rules. It does not understand every financial expression, sarcasm or complex context. The score is not a calibrated model probability or investment recommendation.</div>`;
+
+ return {html,entities,annotations};
+}
+
+/* ====================================================
+   5. PHISHING DETECTION
+==================================================== */
+
+const phishingRules=[
+ {name:"Urgency",terms:["urgent","immediately","right now","act now","today","within 24 hours","final warning","immediate action","expires today","respond immediately"],weight:18},
+ {name:"Threat",terms:["suspended","blocked","permanent closure","terminated","account closure","legal action","failure to comply","will be closed","will be suspended","lose access"],weight:22},
+ {name:"Credential harvesting",terms:["password","verify your account","confirm your password","login details","account details","security code","pin number","enter your credentials","one time password","reset your password"],weight:26},
+ {name:"Suspicious links",terms:["click here","link below","open this link","verify using the link","click the link","follow this link"],weight:15},
+ {name:"Financial impersonation",terms:["bank account","account suspended","payment failed","refund","prize","claim your reward","wire transfer","unusual transaction"],weight:13},
+ {name:"Attachment manipulation",terms:["enable macros","enable content","open attached file","download attached file","run the attachment","disable antivirus"],weight:22},
+ {name:"Identity impersonation",terms:["dear valued customer","dear account holder","your bank requires","security department","it support team","account verification team"],weight:9},
+ {name:"Social engineering",terms:["you have won","claim your prize","free gift","exclusive reward","congratulations winner","you are selected"],weight:16}
+];
+
+function phishingNLP(text){
+ const entities=[],annotations=[],rows=[],findings=[];
+ let risk=0;
+
+ phishingRules.forEach(rule=>{
+  const found=matches(text,rule.terms);
+  if(!found.length)return;
+
+  risk+=rule.weight;
+  findings.push({name:rule.name,weight:rule.weight,examples:found.map(x=>x.term)});
+
+  found.forEach(x=>{
+   const type=rule.name==="Credential harvesting"?"dosage":"suspicious";
+   annotations.push({...x,type});
+   entities.push(addEntity(text,rule.name,x.start,x.end,contextOf(text,x.start,x.end)));
+  });
+
+  rows.push(row(rule.name,found.map(x=>x.term).join(", "),"red"));
+ });
+
+ const urlRe=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
+ let m;
+ const urls=[];
+ while((m=urlRe.exec(text))!==null){
+  const item={term:m[0],start:m.index,end:m.index+m[0].length};
+  urls.push(item);
+  annotations.push({...item,type:"negative"});
+  entities.push(addEntity(text,"URL",item.start,item.end,"URL detected; destination not visited"));
+ }
+ if(urls.length){
+  risk+=Math.min(20,urls.length*10);
+  rows.push(row("URL patterns",urls.map(x=>x.term).join(", "),"red"));
+ }
+
+ const suspiciousUrls=urls.filter(x=>/@|xn--|bit\.ly|tinyurl|t\.co|cutt\.ly/i.test(x.term));
+ if(suspiciousUrls.length){
+  risk+=15;
+  rows.push(row("Potentially deceptive URL",suspiciousUrls.map(x=>x.term).join(", "),"red"));
+ }
+
+ const uppercase=text.match(/\b[A-Z]{4,}\b/g)||[];
+ const exclamations=(text.match(/!/g)||[]).length;
+
+ if(uppercase.length>=2){
+  risk+=8;
+  rows.push(row("Excessive capitalisation",uppercase.join(", "),"yellow"));
+ }
+ if(exclamations>=3){
+  risk+=7;
+  rows.push(row("Repeated exclamation marks",exclamations+" occurrences","yellow"));
+ }
+
+ const requestPatterns=[
+  /\b(?:send|share|provide|submit|enter)\b.{0,35}\b(?:password|pin|otp|security code|credentials)\b/gi,
+  /\b(?:password|pin|otp|security code|credentials)\b.{0,35}\b(?:send|share|provide|submit|enter)\b/gi
+ ];
+ let directRequests=0;
+ requestPatterns.forEach(re=>directRequests+=[...text.matchAll(re)].length);
+ if(directRequests){
+  risk+=18;
+  rows.push(row("Direct sensitive information request",directRequests+" possible request(s)","red"));
+ }
+
+ risk=Math.min(100,risk);
+ const level=risk>=60?"High":risk>=30?"Medium":"Low";
+ const colour=level==="High"?"#ff6679":level==="Medium"?"#f3c65e":"#38d6a0";
+
+ const advice=level==="High"
+ ?"Multiple suspicious language patterns were detected. Independently verify the sender before taking action."
+ :level==="Medium"
+ ?"Some suspicious language patterns were detected. Verify the message through an independent channel."
+ :"Few suspicious language patterns were detected. This does not prove the message is legitimate.";
+
+ const html=`
+ <div class="grid2">
+ ${metric("Risk score",risk+"%","Heuristic linguistic risk")}
+ ${metric("Risk classification",level,"Rule-based category")}
+ ${metric("Rules triggered",findings.length,"Distinct indicator categories")}
+ ${metric("URLs identified",urls.length,"Visible URL patterns")}
+ </div>
+ ${section("RISK ASSESSMENT",[
+  `<div class="bar-label"><span>Estimated phishing risk</span><strong>${risk}%</strong></div>
+  <div class="bar"><div style="width:${risk}%;background:${colour}"></div></div>
+  <div class="note"><strong>Assessment:</strong> ${advice}</div>`
+ ])}
+ ${section("DETECTED LINGUISTIC ANOMALIES",rows)}
+ ${section("TRIGGERED DETECTION RULES",findings.map(f=>
+  row(f.name,f.examples.join(", "),"red")
+ ))}
+ <div class="note">This system inspects text and visible URL patterns only. It does not check sender authentication, domain reputation, message headers, URL destinations or attachments. The risk score is a teaching heuristic, not a validated security probability.</div>`;
+
+ return {html,entities,annotations};
+}
+
+/* ====================================================
+   6. PIPELINE AND ASYNCHRONOUS EXECUTION
+==================================================== */
+
+const stageNames=[
+ "Preprocessing",
+ "Tokenisation",
+ "Entity extraction",
+ "Classification",
+ "Structured output"
+];
+
+function wait(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+function setStage(index){
+ const stages=document.querySelectorAll(".stage");
+ stages.forEach((s,i)=>{
+  s.classList.remove("active");
+  if(i<index)s.classList.add("done");
+  else s.classList.remove("done");
+ });
+ if(index<stages.length)stages[index].classList.add("active");
+}
+
+function updateProgress(percent,message){
+ $("progressFill").style.width=percent+"%";
+ $("progressPercent").textContent=percent+"%";
+ $("progressText").textContent=message;
+}
+
+async function runAnalysis(){
+ if(busy)return;
+
+ const text=$("inputText").value.trim();
+ if(!text){
+  alert("Please enter a document or load a sample first.");
+  return;
+ }
+
+ busy=true;
+ $("analyseBtn").disabled=true;
+ $("analyseBtn").textContent="PROCESSING DOCUMENT...";
+ $("progressArea").classList.remove("hidden");
+ $("resultStatus").textContent="Initialising NLP pipeline...";
+
+ const start=performance.now();
+
+ try{
+  $("results").innerHTML='<div class="empty"><strong>Processing document</strong><br>The NLP pipeline is running. Please wait...</div>';
+
+  // Allow the browser to render the processing interface first.
+  await wait(80);
+
+  setStage(0);
+  updateProgress(10,"Preprocessing document...");
+  await wait(120);
+
+  const cleaned=text.replace(/\s+/g," ").trim();
+  const tokenCount=tokens(cleaned).length;
+
+  setStage(1);
+  updateProgress(28,"Tokenising "+tokenCount+" text units...");
+  await wait(120);
+
+  setStage(2);
+  updateProgress(48,"Extracting linguistic entities...");
+  await wait(120);
+
+  let result;
+
+  if(mode==="clinical")result=clinicalNLP(cleaned);
+  else if(mode==="financial")result=financialNLP(cleaned);
+  else if(mode==="phishing")result=phishingNLP(cleaned);
+  else throw new Error("Unknown NLP module.");
+
+  updateProgress(72,"Classifying and analysing patterns...");
+  await wait(120);
+
+  setStage(3);
+  updateProgress(88,"Generating structured information...");
+  await wait(120);
+
+  setStage(4);
+
+  const elapsed=performance.now()-start;
+
+  showResults(result.html,cleaned,result.entities,result.annotations,elapsed);
+
+  latestOutput={
+   application:"Advanced NLP Intelligence Laboratory",
+   module:mode,
+   timestamp:new Date().toISOString(),
+   processingMilliseconds:Number(elapsed.toFixed(3)),
+   document:{
+    words:wordList(cleaned).length,
+    tokens:tokenCount,
+    sentences:sentenceList(cleaned).length
+   },
+   results:result,
+   originalText:cleaned
+  };
+
+  updateProgress(100,"Analysis completed successfully.");
+  $("resultStatus").textContent="Analysis complete";
+ }catch(error){
+  console.error("NLP analysis error:",error);
+
+  $("results").innerHTML=`
+   <div class="empty">
+    <strong>Analysis encountered an error</strong><br>
+    ${escapeHTML(error.message||"Unknown processing error")}
+    <br><br>Please check the input and try again.
+   </div>`;
+
+  $("resultStatus").textContent="Analysis error";
+  updateProgress(0,"Analysis failed. You can try again.");
+ }finally{
+  busy=false;
+  $("analyseBtn").disabled=false;
+  $("analyseBtn").textContent="⚡ RUN NLP ANALYSIS";
+ }
+}
+
+/* ====================================================
+   7. NAVIGATION AND SAMPLE LOADING
+==================================================== */
+
+function loadSamples(){
+ const container=$("samples");
+ container.innerHTML="";
+
+ examples[mode].forEach(sample=>{
+  const button=document.createElement("button");
+  button.className="sample";
+  button.textContent=sample.name;
+  button.onclick=()=>{
+   $("inputText").value=sample.text;
+   updateCounters();
+   $("resultStatus").textContent="Sample loaded";
+   $("results").innerHTML='<div class="empty"><strong>Sample document loaded</strong><br>Click Run NLP Analysis to process this document.</div>';
+   $("highlightedText").textContent="Ready for analysis.";
+  };
+  container.appendChild(button);
+ });
+}
+
+function setMode(next){
+ if(busy)return;
+ mode=next;
+ latestOutput=null;
+
+ const c=configs[mode];
+ $("pageTitle").textContent=c.title;
+ $("pageDescription").textContent=c.description;
+ $("inputHeading").textContent=c.heading;
+ $("inputType").textContent=c.inputType;
+ $("inputLabel").textContent=c.label;
+ $("resultHeading").textContent=c.result;
+
+ $("inputText").value="";
+ updateCounters();
+
+ $("results").innerHTML='<div class="empty"><strong>NLP module ready</strong><br>Load a sample or enter text to begin.</div>';
+ $("highlightedText").textContent="Annotated text will appear here after analysis.";
+ $("entityTable").innerHTML='<tr><td colspan="3">Awaiting analysis.</td></tr>';
+ $("tokenCloud").textContent="Awaiting input.";
+
+ $("wordsMetric").textContent="0";
+ $("entitiesMetric").textContent="0";
+ $("sentencesMetric").textContent="0";
+ $("timeMetric").textContent="0 ms";
+
+ $("resultStatus").textContent="Awaiting input";
+ $("progressArea").classList.add("hidden");
+
+ document.querySelectorAll(".stage").forEach(s=>s.classList.remove("done","active"));
+
+ $("legend").innerHTML=c.legend.map(([label,type])=>{
+  const colours={
+   symptom:"#176c9d",medication:"#147451",dosage:"#74519c",
+   diagnosis:"#8e622f",negated:"#704c31",positive:"#117a50",
+   negative:"#9c3448",uncertain:"#80651e",suspicious:"#a42d45"
+  };
+  return `<span><i style="background:${colours[type]}"></i>${label}</span>`;
+ }).join("");
+
+ document.querySelectorAll(".nav").forEach(b=>
+  b.classList.toggle("active",b.dataset.mode===mode)
+ );
+
+ loadSamples();
+}
+
+document.querySelectorAll(".nav").forEach(button=>{
+ button.addEventListener("click",()=>setMode(button.dataset.mode));
+});
+
+$("inputText").addEventListener("input",updateCounters);
+$("analyseBtn").addEventListener("click",runAnalysis);
+
+/* ====================================================
+   8. EXPORT, COPY AND RESET
+==================================================== */
+
+$("resetBtn").onclick=()=>{
+ if(busy)return;
+ setMode(mode);
+};
+
+$("copyBtn").onclick=async()=>{
+ if(!latestOutput){
+  alert("Run an analysis first.");
+  return;
+ }
+ try{
+  await navigator.clipboard.writeText(JSON.stringify(latestOutput,null,2));
+  $("copyBtn").textContent="Copied!";
+  setTimeout(()=>$("copyBtn").textContent="Copy JSON",1300);
+ }catch(error){
+  alert("Clipboard access unavailable. Use Export JSON.");
+ }
+};
+
+$("exportBtn").onclick=()=>{
+ if(!latestOutput){
+  alert("Run an analysis first.");
+  return;
+ }
+
+ const blob=new Blob(
+  [JSON.stringify(latestOutput,null,2)],
+  {type:"application/json"}
+ );
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="advanced-nlp-"+mode+"-results.json";
+ link.click();
+ URL.revokeObjectURL(url);
+};
+
+$("inputText").value="";
+setMode("clinical");
+
+</script>
+</body>
+</html>
