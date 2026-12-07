@@ -1,0 +1,1403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Tokens to Vectors - NLP Laboratory</title>
+
+<style>
+:root {
+    --primary: #2563eb;
+    --dark: #14213d;
+    --background: #f3f6fb;
+    --surface: #ffffff;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #dce4ef;
+    --green: #15803d;
+    --orange: #c2410c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+}
+
+header {
+    background: linear-gradient(120deg, #14213d, #1d4ed8);
+    color: white;
+    padding: 30px 22px;
+}
+
+.header-content {
+    max-width: 1250px;
+    margin: auto;
+}
+
+header h1 {
+    margin: 0 0 10px;
+    font-size: 29px;
+}
+
+header p {
+    margin: 0;
+    color: #e0eaff;
+    line-height: 1.6;
+    max-width: 850px;
+}
+
+.container {
+    max-width: 1250px;
+    margin: 25px auto;
+    padding: 0 18px;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 22px;
+    overflow-x: auto;
+}
+
+.tab {
+    padding: 13px 19px;
+    border: none;
+    background: transparent;
+    color: #53627a;
+    font-weight: bold;
+    font-size: 14px;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+}
+
+.tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.panel {
+    display: none;
+}
+
+.panel.active {
+    display: block;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(15,23,42,.035);
+}
+
+.card h2 {
+    font-size: 20px;
+    margin: 0 0 9px;
+    color: var(--dark);
+}
+
+.card h3 {
+    font-size: 16px;
+    margin: 20px 0 10px;
+}
+
+.description {
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+textarea, input, select {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 13px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: white;
+}
+
+textarea {
+    min-height: 85px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+textarea:focus, input:focus, select:focus {
+    outline: 2px solid #bfdbfe;
+    border-color: var(--primary);
+}
+
+.document-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.document {
+    background: #f8faff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px;
+}
+
+.document textarea {
+    min-height: 95px;
+}
+
+button.action {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 19px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 15px;
+    margin-right: 7px;
+    cursor: pointer;
+}
+
+button.action:hover {
+    background: #1d4ed8;
+}
+
+button.secondary {
+    background: #e8eef8;
+    color: #243b60;
+}
+
+button.secondary:hover {
+    background: #dbe6f5;
+}
+
+.result {
+    margin-top: 20px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 520px;
+}
+
+th, td {
+    border: 1px solid var(--border);
+    padding: 11px;
+    text-align: center;
+    font-size: 13px;
+}
+
+th {
+    background: #eaf1ff;
+    color: #1e3a68;
+}
+
+td {
+    background: white;
+}
+
+td.high {
+    background: #dcfce7;
+    color: #166534;
+    font-weight: bold;
+}
+
+td.medium {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+td.low {
+    color: #64748b;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 17px 0;
+}
+
+.stat {
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    padding: 15px;
+    border-radius: 9px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 23px;
+    color: var(--primary);
+    margin-bottom: 5px;
+}
+
+.stat span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.formula {
+    padding: 15px;
+    border-left: 4px solid var(--primary);
+    background: #eff6ff;
+    border-radius: 5px;
+    line-height: 1.8;
+    margin: 15px 0;
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.token-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.token {
+    padding: 8px 12px;
+    background: #e0ecff;
+    border: 1px solid #c3d8ff;
+    color: #174ea6;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.vector-box {
+    background: #f1f5f9;
+    padding: 15px;
+    border-radius: 9px;
+    font-family: "Courier New", monospace;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--border);
+}
+
+.word-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.word-card {
+    border: 1px solid var(--border);
+    padding: 14px;
+    border-radius: 9px;
+    background: #f8faff;
+}
+
+.word-card strong {
+    display: block;
+    color: var(--primary);
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.word-card small {
+    color: var(--muted);
+}
+
+.similarity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 13px 0;
+}
+
+.similarity-name {
+    width: 130px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.similarity-track {
+    flex: 1;
+    background: #e2e8f0;
+    height: 13px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.similarity-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #60a5fa, #2563eb);
+}
+
+.similarity-value {
+    width: 65px;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: right;
+}
+
+.note {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    padding: 14px;
+    border-radius: 8px;
+    line-height: 1.6;
+    color: #7c2d12;
+    font-size: 13px;
+}
+
+.success-note {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.step {
+    background: #eff6ff;
+    padding: 13px;
+    text-align: center;
+    border-radius: 8px;
+    border: 1px solid #dbeafe;
+}
+
+.step strong {
+    display: block;
+    color: var(--primary);
+    margin-bottom: 7px;
+}
+
+.step span {
+    font-size: 12px;
+    color: #475569;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 20px;
+    font-size: 12px;
+}
+
+@media(max-width: 750px) {
+    .document-grid, .word-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>From Tokens to Vectors</h1>
+        <p>
+            Interactive NLP laboratory: Explore TF-IDF, numerical
+            vector representations, word embeddings and semantic similarity.
+        </p>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('tfidf', this)">
+            1. TF-IDF
+        </button>
+        <button class="tab" onclick="showTab('embeddings', this)">
+            2. Word Embeddings
+        </button>
+        <button class="tab" onclick="showTab('similarity', this)">
+            3. Similarity
+        </button>
+        <button class="tab" onclick="showTab('concepts', this)">
+            4. Concepts
+        </button>
+    </div>
+
+
+    <!-- =====================================
+         TF-IDF SECTION
+    ====================================== -->
+
+    <section class="panel active" id="tfidf">
+
+        <div class="card">
+
+            <h2>TF-IDF: Convert Documents into Numerical Vectors</h2>
+
+            <p class="description">
+                TF-IDF measures how important a word is in a document
+                compared with its occurrence across a collection of documents.
+                Enter documents below and calculate their numerical vectors.
+            </p>
+
+            <div class="note">
+                <strong>Task:</strong> Compare documents about AI,
+                agriculture and healthcare. Observe how words that are
+                common across documents receive lower IDF values.
+            </div>
+
+            <h3>Step 1: Enter your document collection</h3>
+
+            <div class="document-grid">
+
+                <div class="document">
+                    <label>Document 1</label>
+                    <textarea id="doc1">Artificial intelligence is transforming agriculture through machine learning and crop disease detection.</textarea>
+                </div>
+
+                <div class="document">
+                    <label>Document 2</label>
+                    <textarea id="doc2">Machine learning and artificial intelligence improve healthcare diagnosis and medical image analysis.</textarea>
+                </div>
+
+                <div class="document">
+                    <label>Document 3</label>
+                    <textarea id="doc3">Agriculture uses sensors and artificial intelligence to monitor soil and crop health.</textarea>
+                </div>
+
+                <div class="document">
+                    <label>Document 4</label>
+                    <textarea id="doc4">Healthcare systems use machine learning to improve patient diagnosis and treatment.</textarea>
+                </div>
+
+            </div>
+
+            <button class="action" onclick="calculateTFIDF()">
+                Calculate TF-IDF
+            </button>
+
+            <button class="action secondary" onclick="loadTFIDFSample()">
+                Load Sample Documents
+            </button>
+
+            <button class="action secondary" onclick="clearTFIDF()">
+                Clear
+            </button>
+
+        </div>
+
+        <div id="tfidfResults"></div>
+
+    </section>
+
+
+    <!-- =====================================
+         WORD EMBEDDINGS SECTION
+    ====================================== -->
+
+    <section class="panel" id="embeddings">
+
+        <div class="card">
+
+            <h2>Word Embeddings: Representing Meaning as Vectors</h2>
+
+            <p class="description">
+                Word embeddings represent words using numerical vectors.
+                Words with related meanings can have similar vector
+                representations.
+            </p>
+
+            <div class="note">
+                This classroom demonstration uses a small illustrative
+                semantic vector dictionary. These are not vectors trained
+                from a real language corpus or a pretrained embedding model.
+            </div>
+
+            <h3>Step 1: Explore the word vector dictionary</h3>
+
+            <div class="word-grid" id="wordDictionary"></div>
+
+            <h3>Step 2: Select a word</h3>
+
+            <label>Choose a word</label>
+            <select id="embeddingWord" onchange="showEmbedding()">
+            </select>
+
+            <button class="action" onclick="showEmbedding()">
+                Generate Word Vector
+            </button>
+
+            <div id="embeddingResult" class="result"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         SIMILARITY SECTION
+    ====================================== -->
+
+    <section class="panel" id="similarity">
+
+        <div class="card">
+
+            <h2>Cosine Similarity: Comparing Word Vectors</h2>
+
+            <p class="description">
+                Cosine similarity measures the angle between two vectors.
+                It helps identify how closely related two word
+                representations are.
+            </p>
+
+            <div class="formula">
+                Cosine Similarity = (A · B) / (||A|| × ||B||)
+            </div>
+
+            <h3>Choose two words</h3>
+
+            <div class="document-grid">
+
+                <div>
+                    <label>Word A</label>
+                    <select id="wordA"></select>
+                </div>
+
+                <div>
+                    <label>Word B</label>
+                    <select id="wordB"></select>
+                </div>
+
+            </div>
+
+            <button class="action" onclick="compareWords()">
+                Calculate Similarity
+            </button>
+
+            <div id="similarityResult" class="result"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         CONCEPTS SECTION
+    ====================================== -->
+
+    <section class="panel" id="concepts">
+
+        <div class="card">
+
+            <h2>Understanding the Concepts</h2>
+
+            <h3>1. Term Frequency (TF)</h3>
+
+            <p class="description">
+                Measures how frequently a term appears in a particular
+                document.
+            </p>
+
+            <div class="formula">
+                TF(t,d) = Count of term t in document d / Total terms in document d
+            </div>
+
+            <h3>2. Inverse Document Frequency (IDF)</h3>
+
+            <p class="description">
+                Measures how rare or distinctive a term is across the
+                entire document collection.
+            </p>
+
+            <div class="formula">
+                IDF(t) = log(N / DF(t))
+                <br>
+                N = Total number of documents
+                <br>
+                DF(t) = Number of documents containing term t
+            </div>
+
+            <h3>3. TF-IDF</h3>
+
+            <div class="formula">
+                TF-IDF(t,d) = TF(t,d) × IDF(t)
+            </div>
+
+            <h3>4. Word Embeddings</h3>
+
+            <p class="description">
+                Word embeddings map words into continuous numerical
+                vector spaces. Semantic relationships can be represented
+                through the geometry of those spaces.
+            </p>
+
+            <div class="formula">
+                Example:
+                <br>
+                king = [0.8, 0.9, 0.2]
+                <br>
+                queen = [0.7, 0.9, 0.3]
+                <br>
+                doctor = [0.1, 0.2, 0.9]
+            </div>
+
+            <h3>5. Comparison</h3>
+
+            <table>
+                <tr>
+                    <th>Feature</th>
+                    <th>TF-IDF</th>
+                    <th>Word Embeddings</th>
+                </tr>
+                <tr>
+                    <td>Representation</td>
+                    <td>Term-weight vectors</td>
+                    <td>Dense numerical vectors</td>
+                </tr>
+                <tr>
+                    <td>Meaning</td>
+                    <td>Word importance</td>
+                    <td>Learned semantic relationships</td>
+                </tr>
+                <tr>
+                    <td>Vector size</td>
+                    <td>Vocabulary size</td>
+                    <td>Chosen embedding dimension</td>
+                </tr>
+                <tr>
+                    <td>Context</td>
+                    <td>Does not inherently capture word meaning</td>
+                    <td>Depends on the embedding model</td>
+                </tr>
+                <tr>
+                    <td>Typical application</td>
+                    <td>Document retrieval and classification</td>
+                    <td>Semantic search and NLP models</td>
+                </tr>
+            </table>
+
+            <h3>Processing Pipeline</h3>
+
+            <div class="steps">
+                <div class="step">
+                    <strong>01</strong>
+                    <span>Documents</span>
+                </div>
+                <div class="step">
+                    <strong>02</strong>
+                    <span>Tokenisation</span>
+                </div>
+                <div class="step">
+                    <strong>03</strong>
+                    <span>Numerical vectors</span>
+                </div>
+                <div class="step">
+                    <strong>04</strong>
+                    <span>Similarity</span>
+                </div>
+                <div class="step">
+                    <strong>05</strong>
+                    <span>NLP application</span>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<footer>
+    Natural Language Processing Laboratory | TF-IDF and Word Embeddings
+</footer>
+
+
+<script>
+
+// ===========================================
+// 1. TAB NAVIGATION
+// ===========================================
+
+function showTab(id, button) {
+
+    document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.remove("active");
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    button.classList.add("active");
+
+}
+
+
+// ===========================================
+// 2. TEXT PREPROCESSING
+// ===========================================
+
+function cleanText(text) {
+
+    return text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+}
+
+
+function tokenize(text) {
+
+    return cleanText(text)
+        .split(" ")
+        .filter(Boolean);
+
+}
+
+
+// ===========================================
+// 3. SAMPLE DOCUMENTS
+// ===========================================
+
+function loadTFIDFSample() {
+
+    document.getElementById("doc1").value =
+        "Artificial intelligence is transforming agriculture through machine learning and crop disease detection.";
+
+    document.getElementById("doc2").value =
+        "Machine learning and artificial intelligence improve healthcare diagnosis and medical image analysis.";
+
+    document.getElementById("doc3").value =
+        "Agriculture uses sensors and artificial intelligence to monitor soil and crop health.";
+
+    document.getElementById("doc4").value =
+        "Healthcare systems use machine learning to improve patient diagnosis and treatment.";
+
+    calculateTFIDF();
+
+}
+
+
+function clearTFIDF() {
+
+    for (let i = 1; i <= 4; i++) {
+        document.getElementById("doc" + i).value = "";
+    }
+
+    document.getElementById("tfidfResults").innerHTML = "";
+
+}
+
+
+// ===========================================
+// 4. TF-IDF CALCULATION
+// ===========================================
+
+function calculateTFIDF() {
+
+    const documents = [];
+
+    for (let i = 1; i <= 4; i++) {
+
+        const text = document.getElementById("doc" + i).value;
+
+        if (text.trim() !== "") {
+            documents.push({
+                name: "Document " + i,
+                tokens: tokenize(text)
+            });
+        }
+
+    }
+
+    const output = document.getElementById("tfidfResults");
+
+    if (documents.length === 0) {
+        output.innerHTML =
+            '<div class="card"><div class="note">Please enter at least one document.</div></div>';
+        return;
+    }
+
+    // Create vocabulary from all documents.
+    const vocabulary = [...new Set(
+        documents.flatMap(doc => doc.tokens)
+    )].sort();
+
+    const N = documents.length;
+
+    // Count document frequency.
+    const documentFrequency = {};
+
+    vocabulary.forEach(term => {
+
+        documentFrequency[term] = documents.filter(doc =>
+            doc.tokens.includes(term)
+        ).length;
+
+    });
+
+    // Calculate IDF.
+    const idf = {};
+
+    vocabulary.forEach(term => {
+
+        idf[term] = Math.log(
+            N / documentFrequency[term]
+        );
+
+    });
+
+    // Calculate term frequency and TF-IDF.
+    const vectors = [];
+
+    documents.forEach(doc => {
+
+        const totalWords = doc.tokens.length;
+
+        const counts = {};
+
+        doc.tokens.forEach(term => {
+            counts[term] = (counts[term] || 0) + 1;
+        });
+
+        const tfidf = {};
+
+        vocabulary.forEach(term => {
+
+            const tf = (counts[term] || 0) / totalWords;
+
+            tfidf[term] = tf * idf[term];
+
+        });
+
+        vectors.push({
+            name: doc.name,
+            tokens: doc.tokens,
+            counts: counts,
+            tfidf: tfidf
+        });
+
+    });
+
+    displayTFIDF(
+        documents,
+        vocabulary,
+        documentFrequency,
+        idf,
+        vectors
+    );
+
+}
+
+
+// ===========================================
+// 5. DISPLAY TF-IDF RESULTS
+// ===========================================
+
+function displayTFIDF(
+    documents,
+    vocabulary,
+    documentFrequency,
+    idf,
+    vectors
+) {
+
+    const output = document.getElementById("tfidfResults");
+
+    let html = `
+    <div class="card">
+
+        <h2>TF-IDF Results</h2>
+
+        <p class="description">
+            The collection contains ${documents.length} documents
+            and ${vocabulary.length} unique terms.
+        </p>
+
+        <div class="stats">
+            <div class="stat">
+                <strong>${documents.length}</strong>
+                <span>Documents</span>
+            </div>
+            <div class="stat">
+                <strong>${vocabulary.length}</strong>
+                <span>Unique terms</span>
+            </div>
+            <div class="stat">
+                <strong>${Object.keys(documentFrequency).length}</strong>
+                <span>Vocabulary size</span>
+            </div>
+            <div class="stat">
+                <strong>${vectors.length * vocabulary.length}</strong>
+                <span>Vector values</span>
+            </div>
+        </div>
+
+        <h3>Step 1: Vocabulary</h3>
+
+        <div class="token-list">
+            ${vocabulary.map(word =>
+                `<span class="token">${escapeHTML(word)}</span>`
+            ).join("")}
+        </div>
+
+        <h3>Step 2: Document Frequency and IDF</h3>
+
+        <div class="result">
+        <table>
+            <tr>
+                <th>Term</th>
+                <th>Document Frequency</th>
+                <th>IDF</th>
+            </tr>
+    `;
+
+    vocabulary.forEach(term => {
+
+        html += `
+        <tr>
+            <td><strong>${escapeHTML(term)}</strong></td>
+            <td>${documentFrequency[term]}</td>
+            <td>${idf[term].toFixed(4)}</td>
+        </tr>
+        `;
+
+    });
+
+    html += `
+        </table>
+        </div>
+
+        <h3>Step 3: TF-IDF Matrix</h3>
+
+        <p class="description">
+            Each row represents a document. Each column represents
+            a vocabulary term. The cell contains its TF-IDF weight.
+        </p>
+
+        <div class="result">
+        <table>
+            <tr>
+                <th>Document</th>
+    `;
+
+    vocabulary.forEach(term => {
+        html += `<th>${escapeHTML(term)}</th>`;
+    });
+
+    html += `</tr>`;
+
+    vectors.forEach(vector => {
+
+        html += `<tr><th>${vector.name}</th>`;
+
+        vocabulary.forEach(term => {
+
+            const value = vector.tfidf[term];
+
+            let css = "low";
+
+            if (value >= 0.10) {
+                css = "high";
+            } else if (value > 0) {
+                css = "medium";
+            }
+
+            html += `
+                <td class="${css}">
+                    ${value.toFixed(3)}
+                </td>
+            `;
+
+        });
+
+        html += `</tr>`;
+
+    });
+
+    html += `
+        </table>
+        </div>
+
+        <h3>Step 4: Individual Document Vectors</h3>
+    `;
+
+    vectors.forEach(vector => {
+
+        const values = vocabulary.map(term =>
+            vector.tfidf[term].toFixed(3)
+        );
+
+        html += `
+        <div style="margin:15px 0">
+            <strong>${vector.name}</strong>
+            <div class="vector-box">
+                [${values.join(", ")}]
+            </div>
+        </div>
+        `;
+
+    });
+
+    html += `
+        <div class="note success-note">
+            <strong>Observation:</strong>
+            Terms appearing in every document have an IDF of zero
+            using this formula. Terms appearing in fewer documents
+            have higher IDF values.
+        </div>
+
+    </div>
+    `;
+
+    output.innerHTML = html;
+
+}
+
+
+// ===========================================
+// 6. SAFE HTML OUTPUT
+// ===========================================
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+
+}
+
+
+// ===========================================
+// 7. ILLUSTRATIVE WORD EMBEDDINGS
+// ===========================================
+
+// These are deliberately small, manually defined
+// vectors for demonstrating the mathematics.
+// They are NOT pretrained or learned embeddings.
+
+const embeddings = {
+
+    king: [0.80, 0.90, 0.20, 0.10],
+    queen: [0.78, 0.88, 0.25, 0.12],
+    man: [0.75, 0.40, 0.15, 0.10],
+    woman: [0.73, 0.42, 0.20, 0.12],
+
+    doctor: [0.10, 0.20, 0.90, 0.80],
+    nurse: [0.12, 0.22, 0.85, 0.78],
+    hospital: [0.08, 0.18, 0.80, 0.90],
+
+    car: [0.90, 0.10, 0.05, 0.20],
+    vehicle: [0.85, 0.12, 0.08, 0.22],
+    bus: [0.82, 0.15, 0.10, 0.25],
+
+    cat: [0.15, 0.80, 0.10, 0.20],
+    dog: [0.18, 0.78, 0.12, 0.25],
+    animal: [0.20, 0.75, 0.15, 0.22],
+
+    agriculture: [0.20, 0.10, 0.85, 0.30],
+    farming: [0.22, 0.12, 0.82, 0.32],
+    crops: [0.25, 0.08, 0.78, 0.35]
+
+};
+
+
+// ===========================================
+// 8. WORD DICTIONARY DISPLAY
+// ===========================================
+
+function displayWordDictionary() {
+
+    const container = document.getElementById("wordDictionary");
+
+    container.innerHTML = "";
+
+    Object.keys(embeddings).forEach(word => {
+
+        const card = document.createElement("div");
+
+        card.className = "word-card";
+
+        const title = document.createElement("strong");
+        title.textContent = word;
+
+        const vector = document.createElement("small");
+        vector.textContent =
+            "[" + embeddings[word].map(v => v.toFixed(2)).join(", ") + "]";
+
+        card.appendChild(title);
+        card.appendChild(vector);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// ===========================================
+// 9. POPULATE SELECT MENUS
+// ===========================================
+
+function populateWordSelects() {
+
+    const words = Object.keys(embeddings);
+
+    ["embeddingWord", "wordA", "wordB"].forEach(id => {
+
+        const select = document.getElementById(id);
+
+        select.innerHTML = "";
+
+        words.forEach(word => {
+
+            const option = document.createElement("option");
+
+            option.value = word;
+            option.textContent = word;
+
+            select.appendChild(option);
+
+        });
+
+    });
+
+    document.getElementById("wordA").value = "king";
+    document.getElementById("wordB").value = "queen";
+
+}
+
+
+// ===========================================
+// 10. DISPLAY A WORD VECTOR
+// ===========================================
+
+function showEmbedding() {
+
+    const word = document.getElementById("embeddingWord").value;
+
+    const vector = embeddings[word];
+
+    document.getElementById("embeddingResult").innerHTML = `
+
+        <div class="card">
+
+            <h3>Word: ${escapeHTML(word)}</h3>
+
+            <p class="description">
+                The numerical representation of the selected word
+                contains ${vector.length} dimensions.
+            </p>
+
+            <div class="vector-box">
+                ${escapeHTML(JSON.stringify(vector))}
+            </div>
+
+            <h3>Vector dimensions</h3>
+
+            <table>
+                <tr>
+                    <th>Dimension</th>
+                    <th>Value</th>
+                </tr>
+
+                ${vector.map((value, index) => `
+                    <tr>
+                        <td>Dimension ${index + 1}</td>
+                        <td>${value.toFixed(3)}</td>
+                    </tr>
+                `).join("")}
+
+            </table>
+
+        </div>
+
+    `;
+
+}
+
+
+// ===========================================
+// 11. COSINE SIMILARITY
+// ===========================================
+
+function cosineSimilarity(A, B) {
+
+    let dotProduct = 0;
+    let magnitudeA = 0;
+    let magnitudeB = 0;
+
+    for (let i = 0; i < A.length; i++) {
+
+        dotProduct += A[i] * B[i];
+
+        magnitudeA += A[i] * A[i];
+
+        magnitudeB += B[i] * B[i];
+
+    }
+
+    magnitudeA = Math.sqrt(magnitudeA);
+    magnitudeB = Math.sqrt(magnitudeB);
+
+    if (magnitudeA === 0 || magnitudeB === 0) {
+        return 0;
+    }
+
+    return dotProduct / (magnitudeA * magnitudeB);
+
+}
+
+
+// ===========================================
+// 12. COMPARE WORDS
+// ===========================================
+
+function compareWords() {
+
+    const word1 = document.getElementById("wordA").value;
+
+    const word2 = document.getElementById("wordB").value;
+
+    const vector1 = embeddings[word1];
+
+    const vector2 = embeddings[word2];
+
+    const similarity = cosineSimilarity(vector1, vector2);
+
+    const percentage = Math.max(
+        0,
+        Math.min(100, similarity * 100)
+    );
+
+    let interpretation;
+
+    if (similarity >= 0.95) {
+        interpretation = "Very high similarity";
+    } else if (similarity >= 0.80) {
+        interpretation = "High similarity";
+    } else if (similarity >= 0.50) {
+        interpretation = "Moderate similarity";
+    } else if (similarity >= 0) {
+        interpretation = "Low similarity";
+    } else {
+        interpretation = "Opposing vector directions";
+    }
+
+    document.getElementById("similarityResult").innerHTML = `
+
+        <div class="card">
+
+            <h3>Similarity Result</h3>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <strong>${escapeHTML(word1)}</strong>
+                    <span>First word</span>
+                </div>
+
+                <div class="stat">
+                    <strong>${escapeHTML(word2)}</strong>
+                    <span>Second word</span>
+                </div>
+
+                <div class="stat">
+                    <strong>${similarity.toFixed(4)}</strong>
+                    <span>Cosine similarity</span>
+                </div>
+
+                <div class="stat">
+                    <strong>${percentage.toFixed(1)}%</strong>
+                    <span>Scaled score</span>
+                </div>
+
+            </div>
+
+            <div class="similarity">
+                <div class="similarity-name">${escapeHTML(word1)} ↔ ${escapeHTML(word2)}</div>
+                <div class="similarity-track">
+                    <div class="similarity-fill"
+                        style="width:${percentage}%"></div>
+                </div>
+                <div class="similarity-value">
+                    ${percentage.toFixed(1)}%
+                </div>
+            </div>
+
+            <div class="note success-note">
+                <strong>Interpretation:</strong> ${interpretation}.
+                This result is based on the illustrative vectors
+                provided in this demonstration.
+            </div>
+
+            <h3>Vector A</h3>
+            <div class="vector-box">
+                ${JSON.stringify(vector1)}
+            </div>
+
+            <h3>Vector B</h3>
+            <div class="vector-box">
+                ${JSON.stringify(vector2)}
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+// ===========================================
+// 13. INITIALISE THE LAB
+// ===========================================
+
+displayWordDictionary();
+
+populateWordSelects();
+
+showEmbedding();
+
+calculateTFIDF();
+
+</script>
+
+</body>
+</html>
