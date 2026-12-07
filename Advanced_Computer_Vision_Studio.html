@@ -1,0 +1,1360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer Vision Studio | AI Lab</title>
+
+<style>
+:root{
+  --bg:#0b1120;
+  --panel:#111c30;
+  --panel2:#17243a;
+  --line:#263650;
+  --text:#edf4ff;
+  --muted:#91a4bd;
+  --blue:#55a7ff;
+  --cyan:#39d6d0;
+  --purple:#a78bfa;
+  --green:#48d597;
+  --orange:#ffb86b;
+  --red:#ff7474;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+button,input,select{font:inherit}
+
+.app{
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  min-height:100vh;
+}
+
+.sidebar{
+  background:#0d1729;
+  border-right:1px solid var(--line);
+  padding:23px 16px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 8px 25px;
+  border-bottom:1px solid var(--line);
+}
+
+.brand-icon{
+  width:42px;height:42px;
+  display:grid;place-items:center;
+  border-radius:12px;
+  background:linear-gradient(135deg,#1689f9,#7657ed);
+  font-size:21px;
+}
+
+.brand h2{font-size:16px;margin:0}
+.brand small{color:var(--muted);font-size:11px}
+
+.nav-title{
+  color:#7186a2;
+  font-size:10px;
+  letter-spacing:1.5px;
+  margin:25px 10px 10px;
+  font-weight:800;
+}
+
+.nav button{
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#a9bad0;
+  text-align:left;
+  padding:12px 13px;
+  border-radius:9px;
+  margin:3px 0;
+  cursor:pointer;
+  font-size:13px;
+}
+
+.nav button:hover,.nav button.active{
+  color:white;
+  background:#1b3150;
+}
+
+.nav button.active{box-shadow:inset 3px 0 var(--blue)}
+
+.sidebar-footer{
+  margin-top:35px;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+
+.main{min-width:0}
+
+.topbar{
+  height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 30px;
+  border-bottom:1px solid var(--line);
+  background:#0e182a;
+}
+
+.topbar h1{font-size:18px;margin:0}
+.topbar p{font-size:11px;color:var(--muted);margin:5px 0 0}
+
+.status{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  color:var(--green);
+  border:1px solid #245b4b;
+  padding:8px 12px;
+  border-radius:30px;
+}
+
+.dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--green);
+}
+
+.content{padding:25px 30px 45px;max-width:1700px;margin:auto}
+
+.hero{
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  align-items:center;
+  margin-bottom:22px;
+}
+
+.hero h2{font-size:23px;margin:0 0 7px}
+.hero p{color:var(--muted);font-size:13px;margin:0;line-height:1.6}
+
+.tag{
+  color:#a7d6ff;
+  background:#142c48;
+  border:1px solid #294b70;
+  padding:8px 12px;
+  border-radius:8px;
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.grid-main{
+  display:grid;
+  grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);
+  gap:18px;
+  align-items:start;
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  overflow:hidden;
+  margin-bottom:17px;
+}
+
+.panel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 17px;
+  border-bottom:1px solid var(--line);
+}
+
+.panel-head h3{font-size:13px;margin:0}
+.panel-head small{color:var(--muted);font-size:10px}
+
+.panel-body{padding:16px}
+
+.upload-area{
+  border:1px dashed #416487;
+  border-radius:11px;
+  padding:22px;
+  text-align:center;
+  background:#101d30;
+  transition:.2s;
+}
+
+.upload-area.drag{
+  border-color:var(--cyan);
+  background:#123044;
+}
+
+.upload-icon{font-size:27px;margin-bottom:8px}
+.upload-area strong{font-size:13px}
+.upload-area p{color:var(--muted);font-size:11px;margin:7px 0 14px}
+
+.btn{
+  border:1px solid #365477;
+  background:#1b3656;
+  color:#eaf4ff;
+  padding:9px 13px;
+  border-radius:7px;
+  cursor:pointer;
+  font-size:11px;
+  font-weight:700;
+}
+
+.btn:hover{filter:brightness(1.2)}
+.btn.primary{background:#1679d4;border-color:#278ee9}
+.btn.secondary{background:#26354c}
+.btn.danger{background:#4b2631;border-color:#81404c}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.action-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.workspace{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:16px;
+}
+
+.image-box{
+  min-width:0;
+  background:#080e19;
+  border:1px solid #263750;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.image-label{
+  padding:9px 11px;
+  font-size:10px;
+  color:#a7bed7;
+  background:#111e31;
+  border-bottom:1px solid #263750;
+  display:flex;
+  justify-content:space-between;
+}
+
+.image-box canvas{
+  display:block;
+  width:100%;
+  height:270px;
+  object-fit:contain;
+  background:#080e19;
+}
+
+.empty-canvas{
+  height:270px;
+  display:grid;
+  place-items:center;
+  color:#60748e;
+  font-size:12px;
+  text-align:center;
+  padding:20px;
+}
+
+.controls{
+  display:grid;
+  gap:15px;
+}
+
+.control label{
+  display:flex;
+  justify-content:space-between;
+  font-size:11px;
+  margin-bottom:8px;
+  color:#c5d5e8;
+}
+
+.control output{color:var(--cyan);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{
+  width:100%;
+  background:#0d192b;
+  color:white;
+  border:1px solid #344a65;
+  padding:10px;
+  border-radius:7px;
+  font-size:11px;
+}
+
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-bottom:18px;
+}
+
+.metric{
+  padding:14px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+
+.metric small{color:var(--muted);font-size:10px}
+.metric strong{display:block;font-size:20px;margin-top:8px}
+.metric span{font-size:10px;color:var(--cyan)}
+
+.pipeline{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+}
+
+.stage{
+  background:#0d192b;
+  border:1px solid #263950;
+  border-radius:9px;
+  text-align:center;
+  padding:13px 5px;
+  color:#8298b3;
+  font-size:10px;
+}
+
+.stage .symbol{font-size:20px;margin-bottom:7px}
+.stage.active{border-color:var(--cyan);color:white;background:#123043}
+.stage.done{border-color:#28775f;color:var(--green)}
+
+.histogram{width:100%;height:145px;display:block;background:#0b1525;border-radius:8px}
+
+.legend{
+  display:flex;gap:13px;flex-wrap:wrap;
+  font-size:10px;color:var(--muted);margin-top:10px
+}
+
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+
+.analysis-text{
+  font-size:11px;
+  color:#b8c8dc;
+  line-height:1.7;
+}
+
+.analysis-text strong{color:white}
+
+.result-list{display:grid;gap:8px}
+
+.result-item{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px;
+  border-radius:8px;
+  background:#0e1a2b;
+  font-size:11px;
+}
+
+.result-item span:last-child{color:var(--cyan);font-weight:700}
+
+.section{display:none}
+.section.active{display:block}
+
+.feature-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+
+.feature-card{
+  padding:15px;
+  background:#0e1a2b;
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+
+.feature-card h4{font-size:12px;margin:0 0 7px}
+.feature-card p{font-size:11px;color:var(--muted);line-height:1.6;margin:0}
+
+.info-box{
+  background:#14283d;
+  border:1px solid #294a6a;
+  border-radius:9px;
+  padding:13px;
+  font-size:11px;
+  color:#c3d9ef;
+  line-height:1.6;
+  margin-top:14px;
+}
+
+footer{
+  border-top:1px solid var(--line);
+  padding:17px 30px;
+  color:#71849c;
+  font-size:10px;
+}
+
+@media(max-width:1050px){
+  .grid-main{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:700px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .topbar{padding:0 16px}
+  .content{padding:18px 14px}
+  .hero{align-items:flex-start;flex-direction:column}
+  .workspace{grid-template-columns:1fr}
+  .pipeline{grid-template-columns:repeat(3,1fr)}
+  .feature-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">👁</div>
+    <div>
+      <h2>Computer Vision Lab</h2>
+      <small>Artificial Intelligence Studio</small>
+    </div>
+  </div>
+
+  <div class="nav-title">WORKSPACE</div>
+  <div class="nav">
+    <button class="active" onclick="showSection('studio',this)">▦ &nbsp; Vision Studio</button>
+    <button onclick="showSection('pipeline',this)">◉ &nbsp; CV Pipeline</button>
+    <button onclick="showSection('concepts',this)">▤ &nbsp; CV Concepts</button>
+  </div>
+
+  <div class="nav-title">IMAGE OPERATIONS</div>
+  <div class="nav">
+    <button onclick="runOperation('original')">◫ &nbsp; Original Image</button>
+    <button onclick="runOperation('grayscale')">◐ &nbsp; Grayscale</button>
+    <button onclick="runOperation('threshold')">◩ &nbsp; Thresholding</button>
+    <button onclick="runOperation('edges')">⌁ &nbsp; Edge Detection</button>
+    <button onclick="runOperation('blur')">◌ &nbsp; Gaussian Blur</button>
+    <button onclick="runOperation('sharpen')">✧ &nbsp; Sharpening</button>
+    <button onclick="runOperation('segmentation')">▧ &nbsp; Segmentation</button>
+  </div>
+
+  <div class="sidebar-footer">
+    <strong style="color:white">Educational environment</strong><br>
+    Explore how machines extract useful information from digital images using mathematical and computational techniques.
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <h1>Computer Vision Studio</h1>
+    <p>Image processing · Feature extraction · Segmentation · Object analysis</p>
+  </div>
+  <div class="status"><span class="dot"></span> Local processing active</div>
+</header>
+
+<div class="content">
+
+<section id="studio" class="section active">
+
+<div class="hero">
+  <div>
+    <h2>Visual Intelligence Workspace</h2>
+    <p>Upload an image and investigate how computer vision algorithms transform pixels into meaningful visual information.</p>
+  </div>
+  <div class="tag">INTERACTIVE CV DEMONSTRATION</div>
+</div>
+
+<div class="metrics">
+  <div class="metric"><small>IMAGE WIDTH</small><strong id="widthMetric">—</strong><span>Pixels</span></div>
+  <div class="metric"><small>IMAGE HEIGHT</small><strong id="heightMetric">—</strong><span>Pixels</span></div>
+  <div class="metric"><small>PIXEL COUNT</small><strong id="pixelMetric">—</strong><span>Total pixels</span></div>
+  <div class="metric"><small>OBJECT REGIONS</small><strong id="objectMetric">0</strong><span>Detected components</span></div>
+</div>
+
+<div class="grid-main">
+
+<div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h3>01 / Image Acquisition</h3>
+    <small>Input source</small>
+  </div>
+
+  <div class="panel-body">
+    <div class="upload-area" id="dropZone">
+      <div class="upload-icon">📷</div>
+      <strong>Upload an image for computer vision analysis</strong>
+      <p>Drag and drop an image here, or select a file from your computer.</p>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <button class="btn primary" onclick="document.getElementById('fileInput').click()">Choose Image</button>
+      <button class="btn secondary" onclick="startCamera()">Use Webcam</button>
+    </div>
+
+    <div class="action-row">
+      <button class="btn secondary" onclick="captureCamera()" id="captureBtn" disabled>Capture Frame</button>
+      <button class="btn secondary" onclick="stopCamera()" id="stopCameraBtn" disabled>Stop Camera</button>
+      <button class="btn danger" onclick="resetStudio()">Reset Studio</button>
+    </div>
+
+    <video id="video" autoplay playsinline muted style="display:none;width:100%;max-height:260px;margin-top:12px;border-radius:9px;background:#000"></video>
+
+    <div class="workspace">
+      <div class="image-box">
+        <div class="image-label"><span>INPUT IMAGE</span><span id="inputDimensions">No image</span></div>
+        <canvas id="sourceCanvas" style="display:none"></canvas>
+        <div id="sourcePlaceholder" class="empty-canvas">Upload an image to begin</div>
+      </div>
+
+      <div class="image-box">
+        <div class="image-label"><span>PROCESSED OUTPUT</span><span id="outputLabel">Original</span></div>
+        <canvas id="outputCanvas" width="500" height="350"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h3>02 / Image Processing Operations</h3>
+    <small>Algorithm selection</small>
+  </div>
+
+  <div class="panel-body">
+    <div class="action-row" style="margin-top:0;margin-bottom:17px">
+      <button class="btn primary" onclick="runOperation('original')">Original</button>
+      <button class="btn" onclick="runOperation('grayscale')">Grayscale</button>
+      <button class="btn" onclick="runOperation('threshold')">Threshold</button>
+      <button class="btn" onclick="runOperation('otsu')">Otsu</button>
+      <button class="btn" onclick="runOperation('edges')">Sobel Edges</button>
+      <button class="btn" onclick="runOperation('blur')">Blur</button>
+      <button class="btn" onclick="runOperation('sharpen')">Sharpen</button>
+      <button class="btn" onclick="runOperation('segmentation')">Segmentation</button>
+      <button class="btn" onclick="runOperation('red')">Red Channel</button>
+      <button class="btn" onclick="runOperation('green')">Green Channel</button>
+      <button class="btn" onclick="runOperation('blue')">Blue Channel</button>
+    </div>
+
+    <div class="controls">
+      <div class="control">
+        <label>Threshold level <output id="thresholdValue">128</output></label>
+        <input type="range" min="0" max="255" value="128" id="thresholdRange">
+      </div>
+      <div class="control">
+        <label>Blur strength <output id="blurValue">1</output></label>
+        <input type="range" min="1" max="5" value="1" id="blurRange">
+      </div>
+      <div class="control">
+        <label>Segmentation sensitivity <output id="sensitivityValue">30</output></label>
+        <input type="range" min="5" max="100" value="30" id="sensitivityRange">
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn primary" onclick="applyCurrent()">Apply Parameters</button>
+      <button class="btn secondary" onclick="downloadOutput()">Download Processed Image</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h3>03 / Computer Vision Processing Pipeline</h3>
+    <small>Processing sequence</small>
+  </div>
+  <div class="panel-body">
+    <div class="pipeline" id="pipelineStages">
+      <div class="stage" id="stage1"><div class="symbol">📷</div>Acquisition</div>
+      <div class="stage" id="stage2"><div class="symbol">▦</div>Preprocessing</div>
+      <div class="stage" id="stage3"><div class="symbol">⌁</div>Feature Extraction</div>
+      <div class="stage" id="stage4"><div class="symbol">◩</div>Analysis</div>
+      <div class="stage" id="stage5"><div class="symbol">✓</div>Output</div>
+    </div>
+    <div class="info-box" id="pipelineMessage">Upload an image and select an operation to observe the computer vision pipeline.</div>
+  </div>
+</div>
+
+</div>
+
+<div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h3>Image Analytics</h3>
+    <small>Pixel distribution</small>
+  </div>
+  <div class="panel-body">
+    <canvas id="histogram" class="histogram" width="500" height="145"></canvas>
+    <div class="legend">
+      <span><i style="background:#ff6868"></i>Red</span>
+      <span><i style="background:#55dc9d"></i>Green</span>
+      <span><i style="background:#65aaff"></i>Blue</span>
+    </div>
+    <p class="analysis-text" id="histogramDescription">The histogram will show the distribution of pixel intensity values after an image is loaded.</p>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h3>Visual Analysis Results</h3>
+    <small>Live diagnostics</small>
+  </div>
+  <div class="panel-body">
+    <div class="result-list">
+      <div class="result-item"><span>Processing operation</span><span id="operationResult">None</span></div>
+      <div class="result-item"><span>Average brightness</span><span id="brightnessResult">—</span></div>
+      <div class="result-item"><span>Dominant channel</span><span id="dominantResult">—</span></div>
+      <div class="result-item"><span>Threshold value</span><span id="thresholdResult">128</span></div>
+      <div class="result-item"><span>Foreground pixels</span><span id="foregroundResult">—</span></div>
+      <div class="result-item"><span>Detected regions</span><span id="regionsResult">0</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h3>Algorithm Explanation</h3>
+    <small>Learning assistant</small>
+  </div>
+  <div class="panel-body">
+    <div class="analysis-text" id="explanation">
+      <strong>Computer Vision</strong><br>
+      Computer vision enables computers to interpret and analyse information contained in digital images and videos.
+      <br><br>
+      Select an image processing operation to understand its role in a computer vision system.
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section id="pipeline" class="section">
+  <div class="hero">
+    <div>
+      <h2>Computer Vision Pipeline</h2>
+      <p>Understand how a computer vision system converts a raw image into structured information.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>End-to-End Processing Architecture</h3></div>
+    <div class="panel-body">
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h4>01. Image Acquisition</h4>
+          <p>A camera or digital sensor captures the scene. The result is a digital image represented as a grid of pixels.</p>
+        </div>
+        <div class="feature-card">
+          <h4>02. Preprocessing</h4>
+          <p>Noise reduction, resizing, colour conversion and enhancement prepare the image for subsequent analysis.</p>
+        </div>
+        <div class="feature-card">
+          <h4>03. Feature Extraction</h4>
+          <p>Algorithms extract edges, corners, texture, colour patterns and other useful visual characteristics.</p>
+        </div>
+        <div class="feature-card">
+          <h4>04. Segmentation</h4>
+          <p>The image is divided into meaningful regions, such as foreground objects and background areas.</p>
+        </div>
+        <div class="feature-card">
+          <h4>05. Classification</h4>
+          <p>A trained machine learning model assigns a class label to an image or an extracted region.</p>
+        </div>
+        <div class="feature-card">
+          <h4>06. Interpretation</h4>
+          <p>The system uses the detected information to support decisions or trigger actions in an application.</p>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>Important distinction:</strong> Image processing transforms or enhances an image. Computer vision goes further by extracting and interpreting information from the image. Modern computer vision systems often combine both approaches.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="concepts" class="section">
+  <div class="hero">
+    <div>
+      <h2>Computer Vision Concepts</h2>
+      <p>Explore foundational techniques and how they contribute to intelligent visual systems.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h3>Core Computer Vision Techniques</h3></div>
+    <div class="panel-body">
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h4>Image Representation</h4>
+          <p>A digital image is represented as a matrix of pixels. Each RGB pixel contains red, green and blue intensity values ranging from 0 to 255.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Grayscale Conversion</h4>
+          <p>Converts colour information into intensity values. A common formula is Y = 0.299R + 0.587G + 0.114B.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Thresholding</h4>
+          <p>Separates pixels into foreground and background classes according to an intensity threshold.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Edge Detection</h4>
+          <p>Identifies areas of rapid intensity change. Sobel operators estimate horizontal and vertical image gradients.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Image Segmentation</h4>
+          <p>Partitions an image into regions with similar properties. It is useful in medical imaging and agricultural analysis.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Object Detection</h4>
+          <p>Locates and classifies objects, commonly using deep learning architectures such as YOLO and Faster R-CNN.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Convolutional Neural Networks</h4>
+          <p>CNNs learn hierarchical visual features through convolutional filters, activation functions and pooling operations.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Image Classification</h4>
+          <p>Assigns a category to an image, such as a cat, vehicle, plant disease or medical condition.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Object Tracking</h4>
+          <p>Maintains object identities and estimates their movement across successive video frames.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Classroom discussion:</strong> How could these techniques be combined to detect crop diseases, recognise traffic signs, inspect manufactured products or analyse medical images?
+  </div>
+</section>
+
+</div>
+
+<footer>
+  Computer Vision Studio · Interactive educational demonstration · All image processing is performed locally in your browser.
+</footer>
+
+</main>
+</div>
+
+<script>
+const sourceCanvas=document.getElementById("sourceCanvas");
+const outputCanvas=document.getElementById("outputCanvas");
+const sctx=sourceCanvas.getContext("2d",{willReadFrequently:true});
+const octx=outputCanvas.getContext("2d",{willReadFrequently:true});
+const histogramCanvas=document.getElementById("histogram");
+const hctx=histogramCanvas.getContext("2d");
+
+let originalData=null;
+let currentData=null;
+let currentOperation="original";
+let cameraStream=null;
+let regions=[];
+let imageLoaded=false;
+
+const explanations={
+ original:"<strong>Original Image</strong><br>The unmodified image is the baseline against which processed images can be compared. Each pixel contains colour and intensity information.",
+ grayscale:"<strong>Grayscale Conversion</strong><br>Converts RGB colour values into a single intensity value using Y = 0.299R + 0.587G + 0.114B. This simplifies many subsequent image analysis operations.",
+ threshold:"<strong>Binary Thresholding</strong><br>Each pixel is compared against a threshold. Pixels above the threshold become white, while pixels below it become black. This is a basic foreground-background separation technique.",
+ otsu:"<strong>Otsu's Thresholding</strong><br>Automatically selects a threshold by maximising the separation between two intensity classes. It is useful when an image contains distinguishable foreground and background distributions.",
+ edges:"<strong>Sobel Edge Detection</strong><br>Uses horizontal and vertical convolution kernels to estimate image gradients. Strong gradients indicate possible boundaries, edges and object contours.",
+ blur:"<strong>Gaussian Blur</strong><br>Reduces high-frequency image detail and noise through weighted neighbourhood averaging. It can improve the stability of subsequent image analysis.",
+ sharpen:"<strong>Image Sharpening</strong><br>Enhances local intensity differences to make edges and fine details more prominent.",
+ segmentation:"<strong>Image Segmentation</strong><br>Separates pixels into foreground and background regions. Connected-component analysis then groups neighbouring foreground pixels into regions. This is not semantic object recognition.",
+ red:"<strong>Red Colour Channel</strong><br>Displays the intensity contribution of the red channel. Colour-channel analysis is useful for identifying colour-dependent visual characteristics.",
+ green:"<strong>Green Colour Channel</strong><br>Displays the green channel. This is particularly useful in vegetation analysis, where green reflectance can provide information about plant appearance.",
+ blue:"<strong>Blue Colour Channel</strong><br>Displays the blue channel independently. Individual colour channels can reveal information that is less obvious in the combined RGB image."
+};
+
+function showSection(id,button){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  if(button)button.classList.add("active");
+}
+
+document.getElementById("fileInput").addEventListener("change",e=>{
+  if(e.target.files[0])loadImage(e.target.files[0]);
+});
+
+const dropZone=document.getElementById("dropZone");
+
+dropZone.addEventListener("dragover",e=>{
+  e.preventDefault();
+  dropZone.classList.add("drag");
+});
+
+dropZone.addEventListener("dragleave",()=>dropZone.classList.remove("drag"));
+
+dropZone.addEventListener("drop",e=>{
+  e.preventDefault();
+  dropZone.classList.remove("drag");
+  const file=e.dataTransfer.files[0];
+  if(file && file.type.startsWith("image/"))loadImage(file);
+});
+
+function loadImage(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=1100;
+      const scale=Math.min(1,max/Math.max(img.width,img.height));
+      const w=Math.max(1,Math.round(img.width*scale));
+      const h=Math.max(1,Math.round(img.height*scale));
+
+      sourceCanvas.width=w;
+      sourceCanvas.height=h;
+      outputCanvas.width=w;
+      outputCanvas.height=h;
+
+      sctx.clearRect(0,0,w,h);
+      sctx.drawImage(img,0,0,w,h);
+
+      originalData=sctx.getImageData(0,0,w,h);
+      currentData=copyImageData(originalData);
+      imageLoaded=true;
+
+      document.getElementById("sourcePlaceholder").style.display="none";
+      sourceCanvas.style.display="block";
+      document.getElementById("inputDimensions").textContent=w+" × "+h;
+
+      document.getElementById("widthMetric").textContent=w.toLocaleString();
+      document.getElementById("heightMetric").textContent=h.toLocaleString();
+      document.getElementById("pixelMetric").textContent=(w*h).toLocaleString();
+
+      runOperation("original");
+      updateAnalytics();
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function copyImageData(data){
+  return new ImageData(new Uint8ClampedArray(data.data),data.width,data.height);
+}
+
+function gray(r,g,b){
+  return 0.299*r+0.587*g+0.114*b;
+}
+
+function updatePipeline(active){
+  for(let i=1;i<=5;i++){
+    const el=document.getElementById("stage"+i);
+    el.classList.remove("active","done");
+    if(i<active)el.classList.add("done");
+    if(i===active)el.classList.add("active");
+  }
+}
+
+function completePipeline(){
+  for(let i=1;i<=5;i++){
+    const el=document.getElementById("stage"+i);
+    el.classList.remove("active");
+    el.classList.add("done");
+  }
+}
+
+function runOperation(operation){
+  if(!imageLoaded){
+    alert("Please upload an image or capture a webcam frame first.");
+    return;
+  }
+
+  currentOperation=operation;
+  regions=[];
+  updatePipeline(1);
+
+  const w=originalData.width;
+  const h=originalData.height;
+  let result=copyImageData(originalData);
+  let data=result.data;
+
+  document.getElementById("pipelineMessage").textContent=
+    "Image acquired. Preparing pixel data for preprocessing and analysis.";
+
+  updatePipeline(2);
+
+  if(operation==="grayscale" || operation==="threshold" || operation==="otsu" || operation==="edges" || operation==="segmentation"){
+    for(let i=0;i<data.length;i+=4){
+      const v=gray(data[i],data[i+1],data[i+2]);
+      data[i]=data[i+1]=data[i+2]=v;
+    }
+  }
+
+  if(operation==="threshold"){
+    const t=Number(document.getElementById("thresholdRange").value);
+    for(let i=0;i<data.length;i+=4){
+      const v=data[i]>=t?255:0;
+      data[i]=data[i+1]=data[i+2]=v;
+    }
+  }
+
+  if(operation==="otsu"){
+    const t=otsuThreshold(result);
+    document.getElementById("thresholdResult").textContent=t;
+    document.getElementById("thresholdRange").value=t;
+    document.getElementById("thresholdValue").textContent=t;
+    for(let i=0;i<data.length;i+=4){
+      const v=data[i]>=t?255:0;
+      data[i]=data[i+1]=data[i+2]=v;
+    }
+  }
+
+  if(operation==="edges"){
+    result=sobel(originalData);
+  }
+
+  if(operation==="blur"){
+    result=blurImage(originalData,Number(document.getElementById("blurRange").value));
+  }
+
+  if(operation==="sharpen"){
+    result=sharpenImage(originalData);
+  }
+
+  if(operation==="red" || operation==="green" || operation==="blue"){
+    const channel={red:0,green:1,blue:2}[operation];
+    for(let i=0;i<data.length;i+=4){
+      const v=data[i+channel];
+      data[i]=data[i+1]=data[i+2]=v;
+    }
+  }
+
+  if(operation==="segmentation"){
+    const t=Number(document.getElementById("thresholdRange").value);
+    const sensitivity=Number(document.getElementById("sensitivityRange").value);
+    for(let i=0;i<data.length;i+=4){
+      const v=data[i]>=t?255:0;
+      data[i]=data[i+1]=data[i+2]=v;
+    }
+    regions=connectedComponents(result,sensitivity);
+    drawRegions(result,regions);
+  }
+
+  if(operation==="original"){
+    result=copyImageData(originalData);
+  }
+
+  updatePipeline(3);
+  currentData=result;
+  octx.putImageData(result,0,0);
+
+  updatePipeline(4);
+  updateAnalytics();
+
+  document.getElementById("outputLabel").textContent=operation.toUpperCase();
+  document.getElementById("operationResult").textContent=operation;
+  document.getElementById("explanation").innerHTML=explanations[operation];
+
+  document.getElementById("pipelineMessage").textContent=
+    "Feature processing completed. The processed pixels are now available for analysis and interpretation.";
+
+  updatePipeline(5);
+  completePipeline();
+
+  document.getElementById("objectMetric").textContent=regions.length;
+  document.getElementById("regionsResult").textContent=regions.length;
+}
+
+function otsuThreshold(image){
+  const hist=new Array(256).fill(0);
+  const d=image.data;
+  let total=d.length/4,sum=0;
+
+  for(let i=0;i<d.length;i+=4){
+    const v=Math.round(d[i]);
+    hist[v]++;
+    sum+=v;
+  }
+
+  let sumB=0,wB=0,max=0,threshold=128;
+  for(let t=0;t<256;t++){
+    wB+=hist[t];
+    if(wB===0)continue;
+    const wF=total-wB;
+    if(wF===0)break;
+    sumB+=t*hist[t];
+    const mB=sumB/wB;
+    const mF=(sum-sumB)/wF;
+    const between=wB*wF*(mB-mF)*(mB-mF);
+    if(between>max){
+      max=between;
+      threshold=t;
+    }
+  }
+  return threshold;
+}
+
+function sobel(image){
+  const w=image.width,h=image.height;
+  const out=new ImageData(w,h);
+  const src=image.data,dst=out.data;
+
+  const gx=[-1,0,1,-2,0,2,-1,0,1];
+  const gy=[-1,-2,-1,0,0,0,1,2,1];
+
+  for(let y=1;y<h-1;y++){
+    for(let x=1;x<w-1;x++){
+      let sx=0,sy=0,k=0;
+      for(let j=-1;j<=1;j++){
+        for(let i=-1;i<=1;i++){
+          const idx=((y+j)*w+x+i)*4;
+          const v=gray(src[idx],src[idx+1],src[idx+2]);
+          sx+=v*gx[k];
+          sy+=v*gy[k];
+          k++;
+        }
+      }
+      const magnitude=Math.min(255,Math.sqrt(sx*sx+sy*sy));
+      const idx=(y*w+x)*4;
+      dst[idx]=dst[idx+1]=dst[idx+2]=magnitude;
+      dst[idx+3]=255;
+    }
+  }
+  return out;
+}
+
+function blurImage(image,radius){
+  const w=image.width,h=image.height;
+  const src=image.data;
+  const out=new ImageData(w,h);
+  const dst=out.data;
+  const sigma=Math.max(1,radius);
+  const kernel=[];
+  let total=0;
+
+  for(let i=-radius;i<=radius;i++){
+    const v=Math.exp(-(i*i)/(2*sigma*sigma));
+    kernel.push(v);
+    total+=v;
+  }
+  for(let i=0;i<kernel.length;i++)kernel[i]/=total;
+
+  const temp=new Float32Array(src.length);
+
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      for(let c=0;c<3;c++){
+        let sum=0;
+        for(let k=-radius;k<=radius;k++){
+          const xx=Math.max(0,Math.min(w-1,x+k));
+          sum+=src[(y*w+xx)*4+c]*kernel[k+radius];
+        }
+        temp[(y*w+x)*4+c]=sum;
+      }
+    }
+  }
+
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      for(let c=0;c<3;c++){
+        let sum=0;
+        for(let k=-radius;k<=radius;k++){
+          const yy=Math.max(0,Math.min(h-1,y+k));
+          sum+=temp[(yy*w+x)*4+c]*kernel[k+radius];
+        }
+        const idx=(y*w+x)*4+c;
+        dst[idx]=sum;
+      }
+      dst[(y*w+x)*4+3]=255;
+    }
+  }
+  return out;
+}
+
+function sharpenImage(image){
+  const w=image.width,h=image.height;
+  const src=image.data;
+  const out=new ImageData(w,h);
+  const dst=out.data;
+  const kernel=[0,-1,0,-1,5,-1,0,-1,0];
+
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      for(let c=0;c<3;c++){
+        let sum=0,k=0;
+        for(let j=-1;j<=1;j++){
+          for(let i=-1;i<=1;i++){
+            const xx=Math.max(0,Math.min(w-1,x+i));
+            const yy=Math.max(0,Math.min(h-1,y+j));
+            sum+=src[(yy*w+xx)*4+c]*kernel[k++];
+          }
+        }
+        dst[(y*w+x)*4+c]=Math.max(0,Math.min(255,sum));
+      }
+      dst[(y*w+x)*4+3]=255;
+    }
+  }
+  return out;
+}
+
+function connectedComponents(image,minSize){
+  const w=image.width,h=image.height;
+  const d=image.data;
+  const seen=new Uint8Array(w*h);
+  const output=[];
+  const queue=new Int32Array(w*h);
+  const maxPixels=Math.max(20,Math.floor(w*h*0.35));
+
+  for(let start=0;start<w*h;start++){
+    if(seen[start])continue;
+    if(d[start*4]<128)continue;
+
+    let head=0,tail=0;
+    queue[tail++]=start;
+    seen[start]=1;
+
+    let minX=w,minY=h,maxX=0,maxY=0,count=0;
+
+    while(head<tail){
+      const p=queue[head++];
+      const x=p%w,y=Math.floor(p/w);
+      count++;
+      minX=Math.min(minX,x);maxX=Math.max(maxX,x);
+      minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+
+      const neighbours=[
+        [x-1,y],[x+1,y],[x,y-1],[x,y+1]
+      ];
+
+      for(const [nx,ny] of neighbours){
+        if(nx<0||ny<0||nx>=w||ny>=h)continue;
+        const np=ny*w+nx;
+        if(seen[np] || d[np*4]<128)continue;
+        seen[np]=1;
+        if(tail<queue.length)queue[tail++]=np;
+      }
+
+      if(count>maxPixels)break;
+    }
+
+    if(count>=minSize*minSize && count<=maxPixels){
+      output.push({x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1,area:count});
+    }
+  }
+  return output.sort((a,b)=>b.area-a.area).slice(0,30);
+}
+
+function drawRegions(image,found){
+  const w=image.width,h=image.height;
+  const d=image.data;
+
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const i=(y*w+x)*4;
+      if(d[i]>128){
+        d[i]=Math.min(255,d[i]+15);
+        d[i+1]=Math.min(255,d[i+1]+15);
+      }
+    }
+  }
+
+  octx.putImageData(image,0,0);
+  octx.lineWidth=Math.max(2,w/350);
+  octx.font="bold 15px Arial";
+
+  found.forEach((r,i)=>{
+    octx.strokeStyle="#39d6d0";
+    octx.strokeRect(r.x,r.y,r.w,r.h);
+    octx.fillStyle="#39d6d0";
+    octx.fillText("Region "+(i+1),r.x,Math.max(15,r.y-5));
+  });
+}
+
+function updateAnalytics(){
+  if(!imageLoaded)return;
+  const d=originalData.data;
+  const hist=[new Array(256).fill(0),new Array(256).fill(0),new Array(256).fill(0)];
+  let brightness=0,tot=d.length/4;
+  const sums=[0,0,0];
+
+  for(let i=0;i<d.length;i+=4){
+    for(let c=0;c<3;c++){
+      const v=d[i+c];
+      hist[c][v]++;
+      sums[c]+=v;
+    }
+    brightness+=gray(d[i],d[i+1],d[i+2]);
+  }
+
+  const avg=sums.map(x=>x/tot);
+  const dominant=["Red","Green","Blue"][avg.indexOf(Math.max(...avg))];
+
+  document.getElementById("brightnessResult").textContent=(brightness/tot).toFixed(1)+"/255";
+  document.getElementById("dominantResult").textContent=dominant;
+  document.getElementById("thresholdResult").textContent=document.getElementById("thresholdRange").value;
+
+  const max=Math.max(...hist.flat());
+  hctx.clearRect(0,0,500,145);
+  hctx.fillStyle="#0b1525";
+  hctx.fillRect(0,0,500,145);
+
+  const colors=["#ff6868","#55dc9d","#65aaff"];
+
+  for(let c=0;c<3;c++){
+    hctx.beginPath();
+    hctx.strokeStyle=colors[c];
+    hctx.lineWidth=1.7;
+    for(let x=0;x<256;x++){
+      const y=135-(hist[c][x]/max)*120;
+      const px=x*(500/256);
+      if(x===0)hctx.moveTo(px,y);
+      else hctx.lineTo(px,y);
+    }
+    hctx.stroke();
+  }
+
+  const fg=currentData?countForeground(currentData):0;
+  document.getElementById("foregroundResult").textContent=fg.toLocaleString();
+  document.getElementById("histogramDescription").textContent=
+    "The histogram shows the distribution of pixel intensities across the original red, green and blue channels. The average brightness is "+(brightness/tot).toFixed(1)+" out of 255.";
+}
+
+function countForeground(image){
+  const d=image.data;
+  let count=0;
+  for(let i=0;i<d.length;i+=4){
+    if(d[i]>128 && d[i+1]>128 && d[i+2]>128)count++;
+  }
+  return count;
+}
+
+function applyCurrent(){
+  runOperation(currentOperation);
+}
+
+function downloadOutput(){
+  if(!imageLoaded){alert("Upload an image first.");return;}
+  const link=document.createElement("a");
+  link.download="computer-vision-output.png";
+  link.href=outputCanvas.toDataURL("image/png");
+  link.click();
+}
+
+async function startCamera(){
+  try{
+    cameraStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+    const video=document.getElementById("video");
+    video.srcObject=cameraStream;
+    video.style.display="block";
+    document.getElementById("captureBtn").disabled=false;
+    document.getElementById("stopCameraBtn").disabled=false;
+  }catch(e){
+    alert("Camera access was not available. Check your browser permissions and use localhost or HTTPS.");
+  }
+}
+
+function captureCamera(){
+  const video=document.getElementById("video");
+  if(!cameraStream || !video.videoWidth)return;
+  const temp=document.createElement("canvas");
+  const scale=Math.min(1,1100/Math.max(video.videoWidth,video.videoHeight));
+  temp.width=Math.round(video.videoWidth*scale);
+  temp.height=Math.round(video.videoHeight*scale);
+  temp.getContext("2d").drawImage(video,0,0,temp.width,temp.height);
+
+  sourceCanvas.width=temp.width;
+  sourceCanvas.height=temp.height;
+  sctx.drawImage(temp,0,0);
+
+  originalData=sctx.getImageData(0,0,temp.width,temp.height);
+  imageLoaded=true;
+
+  document.getElementById("sourcePlaceholder").style.display="none";
+  sourceCanvas.style.display="block";
+  document.getElementById("inputDimensions").textContent=temp.width+" × "+temp.height;
+  document.getElementById("widthMetric").textContent=temp.width;
+  document.getElementById("heightMetric").textContent=temp.height;
+  document.getElementById("pixelMetric").textContent=(temp.width*temp.height).toLocaleString();
+
+  runOperation("original");
+  updateAnalytics();
+}
+
+function stopCamera(){
+  if(cameraStream){
+    cameraStream.getTracks().forEach(track=>track.stop());
+    cameraStream=null;
+  }
+  const video=document.getElementById("video");
+  video.srcObject=null;
+  video.style.display="none";
+  document.getElementById("captureBtn").disabled=true;
+  document.getElementById("stopCameraBtn").disabled=true;
+}
+
+function resetStudio(){
+  stopCamera();
+  imageLoaded=false;
+  originalData=null;
+  currentData=null;
+  regions=[];
+  sourceCanvas.style.display="none";
+  document.getElementById("sourcePlaceholder").style.display="grid";
+  document.getElementById("sourcePlaceholder").textContent="Upload an image to begin";
+  octx.clearRect(0,0,outputCanvas.width,outputCanvas.height);
+  hctx.clearRect(0,0,500,145);
+
+  ["widthMetric","heightMetric","pixelMetric"].forEach(id=>{
+    document.getElementById(id).textContent="—";
+  });
+
+  document.getElementById("objectMetric").textContent="0";
+  document.getElementById("inputDimensions").textContent="No image";
+  document.getElementById("outputLabel").textContent="Original";
+  document.getElementById("operationResult").textContent="None";
+  document.getElementById("brightnessResult").textContent="—";
+  document.getElementById("dominantResult").textContent="—";
+  document.getElementById("foregroundResult").textContent="—";
+  document.getElementById("regionsResult").textContent="0";
+  document.getElementById("explanation").innerHTML="Upload an image and select an operation.";
+  document.getElementById("pipelineMessage").textContent="Upload an image and select an operation to begin.";
+  document.getElementById("fileInput").value="";
+  document.getElementById("thresholdRange").value=128;
+  document.getElementById("thresholdValue").textContent=128;
+  document.getElementById("blurRange").value=1;
+  document.getElementById("blurValue").textContent=1;
+  document.getElementById("sensitivityRange").value=30;
+  document.getElementById("sensitivityValue").textContent=30;
+
+  for(let i=1;i<=5;i++){
+    document.getElementById("stage"+i).classList.remove("active","done");
+  }
+}
+
+document.getElementById("thresholdRange").addEventListener("input",e=>{
+  document.getElementById("thresholdValue").textContent=e.target.value;
+  document.getElementById("thresholdResult").textContent=e.target.value;
+});
+
+document.getElementById("blurRange").addEventListener("input",e=>{
+  document.getElementById("blurValue").textContent=e.target.value;
+});
+
+document.getElementById("sensitivityRange").addEventListener("input",e=>{
+  document.getElementById("sensitivityValue").textContent=e.target.value;
+});
+
+</script>
+</body>
+</html>
